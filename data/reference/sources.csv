@@ -3,3 +3,5 @@ BARI_KPH,Krishi Projukti Hatboi (Handbook of Agro-technology),"Bangladesh Agricu
 BRRI_ADHUNIK,Adhunik Dhaner Chash (Modern Rice Cultivation),"Bangladesh Rice Research Institute (BRRI), Gazipur",FILL: exact edition and year you use,,bn,institutional_handbook,FILL,,Primary source for Aman and Boro rice.
 FAO_ECOCROP,ECOCROP crop environmental requirements database,FAO (hosted on GAEZ platform),GAEZ-hosted version,https://gaez.fao.org/pages/ecocrop-search,en,global_database,FILL: check FAO terms,,"Species-level global ranges. Use only for absolute limits, not BD optimum."
 BBS_AGRI_YEARBOOK,Yearbook of Agricultural Statistics,Bangladesh Bureau of Statistics (BBS),FILL: year,,en,official_statistics,FILL,,Use for official season definitions and later crop labels (Phase 6).
+NUHIL_GEOCODE,bangladesh-geocode,nuhil (GitHub community dataset),see manifest commit,https://github.com/nuhil/bangladesh-geocode,bn|en,community_dataset,MIT,,"Spellings from bangladesh.gov.bd, Wikipedia, Google Maps"
+BD_NATIONAL_PORTAL,Bangladesh National Portal,Government of Bangladesh,,https://bangladesh.gov.bd,bn|en,government_portal,FILL,,Use to verify Bangla spellings of districts/upazilas
