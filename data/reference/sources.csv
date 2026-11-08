@@ -1,0 +1,5 @@
+﻿source_id,title,publisher,edition_or_version,url,language,source_type,license_note,accessed_on,notes
+BARI_KPH,Krishi Projukti Hatboi (Handbook of Agro-technology),"Bangladesh Agricultural Research Institute (BARI), Gazipur",FILL: exact edition and year you use,,bn,institutional_handbook,FILL,,Several editions exist; values may differ between editions.
+BRRI_ADHUNIK,Adhunik Dhaner Chash (Modern Rice Cultivation),"Bangladesh Rice Research Institute (BRRI), Gazipur",FILL: exact edition and year you use,,bn,institutional_handbook,FILL,,Primary source for Aman and Boro rice.
+FAO_ECOCROP,ECOCROP crop environmental requirements database,FAO (hosted on GAEZ platform),GAEZ-hosted version,https://gaez.fao.org/pages/ecocrop-search,en,global_database,FILL: check FAO terms,,"Species-level global ranges. Use only for absolute limits, not BD optimum."
+BBS_AGRI_YEARBOOK,Yearbook of Agricultural Statistics,Bangladesh Bureau of Statistics (BBS),FILL: year,,en,official_statistics,FILL,,Use for official season definitions and later crop labels (Phase 6).

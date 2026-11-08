@@ -1,0 +1,13 @@
+﻿crop_id,variety_scope,activity,start_month,start_day,end_month,end_day,region_scope,source_id,source_locator,status,verified_by,verified_on,notes
+maize,general,sowing,,,,,national,BARI_KPH,,todo,,,
+maize,general,harvest,,,,,national,BARI_KPH,,todo,,,
+potato,general,sowing,,,,,national,BARI_KPH,,todo,,,
+potato,general,harvest,,,,,national,BARI_KPH,,todo,,,
+tomato,general,sowing,,,,,national,BARI_KPH,,todo,,,
+tomato,general,transplanting,,,,,national,BARI_KPH,,todo,,,
+tomato,general,harvest,,,,,national,BARI_KPH,,todo,,,
+mustard,general,sowing,,,,,national,BARI_KPH,,todo,,,
+mustard,general,harvest,,,,,national,BARI_KPH,,todo,,,
+aman_rice,general,seedbed_sowing,,,,,national,BRRI_ADHUNIK,,todo,,,
+aman_rice,general,transplanting,,,,,national,BRRI_ADHUNIK,,todo,,,
+aman_rice,general,harvest,,,,,national,BRRI_ADHUNIK,,todo,,,
