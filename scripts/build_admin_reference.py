@@ -5,6 +5,10 @@ Builds ChashiBondhu AI's master geographic reference tables
 (division -> district -> upazila) from the OCHA/HDX COD-AB Bangladesh
 administrative boundaries (source: Bangladesh Bureau of Statistics).
 
+Input files used: bgd_admin1.shp, bgd_admin2.shp, bgd_admin3.shp
+(HDX COD-AB version v03, valid_on 2023-05-21; lowercase column names
+such as adm1_pcode, adm1_name).
+
 Outputs (in --out folder):
   divisions.csv, districts.csv, upazilas.csv   -> tables without geometry
   name_aliases.csv                              -> old/alternate spellings
@@ -13,9 +17,6 @@ Outputs (in --out folder):
 Usage:
   python scripts/build_admin_reference.py --adm1 <file> --adm2 <file> --adm3 <file> --inspect
   python scripts/build_admin_reference.py --adm1 <file> --adm2 <file> --adm3 <file>
-
-NOTE: Column names follow the standard COD-AB naming (ADM1_PCODE, ADM1_EN, ...).
-Run with --inspect first to confirm they match your downloaded files.
 """
 
 import argparse
@@ -28,7 +29,8 @@ import pandas as pd
 
 log = logging.getLogger("admin_reference")
 
-# Official spelling changes (2018). The HDX file may still use old names.
+# Official spelling changes (2018). v03 already uses the new names, but older
+# files or other datasets may not, so the check stays as a safety net.
 NAME_UPDATES = {
     "Chittagong": "Chattogram",
     "Barisal": "Barishal",
@@ -42,6 +44,22 @@ EXPECTED_DISTRICTS = 64
 
 PROJECTED_CRS = "EPSG:32646"   # UTM 46N, for geometry operations
 STORAGE_CRS = "EPSG:4326"      # WGS84, for storage and APIs
+
+# Column mapping: source column (HDX v03) -> our standard column name
+DIVISION_COLUMNS = {
+    "adm1_pcode": "division_code",
+    "adm1_name": "division_name",
+}
+DISTRICT_COLUMNS = {
+    "adm2_pcode": "district_code",
+    "adm2_name": "district_name",
+    "adm1_pcode": "division_code",
+}
+UPAZILA_COLUMNS = {
+    "adm3_pcode": "upazila_code",
+    "adm3_name": "upazila_name",
+    "adm2_pcode": "district_code",
+}
 
 
 def load_layer(path: Path, rename: dict) -> gpd.GeoDataFrame:
@@ -137,14 +155,9 @@ def main():
         inspect([args.adm1, args.adm2, args.adm3])
         return 0
 
-    div = load_layer(args.adm1, {"ADM1_PCODE": "division_code",
-                                 "ADM1_EN": "division_name"})
-    dist = load_layer(args.adm2, {"ADM2_PCODE": "district_code",
-                                  "ADM2_EN": "district_name",
-                                  "ADM1_PCODE": "division_code"})
-    upz = load_layer(args.adm3, {"ADM3_PCODE": "upazila_code",
-                                 "ADM3_EN": "upazila_name",
-                                 "ADM2_PCODE": "district_code"})
+    div = load_layer(args.adm1, DIVISION_COLUMNS)
+    dist = load_layer(args.adm2, DISTRICT_COLUMNS)
+    upz = load_layer(args.adm3, UPAZILA_COLUMNS)
 
     aliases = []
     div = apply_name_updates(div, "division_name", "division", aliases)
