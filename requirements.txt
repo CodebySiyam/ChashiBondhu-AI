@@ -4,3 +4,4 @@ pyogrio>=0.7
 pytest>=8.0
 requests>=2.31
 pyarrow>=14.0
+rasterio>=1.4
