@@ -1,0 +1,4 @@
+geopandas>=0.14
+pandas>=2.0
+pyogrio>=0.7
+pytest>=8.0
