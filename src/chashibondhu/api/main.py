@@ -184,3 +184,9 @@ def parse_land(req: LandParseRequest, svc: Svc) -> LandParseResponse:
     return LandParseResponse(original_text=res.original_text or req.text,
                              sqm=round(float(res.sqm), 2), basis=res.basis, parts=parts,
                              all_units_verified=all_verified, warnings=warnings)
+
+
+# ------------------------------------------------------------------ assistant (Phase 7)
+from chashibondhu.api.assistant_routes import router as assistant_router  # noqa: E402
+
+app.include_router(assistant_router)
