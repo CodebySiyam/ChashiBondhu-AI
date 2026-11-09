@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import re
 import sys
 from pathlib import Path
 
@@ -25,12 +26,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from chashibondhu.crop_planning.features.barc_zoning import CLASS_COLS  # noqa: E402
-from chashibondhu.data_pipeline.admin.bn_names import match_one_to_one, score  # noqa: E402
+from chashibondhu.data_pipeline.admin.bn_names import HIGH, match_one_to_one, score  # noqa: E402
 
 RAW = ROOT / "data" / "raw" / "barc_cropzoning"
 ADMIN = ROOT / "data" / "processed" / "admin"
 OUT = ROOT / "data" / "processed" / "barc" / "barc_cropzoning_upazila.csv"
 REVIEW = ROOT / "data" / "interim" / "barc" / "barc_unmatched.csv"
+OVERRIDES = ROOT / "data" / "reference" / "barc_upazila_overrides.csv"
+OVERRIDE_COLS = ["barc_district", "barc_upazila", "upazila_code", "note",
+                 "verified_by", "verified_on"]
+METRO = re.compile(r"\bmetro\b", re.IGNORECASE)
 SHEET = "Zone-En"
 EXPECTED = ["district name", "upazila name", "very suitable", "suitable",
             "moderately suitable", "marginally suitable", "not suitable", "total area"]
@@ -104,13 +109,97 @@ def match_districts(barc_names: list[str], districts: pd.DataFrame) -> dict[str,
     return out
 
 
+def name_variants(name: str) -> list[str]:
+    """'Dighalia (Daulathpur)' -> ['Dighalia', 'Daulathpur']."""
+    parts = [p.strip() for p in re.split(r"[()]", name) if p.strip()]
+    return parts if len(parts) > 1 else []
+
+
+def match_name_variants(df: pd.DataFrame, upazilas: pd.DataFrame) -> None:
+    """Second pass for names with brackets: try each part against our still-free upazilas."""
+    for dcode, grp in df[(df["upazila_code"] == "") & (df["district_code"] != "")].groupby(
+            "district_code"):
+        used = set(df.loc[(df["district_code"] == dcode) & (df["upazila_code"] != ""),
+                          "upazila_code"])
+        free = upazilas[(upazilas["district_code"] == dcode)
+                        & ~upazilas["upazila_code"].isin(used)]
+        for idx, row in grp.iterrows():
+            best = (0.0, None)
+            for v in name_variants(row["barc_upazila"]):
+                for r in free.itertuples():
+                    sc = score(v, r.upazila_name)[0]
+                    if sc > best[0]:
+                        best = (sc, r.upazila_code)
+            if best[1] and best[0] >= HIGH:
+                df.loc[idx, ["upazila_code", "match_method", "match_score"]] = [
+                    best[1], "bracket_part", best[0]]
+                free = free[free["upazila_code"] != best[1]]
+
+
+def load_overrides() -> pd.DataFrame:
+    if not OVERRIDES.exists():
+        OVERRIDES.parent.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame(columns=OVERRIDE_COLS).to_csv(OVERRIDES, index=False, encoding="utf-8-sig")
+        log.info("Created empty %s (add hand matches here)", OVERRIDES.name)
+    ov = pd.read_csv(OVERRIDES, dtype=str, keep_default_na=False, encoding="utf-8-sig")
+    missing = [c for c in OVERRIDE_COLS if c not in ov.columns]
+    if missing:
+        raise ValueError(f"{OVERRIDES.name}: missing columns {missing}")
+    return ov
+
+
+def apply_overrides(df: pd.DataFrame, ov: pd.DataFrame, upazilas: pd.DataFrame) -> None:
+    """Hand matches win. Each must point to an upazila of the same district, used once."""
+    district_of = dict(zip(upazilas["upazila_code"], upazilas["district_code"]))
+    for i, o in ov.iterrows():
+        tag = f"{OVERRIDES.name} row {i + 2}"
+        if not o["verified_by"].strip():
+            raise ValueError(f"{tag}: verified_by is required")
+        mask = ((df["barc_district"].str.upper() == o["barc_district"].strip().upper())
+                & (df["barc_upazila"].str.lower() == o["barc_upazila"].strip().lower()))
+        if not mask.any():
+            continue  # this crop file may not contain it
+        code = o["upazila_code"].strip()
+        if code not in district_of:
+            raise ValueError(f"{tag}: upazila_code '{code}' not in upazilas.csv")
+        if district_of[code] != df.loc[mask, "district_code"].iloc[0]:
+            raise ValueError(f"{tag}: {code} is not in the matched district")
+        other = (df["upazila_code"] == code) & ~mask
+        if other.any():
+            raise ValueError(f"{tag}: {code} already matched to "
+                             f"'{df.loc[other, 'barc_upazila'].iloc[0]}'")
+        df.loc[mask, ["upazila_code", "match_method", "match_score"]] = [code, "override", 1.0]
+
+
+def review_rows(out: pd.DataFrame, upazilas: pd.DataFrame) -> pd.DataFrame:
+    """One row per unmatched BARC upazila (not per crop), with free candidates."""
+    un = out[out["upazila_code"] == ""].drop_duplicates(["barc_district", "barc_upazila"])
+    used = set(out.loc[out["upazila_code"] != "", "upazila_code"])
+    rows = []
+    for r in un.itertuples():
+        if not r.district_code:
+            reason, cands = "district not matched", ""
+        elif METRO.search(r.barc_upazila):
+            reason, cands = "city metro aggregate - not mapped on purpose", ""
+        else:
+            reason = f"{r.match_method} (score {float(r.match_score):.2f})"
+            free = upazilas[(upazilas["district_code"] == r.district_code)
+                            & ~upazilas["upazila_code"].isin(used)]
+            cands = " ; ".join(f"{x.upazila_name}={x.upazila_code}" for x in free.itertuples())
+        rows.append({"barc_district": r.barc_district, "barc_upazila": r.barc_upazila,
+                     "district_code": r.district_code, "reason": reason,
+                     "free_candidates_in_district": cands})
+    return pd.DataFrame(rows)
+
+
 def build() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     manifest_path = RAW / "manifest.csv"
     if not manifest_path.exists():
         raise FileNotFoundError(f"{manifest_path} missing - run scripts/fetch_barc_cropzoning.py")
     manifest = pd.read_csv(manifest_path, dtype=str, keep_default_na=False)
     districts, upazilas = load_admin()
-    frames, review, qc = [], [], {"sum_mismatch": 0}
+    overrides = load_overrides()
+    frames, qc = [], {"sum_mismatch": 0}
 
     for m in manifest.itertuples():
         path = RAW / m.file
@@ -133,11 +222,8 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
                         ours.loc[m_.right, "upazila_code"], m_.method, m_.score]
                 else:
                     df.loc[idx, ["match_method", "match_score"]] = [m_.status, m_.score]
-        for r in df[df["upazila_code"] == ""].itertuples():
-            review.append({"barc_crop": m.barc_crop, "barc_district": r.barc_district,
-                           "barc_upazila": r.barc_upazila, "district_code": r.district_code,
-                           "reason": "district not matched" if not r.district_code
-                           else f"upazila {r.match_method} (score {r.match_score:.2f})"})
+        match_name_variants(df, upazilas)
+        apply_overrides(df, overrides, upazilas)
         df.insert(0, "barc_crop", m.barc_crop)
         df.insert(1, "crop_id", m.crop_id)
         df["note"] = "BARC data combines onion and garlic" if m.barc_crop == "onion_garlic" else ""
@@ -153,7 +239,7 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     qc["our_upazilas_without_barc"] = int(
         (~upazilas["upazila_code"].isin(out.loc[out["upazila_code"] != "", "upazila_code"])).sum())
     qc["n_our_upazilas"] = len(upazilas)
-    return out[cols], pd.DataFrame(review), qc
+    return out[cols], review_rows(out[cols], upazilas), qc
 
 
 def main() -> int:
@@ -180,7 +266,11 @@ def main() -> int:
     log.info("rows where classes do not add up to Total Area: %d", qc["sum_mismatch"])
     log.info("our upazilas with no BARC data (newer or city units): %d of %d",
              qc["our_upazilas_without_barc"], qc["n_our_upazilas"])
-    log.info("unmatched rows for review: %d -> %s", len(review), REVIEW.relative_to(ROOT))
+    methods = out.drop_duplicates(["barc_district", "barc_upazila"])["match_method"]
+    log.info("match methods (unique BARC upazilas): %s", methods.value_counts().to_dict())
+    log.info("unmatched BARC upazilas for review: %d (%d are city metro units) -> %s",
+             len(review), int(review["reason"].str.startswith("city").sum()) if len(review) else 0,
+             REVIEW.relative_to(ROOT))
     log.info("Saved %s", OUT.relative_to(ROOT))
     return 0
 
