@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pandas as pd
 import pytest
@@ -121,6 +122,69 @@ def test_every_reason_has_source_and_data_type(tmp_path):
     for c in r.checks:
         if c.status != "unknown":
             assert c.source and c.data_type
+
+
+# ---------- Phase 6: evidence priority (BARC vs global estimates) ----------
+class FakeBarc:
+    """Test-only BARC store. good/poor shares are NOT real BARC values."""
+    def __init__(self, good=None, poor=0.0):
+        self.good, self.poor = good, poor
+
+    def get(self, crop, level, code):
+        if self.good is None:
+            return None
+        return SimpleNamespace(good=self.good, poor=self.poor,
+                               share_moderate=max(0.0, 1 - self.good - self.poor),
+                               n_upazilas=1, note="",
+                               data_type="expert_land_suitability_assessment")
+
+
+def run_barc(tmp, reqs, barc, area=None, **kw):
+    eng = SuitabilityEngine(make_knowledge(tmp, reqs), barc)
+    return eng.evaluate(area or fake_area(), **kw)[0]
+
+
+BASE = [_req("air_temp_c", "5", "15", "25", "35"), _req("soil_ph", "4.5", "6.0", "7.5", "8.5")]
+
+
+def _check(r, name):
+    return next(c for c in r.checks if c.check == name)
+
+
+def test_global_texture_only_warns_when_barc_suitable(tmp_path):
+    reqs = BASE + [_req("soil_texture", text="loam|sandy_loam")]
+    r = run_barc(tmp_path, reqs, FakeBarc(good=0.6), fake_area(texture="clay_loam"))
+    assert r.status == "suitable"
+    tex = _check(r, "soil_texture")
+    assert tex.status == "warning" and tex.overridden_status == "marginal"
+    assert "warning only" in tex.message
+
+
+def test_global_not_suitable_also_only_warns(tmp_path):
+    r = run_barc(tmp_path, BASE, FakeBarc(good=0.6), fake_area(ph=4.0))
+    assert r.status == "suitable"
+    assert _check(r, "soil_ph").overridden_status == "not_suitable"
+
+
+def test_global_still_counts_when_barc_has_no_data(tmp_path):
+    reqs = BASE + [_req("soil_texture", text="loam|sandy_loam")]
+    r = run_barc(tmp_path, reqs, FakeBarc(good=None), fake_area(texture="clay_loam"))
+    assert r.status == "marginal"
+    assert _check(r, "soil_texture").status == "marginal"
+    assert run_barc(tmp_path, BASE, FakeBarc(good=None), fake_area(ph=4.0)).status \
+        == "not_suitable"
+
+
+def test_barc_not_suitable_still_wins(tmp_path):
+    r = run_barc(tmp_path, BASE, FakeBarc(good=0.05, poor=0.9))
+    assert r.status == "not_suitable"
+
+
+def test_non_global_checks_still_lower_status(tmp_path):
+    """Temperature is not a global soil estimate, so it can still lower BARC's answer."""
+    r = run_barc(tmp_path, BASE, FakeBarc(good=0.6), fake_area(t=28))
+    assert r.status == "marginal"
+    assert _check(r, "temperature").status == "marginal"
 
 
 # ---------- integration tests (real files) ----------

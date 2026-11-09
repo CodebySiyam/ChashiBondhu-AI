@@ -17,6 +17,15 @@ Crop status: not_suitable if any check fails; unknown if NEITHER the BARC
 crop zoning check NOR both core checks (temperature and soil pH) could be
 evaluated; marginal if any check is marginal; otherwise suitable.
 
+Evidence priority (Phase 6, decided 2026-11-09):
+  When the BARC check has a result, checks based on a GLOBAL model estimate
+  (data_type in WEAK_DATA_TYPES, today SoilGrids pH and texture) can no longer
+  lower the crop status. A marginal / not_suitable result from them becomes
+  status "warning" (kept visible, original verdict in overridden_status).
+  Reason: BARC is a local expert assessment that already used local land and
+  soil data; a 250 m global estimate is weaker evidence.
+  When BARC has no result, global checks still count: they are the best evidence.
+
 BARC crop zoning check (expert land suitability, upazila level):
   >= 50% of farmland very suitable/suitable  -> suitable
   >= 80% marginally/not suitable              -> not_suitable
@@ -39,6 +48,8 @@ PLANTING = ("seedbed_sowing", "sowing", "transplanting")
 BARC_GOOD_MIN = 0.50
 BARC_POOR_MIN = 0.80
 LAND_TYPES = {"highland", "medium_highland", "medium_lowland", "lowland", "very_lowland"}
+WEAK_DATA_TYPES = {"global_model_estimate"}
+NON_SCORING = {"info", "warning"}     # shown to admins, never decide the crop status
 
 
 @dataclass
@@ -50,6 +61,7 @@ class CheckResult:
     requirement: str = ""
     source: str = ""          # e.g. BARI_KPH p. 87
     data_type: str = ""
+    overridden_status: str = ""   # set when a weak check was demoted to "warning"
 
 
 @dataclass
@@ -178,22 +190,36 @@ class SuitabilityEngine:
         ]
         if self.barc is not None:
             res.checks.insert(0, self._barc_zoning(crop, area))
+        self._apply_evidence_priority(res.checks)
         for flag in area.flags:
             res.checks.append(CheckResult("data_quality", "info", flag))
-        scored = [c for c in res.checks if c.status != "info"]
+        evaluated = [c for c in res.checks if c.status != "info"]
         res.evidence_coverage = round(
-            sum(c.status != "unknown" for c in scored) / len(scored), 2)
-        statuses = {c.check: c.status for c in scored}
+            sum(c.status != "unknown" for c in evaluated) / len(evaluated), 2)
+        statuses = {c.check: c.status for c in evaluated if c.status not in NON_SCORING}
         if "not_suitable" in statuses.values():
             res.status = "not_suitable"
         elif (statuses.get("barc_zoning", "unknown") == "unknown"
-              and any(statuses[c] == "unknown" for c in CORE_CHECKS)):
+              and any(statuses.get(c, "unknown") == "unknown" for c in CORE_CHECKS)):
             res.status = "unknown"
         elif "marginal" in statuses.values():
             res.status = "marginal"
         else:
             res.status = "suitable"
         return res
+
+    @staticmethod
+    def _apply_evidence_priority(checks: list[CheckResult]) -> None:
+        """Demote weak (global-model) negative checks to warnings when BARC has a result."""
+        barc = next((c for c in checks if c.check == "barc_zoning"), None)
+        if barc is None or barc.status == "unknown":
+            return
+        for c in checks:
+            if c.data_type in WEAK_DATA_TYPES and c.status in ("marginal", "not_suitable"):
+                c.overridden_status = c.status
+                c.status = "warning"
+                c.message = (f"warning only (would be {c.overridden_status}; BARC expert "
+                             f"zoning takes priority over a global estimate): {c.message}")
 
     # ----- individual checks -----
     def _barc_zoning(self, crop, area) -> CheckResult:

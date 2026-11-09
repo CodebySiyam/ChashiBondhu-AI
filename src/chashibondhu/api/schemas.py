@@ -83,6 +83,7 @@ class CheckOut(BaseModel):
     requirement: str | None = ""
     source: str | None = ""
     data_type: str | None = ""
+    overridden_status: str | None = ""   # original verdict when demoted to "warning"
 
 
 class CropResultOut(BaseModel):
