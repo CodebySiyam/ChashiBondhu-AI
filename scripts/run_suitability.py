@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from chashibondhu.crop_planning.features.area_features import FeatureStore  # noqa: E402
+from chashibondhu.crop_planning.features.barc_zoning import BarcStore  # noqa: E402
 from chashibondhu.crop_planning.rules.engine import (  # noqa: E402
     Knowledge, SuitabilityEngine, results_to_frame,
 )
@@ -31,6 +32,7 @@ from chashibondhu.crop_planning.rules.engine import (  # noqa: E402
 PROCESSED = ROOT / "data" / "processed"
 REF_DIR = ROOT / "data" / "reference"
 OUT_DIR = PROCESSED / "suitability"
+BARC_FILE = PROCESSED / "barc" / "barc_cropzoning_upazila.csv"
 log = logging.getLogger("run_suitability")
 
 
@@ -61,7 +63,10 @@ def main() -> int:
     irrigation = None if args.irrigation is None else args.irrigation == "yes"
     try:
         store = FeatureStore(PROCESSED)
-        engine = SuitabilityEngine(Knowledge(REF_DIR))
+        barc = BarcStore(BARC_FILE) if BARC_FILE.exists() else None
+        if barc is None:
+            log.warning("BARC crop zoning not built yet - running without it")
+        engine = SuitabilityEngine(Knowledge(REF_DIR), barc)
         if args.area:
             area = store.get(args.area)
             results = engine.evaluate(area, args.crops, args.land_type, irrigation)

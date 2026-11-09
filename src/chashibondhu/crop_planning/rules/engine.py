@@ -13,9 +13,14 @@ Check logic (per check):
   outside optimum [opt_min, opt_max] -> marginal
   inside optimum                    -> suitable
   requirement or data missing       -> unknown
-Crop status: not_suitable if any check fails; unknown if a core check
-(temperature or soil pH) could not be evaluated; marginal if any check is
-marginal; otherwise suitable.
+Crop status: not_suitable if any check fails; unknown if NEITHER the BARC
+crop zoning check NOR both core checks (temperature and soil pH) could be
+evaluated; marginal if any check is marginal; otherwise suitable.
+
+BARC crop zoning check (expert land suitability, upazila level):
+  >= 50% of farmland very suitable/suitable  -> suitable
+  >= 80% marginally/not suitable              -> not_suitable
+  otherwise                                   -> marginal (mixed area)
 """
 from __future__ import annotations
 
@@ -25,11 +30,14 @@ from pathlib import Path
 import pandas as pd
 
 from chashibondhu.crop_planning.features.area_features import AreaFeatures
+from chashibondhu.crop_planning.features.barc_zoning import BarcStore
 from chashibondhu.reference.validate import read_reference, verified_only
 
 STATUS_ORDER = {"suitable": 0, "marginal": 1, "unknown": 2, "not_suitable": 3}
 CORE_CHECKS = {"temperature", "soil_ph"}
 PLANTING = ("seedbed_sowing", "sowing", "transplanting")
+BARC_GOOD_MIN = 0.50
+BARC_POOR_MIN = 0.80
 LAND_TYPES = {"highland", "medium_highland", "medium_lowland", "lowland", "very_lowland"}
 
 
@@ -139,8 +147,9 @@ def _req_text(req: pd.Series, unit: str) -> str:
 
 # ---------- engine ----------
 class SuitabilityEngine:
-    def __init__(self, knowledge: Knowledge):
+    def __init__(self, knowledge: Knowledge, barc: BarcStore | None = None):
         self.k = knowledge
+        self.barc = barc
 
     def evaluate(self, area: AreaFeatures, crops: list[str] | None = None,
                  land_type: str | None = None, irrigation: bool | None = None
@@ -167,6 +176,8 @@ class SuitabilityEngine:
             self._texture(crop, area),
             self._land_type(crop, land_type, res),
         ]
+        if self.barc is not None:
+            res.checks.insert(0, self._barc_zoning(crop, area))
         for flag in area.flags:
             res.checks.append(CheckResult("data_quality", "info", flag))
         scored = [c for c in res.checks if c.status != "info"]
@@ -175,7 +186,8 @@ class SuitabilityEngine:
         statuses = {c.check: c.status for c in scored}
         if "not_suitable" in statuses.values():
             res.status = "not_suitable"
-        elif any(statuses[c] == "unknown" for c in CORE_CHECKS):
+        elif (statuses.get("barc_zoning", "unknown") == "unknown"
+              and any(statuses[c] == "unknown" for c in CORE_CHECKS)):
             res.status = "unknown"
         elif "marginal" in statuses.values():
             res.status = "marginal"
@@ -184,6 +196,27 @@ class SuitabilityEngine:
         return res
 
     # ----- individual checks -----
+    def _barc_zoning(self, crop, area) -> CheckResult:
+        z = self.barc.get(crop, area.level, area.area_code)
+        if z is None:
+            return CheckResult("barc_zoning", "unknown",
+                               "BARC crop zoning has no data for this crop in this area")
+        if z.good >= BARC_GOOD_MIN:
+            status = "suitable"
+        elif z.poor >= BARC_POOR_MIN:
+            status = "not_suitable"
+        else:
+            status = "marginal"
+        scope = f" across {z.n_upazilas} upazilas" if area.level == "district" else ""
+        msg = (f"{z.good:.0%} of farmland very suitable or suitable, {z.share_moderate:.0%} "
+               f"moderately, {z.poor:.0%} marginally or not suitable{scope}")
+        if z.note:
+            msg += f" ({z.note})"
+        return CheckResult("barc_zoning", status, msg, value=f"good={z.good:.2f} poor={z.poor:.2f}",
+                           requirement=f"suitable if good>={BARC_GOOD_MIN:.0%}; not suitable "
+                                       f"if poor>={BARC_POOR_MIN:.0%}",
+                           source="BARC Crop Zoning", data_type=z.data_type)
+
     def _temperature(self, crop, area, months, window_src) -> CheckResult:
         dt = area.data_types.get("temperature", "")
         req = self.k.requirement(crop, "air_temp_c")
