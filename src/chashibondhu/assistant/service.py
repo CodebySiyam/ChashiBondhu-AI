@@ -1,15 +1,17 @@
-"""ChashiBondhu assistant v1.1: verified book answer + AI advice (Phase 7b).
+"""ChashiBondhu assistant v1.3: verified book answer + safe AI advice (Phase 7b).
 
 Goal (user decision): never leave a farmer with only "I don't know".
-Every reply has up to two clearly labelled parts:
-  ✅ VERIFIED  - only what the retrieved BARI book passages say, with [n] page marks.
-                 The number guard removes any sentence whose number is not in them.
-  💡 ADVICE    - general AI advice when the book does not fully answer: possible causes,
-                 what to check, safe general steps, one follow-up question.
-                 It may contain NO numbers, doses or chemical/product names: any sentence
-                 with a number is removed.
-Flow: (Banglish/English -> 1 call rewrites to a Bangla search query) -> hybrid search on
-the PC (free) -> ONE Gemini call writes both parts -> guards -> cache.
+Every reply has up to two parts:
+  VERIFIED - only what the retrieved BARI book passages say, with [n] page marks.
+             The number guard removes any sentence whose number is not in them.
+             If the book text gives a dose / spray / chemical step, the safety line is added.
+  ADVICE   - general advice when the book does not fully answer: possible causes,
+             what to check, safe steps, at most one follow-up question.
+             Guards remove any advice sentence with a number, or with a fertilizer /
+             nutrient / chemical name (advice_terms.py).
+Flow: (Banglish/English -> 1 call rewrites to a Bangla search query) -> smart hybrid search
+on the PC (stems, symptom intent, section boost; free) -> ONE LLM call writes both parts
+-> guards -> cache. Cache key = model + index build + prompts + retrieval version.
 """
 from __future__ import annotations
 
@@ -20,9 +22,13 @@ import re
 import threading
 from pathlib import Path
 
+from chashibondhu.assistant.advice_terms import drop_blocked_sentences, needs_safety_line
 from chashibondhu.assistant.guard import guard_numbers, numbers_in, split_sentences
 from chashibondhu.assistant.llm.gemini import LLMError, RateLimited
 from chashibondhu.assistant.retrieval.index import RagIndex, normalize_text
+
+# Bump when search behaviour changes, so old cached answers are not reused.
+RETRIEVAL_VERSION = "7b.1"
 
 LABELS = {
     "bn": {"advice": "পরামর্শ:",
@@ -38,27 +44,44 @@ LABELS = {
 RATE_LIMIT_BN = "এখন অনেক প্রশ্ন এসেছে। এক মিনিট পরে আবার চেষ্টা করুন।"
 GUARD_NOTE = "Some sentences were removed because their numbers were not in the source."
 ADVICE_NOTE = "Advice sentences with numbers were removed (numbers must come from a source)."
+TERM_NOTE = ("Advice sentences naming fertilizers, nutrients or chemicals were removed "
+             "(these must come from a source).")
 SOURCE_LABEL = "BARI Krishi Projukti Hatboi, 10th ed."
 
 SYSTEM_PROMPT = """You are the farming assistant of ChashiBondhu, helping farmers in Bangladesh.
-The farmer comes to you BECAUSE they do not know the problem. Always try to help.
+Most farmers read slowly. Write very short, simple sentences in everyday words.
+The farmer comes to you BECAUSE they do not know the problem. Always try to help, and be
+honest: if you are not sure, say what it may be, not what it is.
 Write your reply in exactly two sections:
 
 VERIFIED:
-Only what the numbered sources say that answers the question. If the sources describe
-problems (diseases, pests, nutrient lack) of the same crop whose signs match the farmer's
-description, name them and say how to recognise each one. End every sentence with its
-source number, like [1]. Never add anything that is not written in the sources.
+Only what the numbered sources say that answers the question, and only about the SAME
+crop the farmer asked about (for example, sweet potato is not potato).
+If the farmer describes signs (for example yellow leaves, spots, rot, wilting) and the
+sources describe problems of that crop with matching signs, name each one as a POSSIBLE
+cause (in Bangla: "... হতে পারে") and say how to recognise it, using only the sources.
+At most 4 sentences. End every sentence with its source number, like [1].
+Never add anything that is not written in the sources.
 If the sources do not answer the question, write only: NONE
 
 ADVICE:
-Practical general advice, used when VERIFIED is NONE or incomplete:
-the most likely possible causes for THIS crop and how the farmer can tell them apart by
-looking (which leaves, colour, spots, whole field or patches), what to check in the field,
-and safe general steps (for example drainage, removing sick plants, keeping the field clean).
-Strict rules for ADVICE: no numbers, no doses, no amounts, no dates, no pesticide,
-chemical, fertilizer product or variety names.
-Follow-up question: ask at most ONE, only if the answer really depends on it.
+General help that the sources do not already give. Do not repeat VERIFIED.
+Length: at most 3 sentences if VERIFIED has an answer; at most 4 if VERIFIED is NONE.
+Content: the likely possible causes for THIS crop and how to tell them apart by looking
+(old lower leaves or new top leaves, spots or no spots, whole field or a few plants),
+and safe steps for the crop that is in the field NOW, for example: drain standing water,
+do not over-irrigate, keep weeds away, watch whether the problem spreads.
+Strict rules for ADVICE:
+- No numbers, doses, amounts or dates.
+- No names of fertilizers, nutrients (for example nitrogen), pesticides, chemicals,
+  products or varieties. Say "পুষ্টির অভাব" (lack of nutrients) instead of a nutrient name.
+- Never say a cause is certain: say "হতে পারে" (may be).
+- Never tell the farmer to cut, pull out, burn or destroy leaves or plants. Yellow or
+  old leaves can be normal; removing plants is a decision for the agriculture officer.
+- No advice for the next season (for example choosing seed).
+- Do not write a line about the agriculture office; the app adds it.
+Follow-up question: at the end, ask at most ONE short, clear question, only if the answer
+really depends on it, and only about something the advice did not already cover.
 Never ask for anything the farmer already said (for example the crop name).
 Never ask the farmer to name the disease or the cause - that is your job. Ask only about
 things the farmer can see or knows, for example: are the old lower leaves or the new top
@@ -66,12 +89,16 @@ leaves yellow, are there spots, is the whole field affected or only some plants,
 days old is the crop, was there heavy rain or too much irrigation.
 If nothing useful can be added, write only: NONE
 
-Language: if the question is in Bangla script or Banglish (Bangla written with English
-letters), write both sections in simple Bangla script. If it is in English, use simple
-English. Keep each section to at most 5 short sentences, in words a farmer understands."""
+Language and format: if the question is in Bangla script or Banglish (Bangla written with
+English letters), write both sections in simple Bangla script with Bangla words only
+(for example "কাণ্ড", not "স্টেম"). If it is in English, use simple English.
+Put each sentence on its own line. No bullet marks, no numbering, no bold, no headings
+other than VERIFIED: and ADVICE:."""
 
 REWRITE_PROMPT = """Rewrite the farmer's question as a short Bangla search query in Bangla
-script (crop name + problem or topic). Output only the query, nothing else."""
+script: crop name + the problem or topic. Keep the signs the farmer describes (for example
+yellow leaves, spots, rot, wilting) in simple Bangla words. Output only the query,
+nothing else."""
 
 _SECTION_RE = re.compile(r"^\s*[#*]*\s*(VERIFIED|ADVICE)\s*\**\s*:?\s*\**\s*", re.I | re.M)
 
@@ -104,13 +131,23 @@ def has_bangla(text: str) -> bool:
     return bool(_BANGLA_RE.search(text))
 
 
+def _pick_search(index, smart: bool):
+    """Smart search needs a full RagIndex (chunks + embeddings + embedder).
+    Anything simpler (for example a test fake with only .search) uses plain search."""
+    if smart and all(hasattr(index, a) for a in ("chunks", "embeddings", "embedder")):
+        from chashibondhu.assistant.retrieval.smart import SmartSearch
+        return SmartSearch(index).search, "smart"
+    return index.search, "plain"
+
+
 class Assistant:
     def __init__(self, index: RagIndex, llm, cache_path: Path | None = None, k: int = 6,
-                 rewrite_latin_queries: bool = True):
+                 rewrite_latin_queries: bool = True, smart_search: bool = True):
         self.index = index
         self.llm = llm
         self.k = k
         self.rewrite_latin_queries = rewrite_latin_queries
+        self._search, self._search_mode = _pick_search(index, smart_search)
         self.cache_path = Path(cache_path) if cache_path else None
         self._lock = threading.Lock()
         self._cache: dict[str, dict] = {}
@@ -132,12 +169,14 @@ class Assistant:
         return cls(index, llm, cache_path=index_dir / "answer_cache.json")
 
     # ------------------------------------------------------------ cache
-    # The key includes the prompt, so changing the prompt never returns old answers.
+    # The key includes prompts and retrieval version: changing either never returns old answers.
     def _key(self, kind: str, text: str) -> str:
         model = getattr(self.llm, "model", "llm")
-        built = self.index.meta.get("built_utc", "")
+        built = getattr(self.index, "meta", {}).get("built_utc", "")
         prompt = hashlib.sha256((SYSTEM_PROMPT + REWRITE_PROMPT).encode()).hexdigest()[:8]
-        raw = f"{kind}|{model}|{built}|{prompt}|{' '.join(normalize_text(text).split())}"
+        search = f"{RETRIEVAL_VERSION}:{self._search_mode}"
+        raw = (f"{kind}|{model}|{built}|{prompt}|{search}|"
+               f"{' '.join(normalize_text(text).split())}")
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
     def _cache_get(self, key: str):
@@ -179,7 +218,7 @@ class Assistant:
                 if search_q != q:
                     self._cache_put(rkey, search_q)
 
-        hits = self.index.search(search_q, k=self.k)
+        hits = self._search(search_q, k=self.k)
         if hits:
             sources = "\n\n".join(
                 f"[{i}] (page {h.chunk.get('printed_page') or h.chunk['pdf_page']})\n"
@@ -214,6 +253,11 @@ class Assistant:
             advice, verified = (verified + "\n" + advice).strip(), ""
             advice, gone = drop_numbered_sentences(advice)
             removed += gone
+        if advice:                          # fertilizer / nutrient / chemical names
+            advice, gone = drop_blocked_sentences(advice)
+            removed += gone
+            if gone:
+                notes.append(TERM_NOTE)
         refs = [self._source(n, hits[n - 1]) for n in cited]
 
         lang = "bn" if bangla or not _looks_english(q) else "en"
@@ -222,7 +266,10 @@ class Assistant:
         # The verified / advice split and the pages stay in their own fields for admins.
         blocks = []
         if verified:
-            blocks.append(_MARK_RE.sub("", verified).replace(" ।", "।").strip())
+            text = re.sub(r"\s+।", "।", _MARK_RE.sub("", verified)).strip()
+            if not advice and needs_safety_line(verified):   # book dose/spray step
+                text += "\n" + L["safety"]
+            blocks.append(text)
         if advice:
             blocks.append(f"{L['advice']}\n{advice}\n{L['safety']}")
         if not blocks:

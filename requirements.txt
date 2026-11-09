@@ -16,3 +16,5 @@ bijoy2unicode>=0.1.1
 rank-bm25>=0.2.2
 sentence-transformers>=6.2.0
 python-dotenv>=1.2.4
+python-multipart>=0.0.33
+pillow>=11.0
