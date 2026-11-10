@@ -11,6 +11,9 @@ Endpoints
   GET  /crops               crop catalogue (crop_id values for /suitability)
   POST /suitability         rule engine result + fixed Bangla farmer message
   POST /land-units/parse    "২ বিঘা ৫ কাঠা" -> square metres
+  POST /assistant/ask       Bangla/Banglish/English book assistant (Phase 7)
+  GET  /photo/crops, POST /photo/diagnose   photo help (Phase 14; needs python-multipart)
+  GET  /chat                farmer chat page (Phase 9a); / redirects there
 """
 from __future__ import annotations
 
@@ -190,3 +193,15 @@ def parse_land(req: LandParseRequest, svc: Svc) -> LandParseResponse:
 from chashibondhu.api.assistant_routes import router as assistant_router  # noqa: E402
 
 app.include_router(assistant_router)
+
+# ------------------------------------------------------------------ photo help (Phase 14)
+try:
+    from chashibondhu.api.photo_routes import router as photo_router  # noqa: E402
+    app.include_router(photo_router)
+except RuntimeError as e:          # python-multipart missing -> only photo endpoints disabled
+    log.warning("photo endpoints disabled: %s", e)
+
+# ------------------------------------------------------------------ farmer chat page (Phase 9a)
+from chashibondhu.api.web_routes import router as web_router  # noqa: E402
+
+app.include_router(web_router)

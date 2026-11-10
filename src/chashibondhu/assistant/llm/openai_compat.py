@@ -5,6 +5,8 @@ Choose the provider in .env:
   LLM_PROVIDER=gemini          GEMINI_API_KEY=... GEMINI_MODEL=...
 The key is sent only in the Authorization header; never logged or put in errors.
 Any other OpenAI-compatible service can be used with LLM_BASE_URL + LLM_API_KEY + LLM_MODEL.
+Fallback (Phase 14b): with LLM_PROVIDER=groq and GEMINI_API_KEY set, Gemma 4 answers when Groq
+is rate-limited or fails. LLM_FALLBACK=off disables it. Optional GEMMA_MODEL=gemma-4-31b-it.
 """
 from __future__ import annotations
 
@@ -60,14 +62,25 @@ class OpenAICompatClient:
         return text.strip()
 
 
+def fallback_enabled() -> bool:
+    """Gemma fallback is on when GEMINI_API_KEY is set and LLM_FALLBACK is not 'off'."""
+    off = os.environ.get("LLM_FALLBACK", "gemma").strip().lower() in ("off", "0", "no", "none")
+    return not off and bool(os.environ.get("GEMINI_API_KEY", "").strip())
+
+
 def llm_from_env(root: Path | None = None):
-    """Build the LLM client chosen in .env (default: groq)."""
+    """Build the LLM client chosen in .env (default: groq, with Gemma fallback)."""
     load_dotenv_if_present(root)
     provider = os.environ.get("LLM_PROVIDER", "groq").strip().lower()
     if provider == "groq":
-        return OpenAICompatClient(GROQ_URL, os.environ.get("GROQ_API_KEY", "").strip(),
+        groq = OpenAICompatClient(GROQ_URL, os.environ.get("GROQ_API_KEY", "").strip(),
                                   os.environ.get("GROQ_MODEL", GROQ_DEFAULT_MODEL).strip()
                                   or GROQ_DEFAULT_MODEL, provider="groq")
+        if fallback_enabled():
+            from chashibondhu.assistant.llm.fallback import FallbackChain
+            from chashibondhu.assistant.llm.gemma import GemmaTextClient
+            return FallbackChain([groq, GemmaTextClient.from_env(root)])
+        return groq
     if provider == "gemini":
         return GeminiClient.from_env(root)
     if provider == "custom":

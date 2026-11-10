@@ -1,7 +1,9 @@
 """Groq vision client (OpenAI-compatible chat API with one image) (Phase 14).
 
-.env:  GROQ_API_KEY=...   GROQ_VISION_MODEL=qwen/qwen3.6-27b (default; listed on Groq's
-vision docs page on 9 Nov 2026 - check your console, models change)
+.env:  GROQ_API_KEY=...   GROQ_VISION_MODEL=qwen/qwen3.8-27b (default; checked with
+scripts/list_groq_models.py on 10 Nov 2026 - models change)
+Fallback (Phase 14b): with GEMINI_API_KEY set, Gemma 4 vision answers when Groq is
+rate-limited or fails. LLM_FALLBACK=off disables it.
 The key is sent only in the Authorization header; never logged or put in errors.
 """
 from __future__ import annotations
@@ -15,7 +17,7 @@ import requests
 from chashibondhu.assistant.llm.gemini import LLMError, RateLimited, load_dotenv_if_present
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-DEFAULT_VISION_MODEL = "qwen/qwen3.6-27b"
+DEFAULT_VISION_MODEL = "qwen/qwen3.8-27b"
 
 
 class VisionClient:
@@ -30,11 +32,22 @@ class VisionClient:
         self._session = session or requests.Session()
 
     @classmethod
-    def from_env(cls, root: Path | None = None) -> "VisionClient":
+    def groq_from_env(cls, root: Path | None = None) -> "VisionClient":
         load_dotenv_if_present(root)
         return cls(os.environ.get("GROQ_API_KEY", "").strip(),
                    os.environ.get("GROQ_VISION_MODEL", DEFAULT_VISION_MODEL).strip()
                    or DEFAULT_VISION_MODEL)
+
+    @classmethod
+    def from_env(cls, root: Path | None = None):
+        """Groq vision, plus Gemma fallback when enabled. Same analyze() interface."""
+        groq = cls.groq_from_env(root)
+        from chashibondhu.assistant.llm.openai_compat import fallback_enabled
+        if not fallback_enabled():
+            return groq
+        from chashibondhu.assistant.llm.fallback import FallbackChain
+        from chashibondhu.assistant.vision.gemma_client import GemmaVisionClient
+        return FallbackChain([groq, GemmaVisionClient.from_env(root)])
 
     def analyze(self, system: str, text: str, jpeg: bytes) -> str:
         """One photo + text -> model text (expected: one JSON object)."""

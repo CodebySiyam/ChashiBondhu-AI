@@ -4,6 +4,8 @@ Run:  python scripts/eval_vision_potato.py --data data/raw/potato_bari [--per-cl
 Uses ONLY original photos (any path part containing "aug" is skipped).
 Dataset classes -> our problem ids: Leaf Roll / PVX / PVY -> virus (the book does not split them).
 Results are saved after every photo, so a stopped run continues where it left off.
+Each row records which model answered (Groq or the Gemma fallback); the summary reports
+accuracy per model too, so the two are never mixed silently.
 """
 from __future__ import annotations
 
@@ -74,7 +76,8 @@ def main() -> int:
     if args.out.exists():
         for line in args.out.read_text(encoding="utf-8").splitlines():
             row = json.loads(line)
-            done[row["path"]] = row
+            if row.get("status") != "error":       # error rows are retried
+                done[row["path"]] = row
     diag = PhotoDiagnoser(VisionClient.from_env(ROOT),
                           ProblemCatalogue.load(ROOT / "data" / "reference"))
     with open(args.out, "a", encoding="utf-8") as f:
@@ -87,7 +90,8 @@ def main() -> int:
                 try:
                     seen = diag.look("potato", path.read_bytes())
                     cands = [c.problem_id for c in seen["candidates"]]
-                    row.update(status=seen["status"], candidates=cands,
+                    row.update(model=getattr(diag.vision, "model", ""),
+                               status=seen["status"], candidates=cands,
                                pred=cands[0] if seen["status"] in ("possible", "looks_healthy")
                                else seen["status"])
                     break
@@ -111,7 +115,7 @@ def main() -> int:
     n = len(rows)
     answered = [r for r in rows if r["status"] in ("possible", "looks_healthy")]
     summary = {
-        "n": n, "model": diag.vision.model,
+        "n": n, "models": getattr(diag.vision, "models", [diag.vision.model]),
         "errors": sum(r["status"] == "error" for r in rows),
         "answered_share": round(len(answered) / n, 3) if n else None,
         "top1_accuracy_all": round(sum(r["pred"] == r["true"] for r in rows) / n, 3) if n else None,
@@ -128,6 +132,12 @@ def main() -> int:
         per_class[t] = {"n": len(rs), "top1": round(sum(r["pred"] == t for r in rs) / len(rs), 3),
                         "predictions": dict(Counter(r["pred"] for r in rs))}
     summary["per_class"] = per_class
+    by_model = {}
+    for m in sorted({r.get("model", "") for r in rows if r["status"] != "error"}):
+        rs = [r for r in rows if r.get("model", "") == m and r["status"] != "error"]
+        by_model[m or "unknown (older rows)"] = {
+            "n": len(rs), "top1": round(sum(r["pred"] == r["true"] for r in rs) / len(rs), 3)}
+    summary["by_model"] = by_model
     out_json = args.out.with_suffix(".summary.json")
     out_json.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
