@@ -17,6 +17,7 @@ from chashibondhu.assistant.vision.image_prep import prepare_image
 from chashibondhu.assistant.vision.problems import HEALTHY_ID, Problem, ProblemCatalogue
 
 LIKELIHOODS = {"high": 3, "medium": 2, "low": 1}
+QUALITY_LEVELS = ("good", "ok", "poor")         # only "poor" leads to retake
 LIKELIHOOD_BN = {"high": "বেশি", "medium": "মাঝারি", "low": "কম"}
 MAX_CANDIDATES = 3
 MAX_SIGNS = 4
@@ -40,12 +41,20 @@ MSG = {
 SYSTEM_PROMPT = """You look at ONE photo of a {crop_en} ({crop_bn}) plant, sent by a farmer in
 Bangladesh. Return ONLY one JSON object, no other text:
 {{"is_plant_photo": true or false,
-  "image_quality": "good" or "poor",
-  "retake_tip_bn": "one short tip in simple Bangla if quality is poor, else empty",
+  "image_quality": "good" or "ok" or "poor",
+  "retake_tip_bn": "one short tip in simple Bangla ONLY if image_quality is poor, else empty",
   "crop_matches": true or false or null,
   "visible_signs_bn": ["short simple Bangla sentences: only what is VISIBLE"],
   "candidates": [{{"id": "...", "likelihood": "high" or "medium" or "low"}}]}}
 Rules:
+- image_quality is about the PHOTO, not about the plant's health:
+  "good" = the leaf or plant part is clearly visible.
+  "ok" = some blur, shadow, glare, busy background or distance, but the leaf and its
+  signs can still be seen.
+  "poor" = ONLY if the leaf cannot be judged at all: very blurry, very dark, too far
+  away, or hidden.
+- Disease signs (spots, yellowing, browning, rot, curling, holes) are NOT poor quality.
+  A sick leaf can be a good photo. If you can name a candidate, the photo is not poor.
 - candidates: at most 3, ids ONLY from this list:
 {problem_lines}
 - If the plant looks healthy, use id "healthy". If none of the list fits or you are not
@@ -115,12 +124,18 @@ def clean_candidates(items, allowed: set[str]) -> list[Candidate]:
     return out[:MAX_CANDIDATES]
 
 
+def image_quality(obj: dict) -> str:
+    """Model's photo-quality word, normalised; anything unexpected -> "unknown"."""
+    q = str(obj.get("image_quality", "")).strip().lower()
+    return q if q in QUALITY_LEVELS else "unknown"
+
+
 def decide(obj: dict, allowed: set[str]) -> tuple[str, list[Candidate]]:
     """Rules in code (not in the model) -> status + cleaned candidates."""
     cands = clean_candidates(obj.get("candidates"), allowed)
     if obj.get("is_plant_photo") is False:
         return "not_plant", []
-    if str(obj.get("image_quality", "")).lower() == "poor":
+    if image_quality(obj) == "poor":
         return "retake", []
     if obj.get("crop_matches") is False:
         return "crop_mismatch", []
@@ -155,6 +170,7 @@ class PhotoDiagnoser:
         obj = parse_json_object(raw)
         status, cands = decide(obj, set(problems) | {HEALTHY_ID})
         return {"status": status, "candidates": cands, "problems": problems,
+                "image_quality": image_quality(obj),
                 "signs": clean_sentences(obj.get("visible_signs_bn"), MAX_SIGNS),
                 "retake_tip": (clean_sentences(obj.get("retake_tip_bn"), 1) or [""])[0],
                 "image": {"width": prepared.width, "height": prepared.height,
@@ -197,6 +213,7 @@ class PhotoDiagnoser:
         return {"crop_id": crop_id, "status": status, "signs": seen["signs"],
                 "candidates": out_cands, "book": book,
                 "message_bn": self._message(crop.name_bn, status, seen, out_cands, book),
+                "image_quality": seen["image_quality"],
                 "notes": notes, "model": getattr(self.vision, "model", ""),
                 "llm_requests": calls, "image": seen["image"]}
 
