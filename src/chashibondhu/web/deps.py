@@ -87,10 +87,27 @@ class LoginRequired(Exception):
         self.next_url = next_url
 
 
+def _session_still_valid(request: Request, user: dict) -> bool:
+    """After a password reset (or account suspension) old logins stop working.
+    Sessions made before migration 005 have no "sv" and are left alone."""
+    sv = request.session.get("sv")
+    if sv is None:
+        return True
+    from chashibondhu.web import repo_auth
+    return repo_auth.session_version(int(user["id"])) == sv
+
+
+def _need_login(request: Request) -> LoginRequired:
+    return LoginRequired(request.url.path + (f"?{request.url.query}" if request.url.query else ""))
+
+
 def require_role(request: Request, role: str) -> dict:
     user = current_user(request)
     if not user:
-        raise LoginRequired(request.url.path + (f"?{request.url.query}" if request.url.query else ""))
+        raise _need_login(request)
+    if not _session_still_valid(request, user):
+        request.session.clear()
+        raise _need_login(request)
     if user.get("role") != role:
         raise HTTPException(status_code=403, detail="not allowed for this account")
     return user
@@ -100,13 +117,18 @@ def login_session(request: Request, user: dict) -> None:
     request.session.clear()          # new session on login (prevents session fixation)
     request.session["user"] = {"id": int(user["id"]), "role": user["role"], "name": user["full_name"]}
     request.session["csrf"] = secrets.token_urlsafe(24)
+    if user.get("session_version") is not None:   # rows from the database (migration 005)
+        request.session["sv"] = int(user["session_version"])
 
 
 def require_any_role(request: Request, roles: tuple[str, ...]) -> dict:
     """Like require_role, for pages open to several roles (e.g. the farm assistant: farmer + admin)."""
     user = current_user(request)
     if not user:
-        raise LoginRequired(request.url.path + (f"?{request.url.query}" if request.url.query else ""))
+        raise _need_login(request)
+    if not _session_still_valid(request, user):
+        request.session.clear()
+        raise _need_login(request)
     if user.get("role") not in roles:
         raise HTTPException(status_code=403, detail="not allowed for this account")
     return user

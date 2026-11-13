@@ -8,9 +8,10 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from starlette.datastructures import UploadFile
 
-from chashibondhu.web import repo
+from chashibondhu.web import repo, repo_auth
 from chashibondhu.web.deps import check_csrf, current_user, flash, login_session, render, require_any_role
 from chashibondhu.web.passwords import MIN_LENGTH, hash_password, verify_password
+from chashibondhu.web.identity import normalize_email, password_problem
 from chashibondhu.web.phone import normalize_phone
 from chashibondhu.web.routes_farmer import COMPLAINT_CATEGORIES
 from chashibondhu.web.routes_public import area_codes, home_for
@@ -32,32 +33,48 @@ def register_page(request: Request):
     return render(request, "customer/register.html", {"form": {}})
 
 
+EMAIL_TAKEN = ("এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে। লগইন করুন।", "This email address is already registered. Please log in.")
+
+
 @router.post("/register/customer")
-def register_submit(request: Request, full_name: Annotated[str, Form()], phone: Annotated[str, Form()],
-                    password: Annotated[str, Form()], password2: Annotated[str, Form()],
-                    csrf: Annotated[str, Form()] = "", upazila_code: Annotated[str, Form()] = "",
-                    upazila_label: Annotated[str, Form()] = "", address: Annotated[str, Form()] = ""):
+def register_submit(request: Request, full_name: Annotated[str, Form()], password: Annotated[str, Form()],
+                    password2: Annotated[str, Form()], phone: Annotated[str, Form()] = "",
+                    email: Annotated[str, Form()] = "", csrf: Annotated[str, Form()] = "",
+                    upazila_code: Annotated[str, Form()] = "", upazila_label: Annotated[str, Form()] = "",
+                    address: Annotated[str, Form()] = ""):
+    """Customer = EMAIL required + unique among customers; PHONE required but may be shared."""
     check_csrf(request, csrf)
-    name, norm = " ".join(full_name.split()), normalize_phone(phone)
+    name, norm, mail = " ".join(full_name.split()), normalize_phone(phone), normalize_email(email)
     addr = " ".join(address.split())[:300] or None
-    form = {"full_name": full_name, "phone": phone, "upazila_code": upazila_code, "upazila_label": upazila_label,
-            "address": address}
+    form = {"full_name": full_name, "email": email, "phone": phone, "upazila_code": upazila_code,
+            "upazila_label": upazila_label, "address": address}
     errors = []
     if not 2 <= len(name) <= 100:
         errors.append(("নাম লিখুন।", "Please write your name."))
-    if not norm:
+    if not email.strip():
+        errors.append(("ইমেইল দিতে হবে।", "Email address is required."))
+    elif not mail:
+        errors.append(("সঠিক ইমেইল দিন (যেমন name@gmail.com)।", "Enter a valid email (e.g. name@gmail.com)."))
+    if not phone.strip():
+        errors.append(("মোবাইল নম্বর দিতে হবে।", "Phone number is required."))
+    elif not norm:
         errors.append(("সঠিক মোবাইল নম্বর দিন (যেমন ০১৭১২৩৪৫৬৭৮)।", "Enter a valid mobile number (e.g. 01712345678)."))
-    if len(password) < MIN_LENGTH:
-        errors.append((f"পাসওয়ার্ড অন্তত {MIN_LENGTH} অক্ষরের হতে হবে।", f"Password must have at least {MIN_LENGTH} characters."))
+    weak = password_problem(password, MIN_LENGTH, norm)
+    if weak:
+        errors.append(weak)
     elif password != password2:
         errors.append(("দুইবার একই পাসওয়ার্ড লিখুন।", "The two passwords are not the same."))
-    if norm and not errors and repo.get_user_by_phone(norm):
-        errors.append(("এই নম্বরে আগেই অ্যাকাউন্ট আছে। লগইন করুন।", "An account with this number exists. Please log in."))
+    if mail and not errors and repo_auth.customer_email_taken(mail):
+        errors.append(EMAIL_TAKEN)
+    uid = None
+    if not errors:
+        district, upa = area_codes(upazila_code)
+        uid = repo_auth.create_customer(name, mail, norm, hash_password(password), district, upa, addr)
+        if uid is None:                                  # same email registered at the same moment
+            errors.append(EMAIL_TAKEN)
     if errors:
         return render(request, "customer/register.html", {"form": form, "errors": errors}, status_code=400)
-    district, upa = area_codes(upazila_code)
-    uid = repo.create_customer(name, norm, hash_password(password), district, upa, addr)
-    login_session(request, {"id": uid, "role": "customer", "full_name": name})
+    login_session(request, {"id": uid, "role": "customer", "full_name": name, "session_version": 0})
     flash(request, "ok", "অ্যাকাউন্ট তৈরি হয়েছে। চাষীবন্ধুতে স্বাগতম!", "Account created. Welcome to ChashiBondhu!")
     return back("/market")
 
@@ -252,9 +269,7 @@ def phone_save(request: Request, phone: Annotated[str, Form()], password: Annota
         flash(request, "bad", "পাসওয়ার্ড ভুল। নম্বর বদলানো হয়নি।", "Wrong password. The number was not changed.")
     elif not norm:
         flash(request, "bad", "সঠিক মোবাইল নম্বর দিন।", "Enter a valid mobile number.")
-    elif repo.phone_taken(norm, user["id"]):
-        flash(request, "bad", "এই নম্বরে অন্য অ্যাকাউন্ট আছে।", "Another account uses this number.")
-    else:
+    else:                                   # customers may share a phone number (only email is unique)
         repo.set_phone(user["id"], norm)
         flash(request, "ok", "মোবাইল নম্বর বদলানো হয়েছে।", "Mobile number changed.")
     return back("/customer/settings")
@@ -268,8 +283,9 @@ def password_save(request: Request, current: Annotated[str, Form()], new: Annota
     row = repo.get_user(user["id"]) or {}
     if not row or not verify_password(current, row.get("password_hash", "")):
         flash(request, "bad", "বর্তমান পাসওয়ার্ড ভুল।", "The current password is wrong.")
-    elif len(new) < MIN_LENGTH:
-        flash(request, "bad", f"নতুন পাসওয়ার্ড অন্তত {MIN_LENGTH} অক্ষরের হতে হবে।", f"At least {MIN_LENGTH} characters.")
+    elif password_problem(new, MIN_LENGTH, row.get("phone")):
+        bn, en = password_problem(new, MIN_LENGTH, row.get("phone"))
+        flash(request, "bad", bn, en)
     elif new != new2:
         flash(request, "bad", "দুইবার একই পাসওয়ার্ড লিখুন।", "The two new passwords are not the same.")
     else:

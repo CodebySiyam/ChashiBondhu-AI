@@ -8,9 +8,10 @@ from typing import Annotated
 from fastapi import APIRouter, Form, HTTPException, Query, Request
 from fastapi.responses import FileResponse, RedirectResponse
 
-from chashibondhu.web import repo
+from chashibondhu.web import repo, repo_auth
 from chashibondhu.web.deps import (check_csrf, crop_ids, current_user, flash, login_session, render)
 from chashibondhu.web.passwords import MIN_LENGTH, hash_password, verify_password
+from chashibondhu.web.identity import normalize_email, password_problem
 from chashibondhu.web.phone import normalize_phone
 
 router = APIRouter(include_in_schema=False)
@@ -46,6 +47,8 @@ def area_codes(upazila_code: str | None) -> tuple[str | None, str | None]:
 
 LISTING_TYPES = {"available", "expected"}
 LOGIN_ROLES = {"customer", "farmer", "admin"}
+FARMER_PHONE_TAKEN = ("এই নম্বরে আগেই একটি কৃষক অ্যাকাউন্ট আছে। লগইন করুন।",
+           "This phone number is already registered as a Farmer account. Please log in.")
 
 
 def market_filters(q: str, crop: str, type_: str) -> dict:
@@ -79,31 +82,56 @@ def login_page(request: Request, next: str = "", as_role: Annotated[str, Query(a
     return render(request, "login.html", {"next": next if next.startswith("/") else "", "as_role": role})
 
 
+WRONG_LOGIN = {"customer": ("ইমেইল বা পাসওয়ার্ড ভুল।", "Wrong email or password."),
+               "farmer": ("ফোন নম্বর বা পাসওয়ার্ড ভুল।", "Wrong phone number or password."),
+               "admin": ("ফোন নম্বর বা পাসওয়ার্ড ভুল।", "Wrong phone number or password.")}
+_DUMMY_HASH = hash_password("timing-equaliser-not-a-real-password")
+
+
+def find_login_user(role: str, login_id: str) -> tuple[dict | None, bool]:
+    """-> (user, legacy). Farmer/admin by phone, customer by email. Old customers without an email
+    may still log in by phone once (legacy=True) and are then asked to add an email."""
+    if role == "customer":
+        email = normalize_email(login_id)
+        if email:
+            return repo_auth.find_login_user("customer", email=email), False
+        norm = normalize_phone(login_id)
+        return (repo_auth.find_legacy_customer(norm), True) if norm else (None, False)
+    norm = normalize_phone(login_id)
+    return (repo_auth.find_login_user(role, phone=norm) if norm else None), False
+
+
 @router.post("/login")
-def login_submit(request: Request, phone: Annotated[str, Form()], password: Annotated[str, Form()],
-                 csrf: Annotated[str, Form()] = "", next: Annotated[str, Form()] = "",
-                 as_role: Annotated[str, Form()] = "farmer"):
+def login_submit(request: Request, password: Annotated[str, Form()], phone: Annotated[str, Form()] = "",
+                 email: Annotated[str, Form()] = "", csrf: Annotated[str, Form()] = "",
+                 next: Annotated[str, Form()] = "", as_role: Annotated[str, Form()] = "farmer"):
     check_csrf(request, csrf)
-    norm = normalize_phone(phone)
-    user = repo.get_user_by_phone(norm) if norm else None
+    role = as_role if as_role in LOGIN_ROLES else "farmer"
+    login_id = (email or phone) if role == "customer" else phone
+    user, legacy = find_login_user(role, login_id)
     error = None
     if not user:
-        error = ("ফোন নম্বর বা পাসওয়ার্ড ভুল।", "Wrong phone number or password.")
+        verify_password(password, _DUMMY_HASH)          # same time as a real check (no account probing)
+        error = WRONG_LOGIN[role]
     elif repo.is_locked(user):
         error = ("অনেকবার ভুল হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।",
                  "Too many wrong tries. Please try again in 15 minutes.")
     elif not verify_password(password, user["password_hash"]):
         repo.record_login(user["id"], ok=False)
-        error = ("ফোন নম্বর বা পাসওয়ার্ড ভুল।", "Wrong phone number or password.")
+        error = WRONG_LOGIN[role]
     elif user["status"] != "active":
         error = ("এই অ্যাকাউন্ট এখন বন্ধ আছে। অ্যাডমিনের সাথে যোগাযোগ করুন।",
                  "This account is not active. Please contact the admin.")
     if error:
-        return render(request, "login.html", {"error": error, "phone": phone, "next": next,
-                                              "as_role": as_role if as_role in LOGIN_ROLES else "farmer"},
-                      status_code=400)
+        return render(request, "login.html", {"error": error, "phone": phone, "email": email, "next": next,
+                                              "as_role": role}, status_code=400)
     repo.record_login(user["id"], ok=True)
     login_session(request, user)
+    if legacy:
+        request.session["need_email"] = True
+        flash(request, "ok", "লগইন হয়েছে। এখন থেকে ইমেইল দিয়ে লগইন করবেন, তাই একটি ইমেইল যোগ করুন।",
+              "Logged in. From now on customers log in with email, so please add your email.")
+        return RedirectResponse("/account/email", status_code=303)
     flash(request, "ok", f"স্বাগতম, {user['full_name']}!", f"Welcome, {user['full_name']}!")
     target = next if next.startswith("/") and not next.startswith("//") else home_for(user)
     return RedirectResponse(target, status_code=303)
@@ -125,8 +153,8 @@ def register_page(request: Request):
 
 @router.post("/register")
 def register_submit(request: Request,
-                    full_name: Annotated[str, Form()], phone: Annotated[str, Form()],
-                    password: Annotated[str, Form()], password2: Annotated[str, Form()],
+                    full_name: Annotated[str, Form()], password: Annotated[str, Form()],
+                    password2: Annotated[str, Form()], phone: Annotated[str, Form()] = "",
                     csrf: Annotated[str, Form()] = "", upazila_code: Annotated[str, Form()] = "",
                     upazila_label: Annotated[str, Form()] = "", land: Annotated[str, Form()] = "",
                     land_unit: Annotated[str, Form()] = "decimal",
@@ -140,10 +168,13 @@ def register_submit(request: Request,
     norm = normalize_phone(phone)
     if not 2 <= len(name) <= 100:
         errors.append(("নাম লিখুন।", "Please write your name."))
-    if not norm:
+    if not phone.strip():
+        errors.append(("মোবাইল নম্বর দিতে হবে।", "Phone number is required."))
+    elif not norm:
         errors.append(("সঠিক মোবাইল নম্বর দিন (যেমন ০১৭১২৩৪৫৬৭৮)।", "Enter a valid mobile number (e.g. 01712345678)."))
-    if len(password) < MIN_LENGTH:
-        errors.append((f"পাসওয়ার্ড অন্তত {MIN_LENGTH} অক্ষরের হতে হবে।", f"Password must have at least {MIN_LENGTH} characters."))
+    weak = password_problem(password, MIN_LENGTH, norm)
+    if weak:
+        errors.append(weak)
     elif password != password2:
         errors.append(("দুইবার একই পাসওয়ার্ড লিখুন।", "The two passwords are not the same."))
     land_decimal, land_text = None, None
@@ -159,13 +190,17 @@ def register_submit(request: Request,
         errors.append(("জমির পরিমাণ সংখ্যায় লিখুন।", "Write the land size as a number."))
     crops_ok = [c for c in (main_crops or []) if c in crop_ids()]
     district_code, upa = area_codes(upazila_code)
-    if norm and not errors and repo.get_user_by_phone(norm):
-        errors.append(("এই নম্বরে আগেই অ্যাকাউন্ট আছে। লগইন করুন।", "An account with this number exists. Please log in."))
+    if norm and not errors and repo_auth.farmer_phone_taken(norm):     # only FARMER phones count
+        errors.append(FARMER_PHONE_TAKEN)
+    user_id = None
+    if not errors:
+        user_id = repo_auth.create_farmer(name, norm, hash_password(password), district_code, upa,
+                                          land_decimal, land_text, crops_ok)
+        if user_id is None:                         # lost a race to the same phone: the DB index said no
+            errors.append(FARMER_PHONE_TAKEN)
     if errors:
         return render(request, "register.html", {"form": form, "errors": errors}, status_code=400)
-    user_id = repo.create_farmer(name, norm, hash_password(password), district_code, upa,
-                                 land_decimal, land_text, crops_ok)
-    login_session(request, {"id": user_id, "role": "farmer", "full_name": name})
+    login_session(request, {"id": user_id, "role": "farmer", "full_name": name, "session_version": 0})
     flash(request, "ok", "অ্যাকাউন্ট তৈরি হয়েছে। চাষীবন্ধুতে স্বাগতম!", "Account created. Welcome to ChashiBondhu!")
     return RedirectResponse("/farmer", status_code=303)
 
@@ -188,3 +223,9 @@ def _public_image(folder: str, name: str):
     if not path.is_file():
         raise HTTPException(status_code=404)
     return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400"})
+
+
+# password reset pages live in routes_auth.py; they are mounted here so app.py does not change
+from chashibondhu.web.routes_auth import router as _auth_router  # noqa: E402
+
+router.include_router(_auth_router)
