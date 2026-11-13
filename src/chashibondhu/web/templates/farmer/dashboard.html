@@ -1,0 +1,87 @@
+{% extends "farmer/_layout.html" %}
+{% block title %}{{ 'সারসংক্ষেপ — চাষীবন্ধু' }}{% endblock %}
+{% block farmer_content %}
+<section class="cb-fhead">
+  <div class="cb-avatar">{% if profile.avatar_path %}<img src="{{ profile.avatar_path }}" alt="">{% else %}<i class="fa-solid fa-user"></i>{% endif %}</div>
+  <div class="cb-fhead-txt">
+    <p class="cb-greet" id="greet"></p>
+    <h1>{{ profile.full_name }}</h1>
+    <p class="cb-hint">
+      {{ t('কৃষক আইডি', 'Farmer ID') }}: <b><span class="lang-bn">{{ farmer_code | bn_digits }}</span><span class="lang-en">{{ farmer_code }}</span></b>
+      · <i class="fa-solid fa-location-dot"></i>
+      {% if profile.upazila_code or profile.district_code %}<span data-area-name="{{ profile.upazila_code or profile.district_code }}">{{ profile.upazila_code or profile.district_code }}</span>{% if profile.upazila_code and profile.district_code %}, <span data-area-name="{{ profile.district_code }}">{{ profile.district_code }}</span>{% endif %}
+      {% else %}<a href="/farmer/profile">{{ t('এলাকা যোগ করুন', 'Add your area') }}</a>{% endif %}
+    </p>
+    <p>{% include "farmer/_season.html" %}</p>
+  </div>
+  <a class="cb-btn cb-btn-main" href="/farmer/listings/new"><i class="fa-solid fa-plus"></i>{{ t('পণ্য যোগ করুন', 'Add product') }}</a>
+</section>
+
+<section class="cb-stats cb-stats-8" aria-label="summary">
+  <a class="cb-stat" href="/farmer/listings"><i class="fa-solid fa-boxes-stacked"></i><b>{{ num(stats.total_products or 0) }}</b><span>{{ t('মোট পণ্য', 'Total products') }}</span></a>
+  <a class="cb-stat" href="/farmer/listings"><i class="fa-solid fa-store"></i><b>{{ num(stats.active_listings or 0) }}</b><span>{{ t('বাজারে আছে', 'Active products') }}</span></a>
+  <a class="cb-stat warn" href="/farmer/listings"><i class="fa-solid fa-box-open"></i><b>{{ num(stats.out_of_stock or 0) }}</b><span>{{ t('স্টক শেষ', 'Out of stock') }}</span></a>
+  <a class="cb-stat" href="/farmer/orders"><i class="fa-solid fa-receipt"></i><b>{{ num(stats.total_orders or 0) }}</b><span>{{ t('মোট অর্ডার', 'Total orders') }}</span></a>
+  <a class="cb-stat warn" href="/farmer/orders"><i class="fa-solid fa-hourglass-half"></i><b>{{ num(stats.pending_orders or 0) }}</b><span>{{ t('চলমান অর্ডার', 'Pending orders') }}</span></a>
+  <a class="cb-stat" href="/farmer/orders"><i class="fa-solid fa-circle-check"></i><b>{{ num(stats.completed_orders or 0) }}</b><span>{{ t('সম্পন্ন অর্ডার', 'Completed orders') }}</span></a>
+  <a class="cb-stat" href="/farmer/earnings"><i class="fa-solid fa-bangladeshi-taka-sign"></i><b>৳{{ num(stats.earned or 0) }}</b><span>{{ t('মোট আয় (পরিশোধিত)', 'Total earnings (paid)') }}</span></a>
+  <a class="cb-stat warn" href="/farmer/earnings"><i class="fa-solid fa-clock"></i><b>৳{{ num(stats.pending_earnings or 0) }}</b><span>{{ t('আসন্ন আয়', 'Pending earnings') }}</span></a>
+</section>
+
+<div class="cb-cols">
+  <section class="cb-box cb-weather" data-weather data-user="{{ user.id }}">
+    <h2><i class="fa-solid fa-cloud-sun"></i>{{ t('আবহাওয়া', 'Weather') }}</h2>
+    <div data-w-body>
+      <p class="cb-hint">{{ t('আপনার এলাকার আবহাওয়া দেখতে নিচের বোতাম চাপুন। ফোন আপনার অবস্থান জানতে অনুমতি চাইবে। অবস্থান শুধু আপনার ফোনেই রাখা হয়।', 'Press the button to see weather for your location. Your phone will ask for permission. The location is kept only on your phone.') }}</p>
+    </div>
+    <div class="cb-item-actions">
+      <button class="cb-mini main" type="button" data-w-locate><i class="fa-solid fa-location-crosshairs"></i>{{ t('আমার এলাকার আবহাওয়া', 'Weather for my location') }}</button>
+    </div>
+    <p class="cb-hint cb-w-src">{{ t('পূর্বাভাস: আবহাওয়া মডেল থেকে (Open-Meteo), আবহাওয়া অধিদপ্তরের (BMD) সতর্কবার্তা নয়।', 'Forecast from weather models (Open-Meteo), not official BMD warnings.') }}
+      <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a></p>
+  </section>
+
+  <aside class="cb-box">
+    <h2>{{ t('কৃষি সহকারী', 'Farm assistant') }}</h2>
+    <form class="cb-ask" action="/assistant" method="get">
+      <a class="cb-round soft" href="/assistant?photo=1" aria-label="ছবি পাঠান / Send a photo"><i class="fa-solid fa-camera"></i></a>
+      <label class="cb-sr" for="dashQ">{{ t('প্রশ্ন', 'Question') }}</label>
+      <input id="dashQ" name="q" maxlength="500" autocomplete="off" data-ph-bn="ফসলের যেকোনো প্রশ্ন লিখুন…" data-ph-en="Type any crop question…">
+      <button class="cb-round gold" type="submit" aria-label="জিজ্ঞেস করুন / Ask"><i class="fa-solid fa-arrow-up"></i></button>
+    </form>
+    {% if recent %}
+    <ul class="cb-list" style="margin-top:12px">
+      {% for r in recent %}
+      <li class="cb-row"><span class="cb-thumb"><i class="fa-solid {{ 'fa-camera' if r.kind == 'photo' else 'fa-comment' }}"></i></span>
+        <div><b>{{ r.content }}</b></div>
+        {% if r.kind != 'photo' %}<a class="cb-mini" href="/assistant?q={{ r.content | urlencode }}">{{ t('আবার', 'Again') }}</a>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="cb-hint" style="margin-top:10px">{{ t('সহকারীকে প্রশ্ন করলে এখানে দেখা যাবে।', 'Your questions to the assistant will show here.') }}</p>
+    {% endif %}
+  </aside>
+</div>
+
+<section class="cb-box" style="margin-top:22px">
+  <h2>{{ t('মাঠে কী আছে', 'In your fields') }}</h2>
+  {% if plantings %}
+  <ul class="cb-list">
+    {% for p in plantings %}
+    <li class="cb-row">
+      <span class="cb-thumb"><i class="fa-solid fa-wheat-awn"></i></span>
+      <div><b>{{ crop_name(p.crop_id) }}{% if p.variety %} · {{ p.variety }}{% endif %}</b>
+        <small>{{ p.plot_name }}{% if p.expected_harvest_on %} · {{ t('তোলার সম্ভাব্য তারিখ', 'Expected harvest') }} {{ p.expected_harvest_on }}{% endif %}</small></div>
+      {% if p.expected_harvest_on %}
+      <a class="cb-mini main" href="/farmer/listings/new?type=expected&crop_id={{ p.crop_id }}">{{ t('আগাম বিক্রি', 'Pre-sell') }}</a>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="cb-empty-box"><i class="fa-solid fa-wheat-awn"></i>{{ t('এখনো কোনো ফসল যোগ করেননি।', 'No crops added yet.') }}<br><br>
+    <a class="cb-btn cb-btn-main" href="/farmer/farm">{{ t('জমি ও ফসল যোগ করুন', 'Add land and crops') }}</a></div>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/farmer.js?v=2"></script>{% endblock %}

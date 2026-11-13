@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% import "farmer/_labels.html" as L %}
+{% block title %}{{ item.title }} — চাষীবন্ধু{% endblock %}
+{% block content %}
+{% set U = L.UN.get(item.unit, (item.unit, item.unit)) %}
+<div class="cb-wrap cb-pdp" style="padding-top:20px">
+  <article class="cb-pdp-main">
+    <a class="cb-hint" href="/market"><i class="fa-solid fa-arrow-left"></i> {{ t('বাজারে ফিরুন', 'Back to market') }}</a>
+    <div class="cb-pdp-grid">
+      <div class="cb-pdp-img">{% if item.image_path %}<img src="{{ item.image_path }}" alt="{{ item.title }}">{% else %}<span class="cb-noimg"><i class="fa-solid fa-basket-shopping"></i></span>{% endif %}</div>
+      <div>
+        <h1>{{ item.title }}</h1>
+        <p class="cb-hint">{{ t(L.CA.get(item.category, ('অন্যান্য', 'Others'))[0], L.CA.get(item.category, ('অন্যান্য', 'Others'))[1]) }}
+          · {{ t(L.FM.get(item.farming_method, L.FM['conventional'])[0], L.FM.get(item.farming_method, L.FM['conventional'])[1]) }}
+          {% if item.farming_method == 'organic' %}<small>({{ t('কৃষকের দেওয়া তথ্য, সনদ নয়', 'stated by the farmer, not a certificate') }})</small>{% endif %}</p>
+        <div class="cb-price cb-price-big"><b>৳{{ num(item.price_now) }}</b><small>/ {{ t(U[0], U[1]) }}</small>
+          {% if item.discount_price %}<s>৳{{ num(item.price_per_unit) }}</s><span class="cb-save">{{ t('সাশ্রয়', 'Save') }} ৳{{ num(item.price_per_unit - item.discount_price) }} / {{ t(U[0], U[1]) }}</span>{% endif %}</div>
+        <ul class="cb-facts-list">
+          <li><i class="fa-solid fa-user"></i>{{ t('কৃষক', 'Farmer') }}: <b>{{ item.farmer_name }}</b></li>
+          <li><i class="fa-solid fa-location-dot"></i>{{ t('এলাকা', 'Location') }}: {% if item.upazila_code or item.district_code %}<span data-area-name="{{ item.upazila_code or item.district_code }}">{{ item.upazila_code or item.district_code }}</span>{% if item.upazila_code and item.district_code %}, <span data-area-name="{{ item.district_code }}">{{ item.district_code }}</span>{% endif %}{% else %}—{% endif %}</li>
+          {% if item.listing_type == 'expected' %}
+          <li><i class="fa-solid fa-calendar"></i>{{ t('আগাম ফসল — উঠবে', 'Pre-harvest — expected') }} {{ item.available_from }}</li>
+          {% else %}
+          <li><i class="fa-solid fa-box"></i>{{ t('আছে', 'Available') }}: <b>{{ num(item.quantity) }} {{ t(U[0], U[1]) }}</b> · {{ t('সর্বনিম্ন অর্ডার', 'Minimum order') }} {{ num(item.min_order) }}</li>
+          {% endif %}
+          {% if item.harvest_date %}<li><i class="fa-solid fa-wheat-awn"></i>{{ t('তোলা হয়েছে', 'Harvested') }}: {{ item.harvest_date }}</li>{% endif %}
+        </ul>
+
+        {% if item.listing_type == 'expected' %}
+        <div class="cb-tip"><i class="fa-solid fa-seedling"></i><div><b>{{ t('এটি এখনো মাঠে আছে, তাই এখন অর্ডার দেওয়া যায় না।', 'This is still in the field, so it cannot be ordered yet.') }}</b>
+          <span>{{ t('ক্রেতা অ্যাকাউন্ট থেকে "আমার চাহিদা"-তে আগাম চাহিদা দিতে পারেন।', 'Customers can add an advance request in "My buying requests".') }}</span></div></div>
+        {% elif item.quantity <= 0 %}
+        <div class="cb-empty-box" style="padding:16px">{{ t('স্টক শেষ।', 'Out of stock.') }}</div>
+        {% elif can_buy %}
+        <form class="cb-buy" method="post" action="/cart/add">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="listing_id" value="{{ item.id }}">
+          <label for="qty">{{ t('পরিমাণ', 'Quantity') }} ({{ t(U[0], U[1]) }})</label>
+          <div class="cb-qty"><button type="button" class="cb-round soft" data-step="-1" aria-label="-">−</button>
+            <input class="cb-input" id="qty" name="qty" inputmode="decimal" value="{{ item.min_order|float|round(2) }}" data-min="{{ item.min_order }}" data-max="{{ item.quantity }}">
+            <button type="button" class="cb-round soft" data-step="1" aria-label="+">+</button></div>
+          <p class="cb-hint" data-qty-total data-price="{{ item.price_now }}"></p>
+          <button class="cb-btn cb-btn-main" type="submit"><i class="fa-solid fa-cart-plus"></i>{{ t('কার্টে যোগ করুন', 'Add to cart') }}</button>
+        </form>
+        {% elif user %}
+        <p class="cb-hint">{{ t('কিনতে ক্রেতা অ্যাকাউন্ট লাগবে।', 'Buying needs a customer account.') }}</p>
+        {% else %}
+        <a class="cb-btn cb-btn-main" href="/login?as=customer&next=/market/{{ item.id }}"><i class="fa-solid fa-right-to-bracket"></i>{{ t('কিনতে লগইন করুন', 'Log in to buy') }}</a>
+        <a class="cb-btn cb-btn-line" href="/register/customer">{{ t('নতুন ক্রেতা অ্যাকাউন্ট', 'New customer account') }}</a>
+        {% endif %}
+      </div>
+    </div>
+    {% if item.description or item.extra_info %}
+    <section class="cb-box" style="margin-top:20px"><h2>{{ t('বিবরণ', 'Description') }}</h2>
+      {% if item.description %}<p style="white-space:pre-line">{{ item.description }}</p>{% endif %}
+      {% if item.extra_info %}<p class="cb-hint" style="white-space:pre-line">{{ item.extra_info }}</p>{% endif %}</section>
+    {% endif %}
+  </article>
+  <aside class="cb-pdp-side">
+    <h2>{{ t('একই ধরনের পণ্য', 'Related products') }}</h2>
+    {% if related %}<div class="cb-side-list">{% for l in related %}{% include "market/_card.html" %}{% endfor %}</div>
+    {% else %}<p class="cb-hint">{{ t('এখন আর কোনো মিল নেই।', 'Nothing similar right now.') }}</p>{% endif %}
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/market.js?v=1"></script><script src="/static/farmer.js?v=2"></script>{% endblock %}

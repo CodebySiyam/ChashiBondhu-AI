@@ -22,9 +22,3 @@ def test_chat_page_is_served():
     assert r.headers["content-type"].startswith("text/html")
     for needle in ("চাষীবন্ধু", "/assistant/ask", "/photo/diagnose", "/photo/crops", 'data-theme'):
         assert needle in r.text
-
-
-def test_root_redirects_to_chat():
-    r = _client().get("/", follow_redirects=False)
-    assert r.status_code in (302, 307)
-    assert r.headers["location"] == "/chat"

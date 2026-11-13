@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ 'লগইন — চাষীবন্ধু' }}{% endblock %}
+{% block content %}
+{% set as_role = as_role if as_role in ('customer', 'farmer', 'admin') else 'farmer' %}
+<div class="cb-wrap">
+  <section class="cb-auth">
+    <p class="cb-label" style="margin:0 0 8px">{{ t('আপনি কে?', 'Who are you?') }}</p>
+    <nav class="cb-roles" aria-label="role">
+      <a href="/login?as=customer{% if next %}&next={{ next|urlencode }}{% endif %}"{% if as_role == 'customer' %} aria-current="true"{% endif %}><i class="fa-solid fa-user"></i>{{ t('ক্রেতা', 'Customer') }}</a>
+      <a href="/login?as=farmer{% if next %}&next={{ next|urlencode }}{% endif %}"{% if as_role == 'farmer' %} aria-current="true"{% endif %}><i class="fa-solid fa-tractor"></i>{{ t('কৃষক', 'Farmer') }}</a>
+      <a href="/login?as=admin{% if next %}&next={{ next|urlencode }}{% endif %}"{% if as_role == 'admin' %} aria-current="true"{% endif %}><i class="fa-solid fa-user-shield"></i>{{ t('অ্যাডমিন', 'Admin') }}</a>
+    </nav>
+
+    {% if as_role == 'customer' %}
+    <h1>{{ t('ক্রেতা হিসেবে লগইন', 'Log in as customer') }}</h1>
+    <p class="cb-sub">{{ t('মোবাইল নম্বর আর পাসওয়ার্ড দিন।', 'Enter your mobile number and password.') }} <a href="/register/customer" style="color:var(--cb-paddy);font-weight:700">{{ t('নতুন ক্রেতা অ্যাকাউন্ট', 'New customer account') }}</a></p>
+    {% elif as_role == 'admin' %}
+    <h1>{{ t('অ্যাডমিন লগইন', 'Admin login') }}</h1>
+    <p class="cb-sub">{{ t('অ্যাডমিন অ্যাকাউন্ট শুধু প্রধান অ্যাডমিন তৈরি করেন। এখানে নিবন্ধন করা যায় না।', 'Admin accounts are created by the main admin only. They cannot be registered here.') }}</p>
+    {% else %}
+    <h1>{{ t('কৃষক হিসেবে লগইন', 'Log in as farmer') }}</h1>
+    <p class="cb-sub">{{ t('আপনার মোবাইল নম্বর আর পাসওয়ার্ড দিন।', 'Enter your mobile number and password.') }}</p>
+    {% endif %}
+
+    {% if error %}<div class="cb-errors" role="alert"><p>{{ t(error[0], error[1]) }}</p></div>{% endif %}
+    <form class="cb-form" method="post" action="/login">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="next" value="{{ next or '' }}">
+      <input type="hidden" name="as_role" value="{{ as_role }}">
+      <div class="cb-field">
+        <label for="phone">{{ t('মোবাইল নম্বর', 'Mobile number') }}</label>
+        <input class="cb-input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required value="{{ phone or '' }}" data-ph-bn="০১৭XXXXXXXX" data-ph-en="017XXXXXXXX">
+      </div>
+      <div class="cb-field">
+        <label for="password">{{ t('পাসওয়ার্ড', 'Password') }}</label>
+        <input class="cb-input" id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="cb-btn cb-btn-main" type="submit"><i class="fa-solid fa-right-to-bracket"></i>{{ t('লগইন', 'Log in') }}</button>
+    </form>
+    {% if as_role == 'farmer' %}
+    <p class="cb-hint" style="margin-top:16px">{{ t('অ্যাকাউন্ট নেই?', 'No account?') }} <a href="/register" style="color:var(--cb-paddy);font-weight:700">{{ t('কৃষক হিসেবে যোগ দিন', 'Join as a farmer') }}</a></p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

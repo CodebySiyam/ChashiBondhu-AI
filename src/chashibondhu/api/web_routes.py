@@ -1,4 +1,4 @@
-"""Web chat page for farmers (Phase 9a): GET /chat (and / redirects there).
+"""Developer test chat page (Phase 9a): GET /chat. The real website is in chashibondhu.web.
 
 One self-contained HTML file (CSS + JS inside) in api/web/chat.html. It calls the existing
 endpoints on the same server: POST /assistant/ask, GET /photo/crops, POST /photo/diagnose,
@@ -9,17 +9,12 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
 CHAT_PAGE = WEB_DIR / "chat.html"
 
 router = APIRouter(tags=["web"])
-
-
-@router.get("/", include_in_schema=False)
-def root() -> RedirectResponse:
-    return RedirectResponse(url="/chat")
 
 
 @router.get("/chat", include_in_schema=False)

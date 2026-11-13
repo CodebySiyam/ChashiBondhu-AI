@@ -13,7 +13,10 @@ Endpoints
   POST /land-units/parse    "২ বিঘা ৫ কাঠা" -> square metres
   POST /assistant/ask       Bangla/Banglish/English book assistant (Phase 7)
   GET  /photo/crops, POST /photo/diagnose   photo help (Phase 14; needs python-multipart)
-  GET  /chat                farmer chat page (Phase 9a); / redirects there
+  GET  /chat                developer test chat page (Phase 9a)
+  GET  /, /login, /register, /farmer/..., /assistant   website (Phase 9b, chashibondhu.web)
+Security: set CHASHIBONDHU_API_KEY in .env to require the X-API-Key header on /assistant and /photo
+(the PHP site sends it from ai_proxy.php).
 """
 from __future__ import annotations
 
@@ -44,6 +47,10 @@ HISTORICAL_NOTE = ("Climate values are historical averages (reanalysis / satelli
                    "not a weather forecast.")
 DISTRICT_NOTE = ("District result mixes many land types; use an upazila code for a "
                  "farmer answer.")
+from chashibondhu.api.security import install_api_key_check  # noqa: E402
+
+install_api_key_check(app)          # X-API-Key for /assistant and /photo when CHASHIBONDHU_API_KEY is set
+
 DRAFT_UNIT_WARNING = ("Some land units are draft (not yet verified against their source). "
                       "Treat the area as approximate.")
 
@@ -205,3 +212,8 @@ except RuntimeError as e:          # python-multipart missing -> only photo endp
 from chashibondhu.api.web_routes import router as web_router  # noqa: E402
 
 app.include_router(web_router)
+
+# ------------------------------------------------------------------ website (Phase 9b)
+from chashibondhu.web.app import mount_website  # noqa: E402
+
+mount_website(app)
