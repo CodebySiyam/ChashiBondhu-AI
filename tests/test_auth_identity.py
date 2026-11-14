@@ -12,6 +12,9 @@ import secrets
 import threading
 
 import pytest
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from chashibondhu.web import identity
 
@@ -155,15 +158,15 @@ def test_database_blocks_duplicates_even_without_the_app():
     from chashibondhu.web.db import execute
     p, m = norm(phone()), email()
     try:
-        execute("INSERT INTO users (role, full_name, phone, password_hash) VALUES ('farmer','A',%s,'x')", (p,))
+        execute("INSERT INTO users (role, full_name, phone, password_hash) VALUES ('farmer','Test A',%s,'x')", (p,))
         with pytest.raises(Exception):
-            execute("INSERT INTO users (role, full_name, phone, password_hash) VALUES ('farmer','B',%s,'x')", (p,))
-        execute("INSERT INTO users (role, full_name, phone, email, password_hash) VALUES ('customer','C',%s,%s,'x')", (p, m))
+            execute("INSERT INTO users (role, full_name, phone, password_hash) VALUES ('farmer','Test B',%s,'x')", (p,))
+        execute("INSERT INTO users (role, full_name, phone, email, password_hash) VALUES ('customer','Test C',%s,%s,'x')", (p, m))
         with pytest.raises(Exception):
             execute("INSERT INTO users (role, full_name, phone, email, password_hash) VALUES "
-                    "('customer','D',%s,%s,'x')", (p, m.upper()))
+                    "('customer','Test D',%s,%s,'x')", (p, m.upper()))
         with pytest.raises(Exception):                                             # customer without email
-            execute("INSERT INTO users (role, full_name, phone, password_hash) VALUES ('customer','E',%s,'x')", (p,))
+            execute("INSERT INTO users (role, full_name, phone, password_hash) VALUES ('customer','Test E',%s,'x')", (p,))
     finally:
         execute("DELETE FROM users WHERE phone = %s", (p,))
 
@@ -187,7 +190,7 @@ def test_concurrent_farmer_same_phone_only_one_wins():
     from chashibondhu.web.db import execute
     p = norm(phone())
     try:
-        res = _race(lambda: repo_auth.create_farmer("R", p, "x", None, None, None, None, []))
+        res = _race(lambda: repo_auth.create_farmer("Race Test", p, "x", None, None, None, None, []))
         assert sum(1 for r in res if r) == 1 and res.count(None) == len(res) - 1
     finally:
         execute("DELETE FROM farmer_profiles WHERE user_id IN (SELECT id FROM users WHERE phone = %s)", (p,))
@@ -200,7 +203,7 @@ def test_concurrent_customer_same_email_only_one_wins():
     from chashibondhu.web.db import execute
     m = email()
     try:
-        res = _race(lambda: repo_auth.create_customer("R", m, norm(phone()), "x", None, None, None))
+        res = _race(lambda: repo_auth.create_customer("Race Test", m, norm(phone()), "x", None, None, None))
         assert sum(1 for r in res if r) == 1
     finally:
         execute("DELETE FROM users WHERE email = %s", (m,))
@@ -231,7 +234,7 @@ def test_old_customer_without_email_still_logs_in_and_adds_email(app_client):
     c.made += [norm(p), m]
     execute("ALTER TABLE users DISABLE TRIGGER trg_users_require_customer_email")   # make a pre-005 customer
     try:
-        execute("INSERT INTO users (role, full_name, phone, password_hash) VALUES ('customer','Old',%s,%s)",
+        execute("INSERT INTO users (role, full_name, phone, password_hash) VALUES ('customer','Old Buyer',%s,%s)",
                 (norm(p), hash_password(PW)))
     finally:
         execute("ALTER TABLE users ENABLE TRIGGER trg_users_require_customer_email")
@@ -320,7 +323,7 @@ def _admin(c):
     from chashibondhu.web.passwords import hash_password
     p = phone()
     c.made.append(norm(p))
-    fetch_one("INSERT INTO users (role, full_name, phone, password_hash) VALUES ('admin','Adm',%s,%s) RETURNING id",
+    fetch_one("INSERT INTO users (role, full_name, phone, password_hash) VALUES ('admin','Test Admin',%s,%s) RETURNING id",
               (norm(p), hash_password(PW)))
     assert login(c, "admin", p).status_code == 303
 

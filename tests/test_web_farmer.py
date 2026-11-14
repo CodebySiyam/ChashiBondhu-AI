@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # tests/fake_auth.py
 
 from fastapi import FastAPI  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -109,6 +110,8 @@ def client(monkeypatch, tmp_path):
     }
     for name, fn in fakes.items():
         monkeypatch.setattr(repo, name, fn)
+    from fake_auth import install
+    install(monkeypatch, lambda: db.users.values())
 
     class FakeAssistant:
         def ask(self, q):
@@ -174,7 +177,7 @@ def test_register_validation_and_duplicate(client):
     register(client)
     client.post("/logout", data={"csrf": csrf_of(client.get("/farmer").text)})
     again = register(client)
-    assert again.status_code == 400 and "আগেই অ্যাকাউন্ট" in again.text
+    assert again.status_code == 400 and "আগেই একটি কৃষক অ্যাকাউন্ট" in again.text
 
 
 def test_csrf_required(client):

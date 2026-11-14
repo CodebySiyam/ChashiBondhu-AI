@@ -13,6 +13,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # tests/fake_auth.py
 pytest.importorskip("fastapi.testclient")
 from fastapi import FastAPI  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -69,6 +70,8 @@ def app(monkeypatch):
     calls: dict = {}
     m = monkeypatch.setattr
     m(repo, "get_user_by_phone", lambda p: USERS.get(p))
+    from fake_auth import install
+    install(monkeypatch)
     m(repo, "is_locked", lambda u: False)
     m(repo, "record_login", lambda uid, ok: None)
     m(repo, "market_districts", lambda: ["BD2626"])
@@ -93,7 +96,9 @@ def app(monkeypatch):
 def login(app, phone, pw):
     c = TestClient(app)
     tok = re.search(r'name="csrf" value="([^"]+)"', c.get("/login").text).group(1)
-    assert c.post("/login", data={"csrf": tok, "phone": phone, "password": pw}, follow_redirects=False).status_code == 303
+    from fake_auth import role_of
+    assert c.post("/login", data={"csrf": tok, "phone": phone, "password": pw, "as_role": role_of(USERS, phone)},
+                  follow_redirects=False).status_code == 303
     return c, tok
 
 
@@ -158,10 +163,15 @@ def test_customer_signup_validation(app, monkeypatch):
     tok = re.search(r'name="csrf" value="([^"]+)"', c.get("/register/customer").text).group(1)
     bad = c.post("/register/customer", data={"csrf": tok, "full_name": "A", "phone": "1", "password": "1", "password2": "2"})
     assert bad.status_code == 400 and "a" not in created
-    ok = c.post("/register/customer", data={"csrf": tok, "full_name": "New Buyer", "phone": "০১৭৫৫৫৫৫৫৫৫",
-                                            "password": "abc123", "password2": "abc123"}, follow_redirects=False)
-    assert ok.headers["location"] == "/market" and created["a"][1] == "+8801755555555"
-    assert created["a"][2].startswith("scrypt$")
+    no_email = c.post("/register/customer", data={"csrf": tok, "full_name": "New Buyer", "phone": "01755555555",
+                                                  "password": "Shapla#26", "password2": "Shapla#26"})
+    assert no_email.status_code == 400 and "Email address is required" in no_email.text and "a" not in created
+    ok = c.post("/register/customer", data={"csrf": tok, "full_name": "New Buyer", "email": " New@Mail.com ",
+                                            "phone": "০১৭৫৫৫৫৫৫৫৫", "password": "Shapla#26", "password2": "Shapla#26"},
+                follow_redirects=False)
+    # create_customer(name, email, phone, password_hash, district, upazila, address)
+    assert ok.headers["location"] == "/market" and created["a"][1] == "new@mail.com"
+    assert created["a"][2] == "+8801755555555" and created["a"][3].startswith("scrypt$")
 
 
 def test_migration_matches_code():

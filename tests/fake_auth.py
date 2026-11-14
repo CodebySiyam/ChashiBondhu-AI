@@ -1,0 +1,53 @@
+"""Test helper for the offline web tests.
+
+The login/register routes use repo_auth (role-based identity, migration 005). The offline tests fake `repo`,
+so this makes repo_auth read the SAME fake users, and it BLOCKS every real database call from repo_auth,
+so an offline test can never write to Supabase again.
+"""
+from __future__ import annotations
+
+from chashibondhu.web import repo, repo_auth
+
+
+def _no_db(*_a, **_k):
+    raise AssertionError("offline web test tried to use the real database through repo_auth")
+
+
+def install(monkeypatch, users=lambda: ()):
+    """users: optional function returning fake user dicts (only needed for email lookups)."""
+    m = monkeypatch.setattr
+    for name in ("fetch_one", "execute", "connect"):
+        m(repo_auth, name, _no_db)
+
+    def by_phone(phone, role):
+        u = repo.get_user_by_phone(phone) if phone else None   # the test's own fake
+        return u if u and u.get("role") == role else None
+
+    def find_login_user(role, phone=None, email=None):
+        if role in ("farmer", "admin"):
+            return by_phone(phone, role)
+        if role == "customer" and email:
+            return next((u for u in users() if u.get("role") == "customer"
+                         and (u.get("email") or "").lower() == email.lower()), None)
+        return None
+
+    def find_legacy_customer(phone):
+        u = by_phone(phone, "customer")
+        return u if u and not u.get("email") else None
+
+    m(repo_auth, "find_login_user", find_login_user)
+    m(repo_auth, "find_legacy_customer", find_legacy_customer)
+    m(repo_auth, "farmer_phone_taken", lambda phone: by_phone(phone, "farmer") is not None)
+    m(repo_auth, "customer_email_taken", lambda email, except_user_id=None: any(
+        u.get("role") == "customer" and (u.get("email") or "").lower() == email.lower()
+        and u.get("id") != except_user_id for u in users()))
+    m(repo_auth, "session_version", lambda uid: 0)
+    m(repo_auth, "rate_hit", lambda key, limit, minutes: True)
+    m(repo_auth, "create_farmer", lambda *a: repo.create_farmer(*a))       # whatever the test faked
+    m(repo_auth, "create_customer", lambda *a: repo.create_customer(*a))
+
+
+def role_of(users_by_phone: dict, phone: str) -> str:
+    """Role of a fake user, for the login form's as_role."""
+    tail = "".join(ch for ch in phone if ch.isdigit())[-10:]
+    return next((u["role"] for k, u in users_by_phone.items() if k.endswith(tail)), "farmer")

@@ -15,6 +15,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # tests/fake_auth.py
 
 pytest.importorskip("fastapi.testclient")
 from fastapi import FastAPI  # noqa: E402
@@ -38,6 +39,8 @@ def fake(monkeypatch):
     calls: dict = {}
     m = monkeypatch.setattr
     m(repo, "get_user_by_phone", lambda phone: USERS.get(phone))
+    from fake_auth import install
+    install(monkeypatch)
     m(repo, "get_user", lambda uid: next((u for u in USERS.values() if u["id"] == uid), None))
     m(repo, "is_locked", lambda u: False)
     m(repo, "record_login", lambda uid, ok: None)
@@ -82,7 +85,9 @@ def fake(monkeypatch):
 def login(app, phone, password):
     c = TestClient(app)
     tok = re.search(r'name="csrf" value="([^"]+)"', c.get("/login").text).group(1)
-    r = c.post("/login", data={"csrf": tok, "phone": phone, "password": password}, follow_redirects=False)
+    from fake_auth import role_of
+    r = c.post("/login", data={"csrf": tok, "phone": phone, "password": password,
+                               "as_role": role_of(USERS, phone)}, follow_redirects=False)
     assert r.status_code == 303
     return c
 
