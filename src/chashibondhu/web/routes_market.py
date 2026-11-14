@@ -227,3 +227,8 @@ router.include_router(_b1_router)
 from chashibondhu.web.routes_market_b2 import router as _b2_router  # noqa: E402
 
 router.include_router(_b2_router)
+
+# Phase B3 (customer shopping assistant) lives in routes_shop_ai.py
+from chashibondhu.web.routes_shop_ai import router as _shop_ai_router  # noqa: E402
+
+router.include_router(_shop_ai_router)
