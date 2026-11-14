@@ -14,6 +14,16 @@
   <a class="cb-stat" href="/customer/notifications"><i class="fa-solid fa-bell"></i><b>{{ num(unread) }}</b><span>{{ t('নতুন নোটিফিকেশন', 'New notifications') }}</span></a>
 </section>
 <section class="cb-box">
+  <div class="cb-head-row" style="margin:0 0 8px"><h2 style="margin:0">{{ t('আগাম চাহিদা ও মিল', 'Demand requests & matches') }}</h2>
+    <a class="cb-mini" href="/requests">{{ t('সব দেখুন', 'See all') }}</a></div>
+  <section class="cb-stats" style="margin:0">
+    <a class="cb-stat" href="/requests"><i class="fa-solid fa-handshake"></i><b>{{ num(req.open_requests or 0) }}</b><span>{{ t('খোলা চাহিদা', 'Open requests') }}</span></a>
+    <a class="cb-stat warn" href="/requests"><i class="fa-solid fa-reply"></i><b>{{ num(req.need_answer or 0) }}</b><span>{{ t('আপনার উত্তর দরকার', 'Your answer needed') }}</span></a>
+    <a class="cb-stat" href="/requests"><i class="fa-solid fa-seedling"></i><b>{{ num(req.waiting_harvest or 0) }}</b><span>{{ t('ফসলের অপেক্ষা', 'Awaiting harvest') }}</span></a>
+    <a class="cb-stat" href="/requests"><i class="fa-solid fa-cart-plus"></i><b>{{ num(req.can_order or 0) }}</b><span>{{ t('অর্ডার করা যাবে', 'Available for order') }}</span></a>
+  </section>
+</section>
+<section class="cb-box">
   <h2>{{ t('সাম্প্রতিক কেনাকাটা', 'Recent purchases') }}</h2>
   {% if recent %}
   <ul class="cb-list">{% for r in recent %}

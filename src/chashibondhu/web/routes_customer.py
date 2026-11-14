@@ -86,7 +86,13 @@ def dashboard(request: Request):
     uid = user["id"]
     return render(request, "customer/dashboard.html", {
         "me": repo.get_customer(uid) or {}, "stats": repo.customer_stats(uid), "recent": repo.recent_purchases(uid),
-        "unread": repo.unread_count(uid), "cart_n": repo.cart_count(uid), "active": "c_dash"})
+        "unread": repo.unread_count(uid), "cart_n": repo.cart_count(uid), "req": _request_summary(uid),
+        "active": "c_dash"})
+
+
+def _request_summary(uid: int) -> dict:
+    from chashibondhu.web import repo_market_b2
+    return repo_market_b2.request_summary(uid)
 
 
 @router.get("/customer/orders")

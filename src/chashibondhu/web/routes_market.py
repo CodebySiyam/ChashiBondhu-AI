@@ -108,6 +108,7 @@ def product_page(request: Request, listing_id: int):
     extras = repo_market_b1.product_extras(user["id"] if is_customer else None, item["id"], item["farmer_id"])
     return render(request, "market/product.html", {
         "item": item, "related": repo.related_listings(item), "x": extras,
+        "in_compare": item["id"] in (request.session.get("compare") or []),
         "can_buy": is_customer, "active": "market"})
 
 
@@ -221,3 +222,8 @@ def checkout_submit(request: Request, delivery_address: Annotated[str, Form()], 
 from chashibondhu.web.routes_market_b1 import router as _b1_router  # noqa: E402
 
 router.include_router(_b1_router)
+
+# Phase B2 (product comparison) lives in routes_market_b2.py
+from chashibondhu.web.routes_market_b2 import router as _b2_router  # noqa: E402
+
+router.include_router(_b2_router)

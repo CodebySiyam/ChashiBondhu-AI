@@ -276,8 +276,11 @@ def requests_page(request: Request):
     for r in items:
         r["potential"] = repo.potential_forecasts(user["id"], r["id"]) if r["status"] == "open" else []
         r["matches"] = repo.request_matches(user["id"], r["id"])
-    return render(request, "buyer/requests.html", {"items": items, "units": UNITS, "form": {"unit": "kg"},
-                                                   "active": "requests"})
+    from chashibondhu.web import matching_stages
+    matching_stages.decorate(items)
+    page = "customer/requests.html" if user["role"] == "customer" else "buyer/requests.html"
+    return render(request, page, {"items": items, "units": UNITS, "form": {"unit": "kg"}, "active": "requests",
+                                  "steps": matching_stages.STEPS, "stage_labels": matching_stages.LABELS})
 
 
 @router.post("/requests/new")

@@ -65,6 +65,12 @@
         {% endif %}
       </div>
     </div>
+    <form method="post" action="/compare/toggle" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="listing_id" value="{{ item.id }}">
+      <button class="cb-btn cb-btn-line" type="submit" aria-pressed="{{ 'true' if in_compare else 'false' }}"><i class="fa-solid fa-scale-balanced"></i>{{ t('তুলনা থেকে সরান', 'Remove from compare') if in_compare else t('তুলনায় যোগ করুন', 'Add to compare') }}</button>
+      <button class="cb-btn cb-btn-line" type="submit" name="go" value="1" formaction="/compare/toggle"{% if in_compare %} hidden{% endif %}>{{ t('যোগ করে তুলনা দেখুন', 'Add and compare now') }}</button>
+      {% if in_compare %}<a class="cb-btn cb-btn-line" href="/compare">{{ t('তুলনা দেখুন', 'See comparison') }}</a>{% endif %}
+    </form>
     {% if item.description or item.extra_info %}
     <section class="cb-box" style="margin-top:20px"><h2>{{ t('বিবরণ', 'Description') }}</h2>
       {% if item.description %}<p style="white-space:pre-line">{{ item.description }}</p>{% endif %}
