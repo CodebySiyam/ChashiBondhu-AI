@@ -279,7 +279,11 @@ def dashboard_numbers() -> dict:
                (SELECT COALESCE(sum(total), 0) FROM orders WHERE status = 'delivered') AS sales_delivered,
                (SELECT COALESCE(sum(total), 0) FROM orders WHERE status = 'delivered' AND payment_status = 'paid')
                  AS sales_paid,
-               (SELECT count(*) FROM reviews WHERE status = 'hidden') AS reviews_hidden""") or {}
+               (SELECT count(*) FROM reviews WHERE status = 'hidden') AS reviews_hidden,
+               (SELECT count(*) FROM complaints WHERE status IN ('open', 'in_review', 'in_progress'))
+                 AS complaints_open,
+               (SELECT count(*) FROM orders WHERE status = 'delivered' AND payment_status = 'unpaid')
+                 AS cod_to_collect""") or {}
 
 
 def series(span: str) -> dict:

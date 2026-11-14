@@ -11,7 +11,7 @@
 </section>
 <section class="cb-stats">
   <div class="cb-stat"><i class="fa-solid fa-receipt"></i><b>{{ num(n.orders) }}</b><span>{{ t('মোট অর্ডার', 'All orders') }}</span></div>
-  <div class="cb-stat warn"><i class="fa-solid fa-hourglass-half"></i><b>{{ num(n.orders_open) }}</b><span>{{ t('চলমান', 'Open') }}</span></div>
+  <a class="cb-stat warn" href="/admin-orders?status=pending"><i class="fa-solid fa-hourglass-half"></i><b>{{ num(n.orders_open) }}</b><span>{{ t('চলমান', 'Open') }}</span></a>
   <div class="cb-stat"><i class="fa-solid fa-circle-check"></i><b>{{ num(n.orders_done) }}</b><span>{{ t('ডেলিভারি হয়েছে', 'Delivered') }}</span></div>
   <div class="cb-stat"><i class="fa-solid fa-ban"></i><b>{{ num(n.orders_cancelled) }}</b><span>{{ t('বাতিল', 'Cancelled') }}</span></div>
 </section>
@@ -19,6 +19,10 @@
   <div class="cb-stat"><i class="fa-solid fa-bangladeshi-taka-sign"></i><b>৳{{ num(n.sales_delivered) }}</b><span>{{ t('বিক্রি (ডেলিভারি হওয়া)', 'Sales (delivered)') }}</span></div>
   <div class="cb-stat"><i class="fa-solid fa-hand-holding-dollar"></i><b>৳{{ num(n.sales_paid) }}</b><span>{{ t('যার টাকা পাওয়া গেছে', 'Of which paid') }}</span></div>
   <div class="cb-stat"><i class="fa-solid fa-percent"></i><b>—</b><span>{{ t('প্ল্যাটফর্ম আয়: কমিশন সেট করা নেই', 'Platform revenue: no commission set') }}</span></div>
+  <a class="cb-stat warn" href="/admin-complaints"><i class="fa-solid fa-comment-dots"></i><b>{{ num(n.complaints_open) }}</b><span>{{ t('খোলা অভিযোগ', 'Open complaints') }}</span></a>
+  <a class="cb-stat warn" href="/admin-orders?status=delivered&payment=unpaid"><i class="fa-solid fa-hand-holding-dollar"></i><b>{{ num(n.cod_to_collect) }}</b><span>{{ t('COD টাকা বাকি', 'COD to collect') }}</span></a>
+</section>
+<section class="cb-stats">
   <a class="cb-stat" href="/admin-products?avail=moderated"><i class="fa-solid fa-shield-halved"></i><b>{{ num(n.moderated) }}</b><span>{{ t('অ্যাডমিন সরানো পণ্য', 'Removed by admin') }}</span></a>
 </section>
 

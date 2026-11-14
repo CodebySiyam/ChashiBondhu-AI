@@ -283,3 +283,9 @@ def audit_page(request: Request, page: str = "1"):
     rows, total = ra.audit_page(f, _page(page))
     return render(request, "admin/audit.html", _ctx(admin, "audit", rows=rows, total=total, f=f,
                                                     page=_page(page), page_size=ra.PAGE))
+
+
+# Admin A2 (orders, finance, complaints) lives in routes_admin_a2.py
+from chashibondhu.web.routes_admin_a2 import router as _a2_router  # noqa: E402
+
+router.include_router(_a2_router)
