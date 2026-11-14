@@ -16,7 +16,8 @@
         <div class="cb-price cb-price-big"><b>৳{{ num(item.price_now) }}</b><small>/ {{ t(U[0], U[1]) }}</small>
           {% if item.discount_price %}<s>৳{{ num(item.price_per_unit) }}</s><span class="cb-save">{{ t('সাশ্রয়', 'Save') }} ৳{{ num(item.price_per_unit - item.discount_price) }} / {{ t(U[0], U[1]) }}</span>{% endif %}</div>
         <ul class="cb-facts-list">
-          <li><i class="fa-solid fa-user"></i>{{ t('কৃষক', 'Farmer') }}: <b>{{ item.farmer_name }}</b></li>
+          <li><i class="fa-solid fa-user"></i>{{ t('কৃষক', 'Farmer') }}: <a href="/market/farmer/{{ item.farmer_id }}"><b>{{ item.farmer_name }}</b></a></li>
+          <li><i class="fa-solid fa-star"></i>{% if x.review_n %}<b>{{ num(x.review_avg, 1) }}</b> / ৫ · <a href="#reviews">{{ num(x.review_n) }} {{ t('টি রিভিউ', 'reviews') }}</a>{% else %}{{ t('এখনো রিভিউ নেই', 'No reviews yet') }}{% endif %}</li>
           <li><i class="fa-solid fa-location-dot"></i>{{ t('এলাকা', 'Location') }}: {% if item.upazila_code or item.district_code %}<span data-area-name="{{ item.upazila_code or item.district_code }}">{{ item.upazila_code or item.district_code }}</span>{% if item.upazila_code and item.district_code %}, <span data-area-name="{{ item.district_code }}">{{ item.district_code }}</span>{% endif %}{% else %}—{% endif %}</li>
           {% if item.listing_type == 'expected' %}
           <li><i class="fa-solid fa-calendar"></i>{{ t('আগাম ফসল — উঠবে', 'Pre-harvest — expected') }} {{ item.available_from }}</li>
@@ -41,6 +42,21 @@
           <p class="cb-hint" data-qty-total data-price="{{ item.price_now }}"></p>
           <button class="cb-btn cb-btn-main" type="submit"><i class="fa-solid fa-cart-plus"></i>{{ t('কার্টে যোগ করুন', 'Add to cart') }}</button>
         </form>
+        {% endif %}
+        {% if can_buy %}
+        <div class="cb-b1-actions" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+          <form method="post" action="/market/{{ item.id }}/save"><input type="hidden" name="csrf" value="{{ csrf }}">
+            <button class="cb-btn cb-btn-line" type="submit" aria-pressed="{{ 'true' if x.saved else 'false' }}"><i class="fa-{{ 'solid' if x.saved else 'regular' }} fa-heart"></i>{{ t('সংরক্ষিত', 'Saved') if x.saved else t('সংরক্ষণ করুন', 'Save') }}</button></form>
+          <form method="post" action="/farmers/{{ item.farmer_id }}/follow"><input type="hidden" name="csrf" value="{{ csrf }}">
+            <button class="cb-btn cb-btn-line" type="submit" aria-pressed="{{ 'true' if x.following else 'false' }}"><i class="fa-solid fa-{{ 'user-check' if x.following else 'user-plus' }}"></i>{{ t('প্রিয় কৃষক', 'Favourite farmer') if x.following else t('কৃষককে প্রিয় করুন', 'Follow farmer') }}</button></form>
+        </div>
+        <form class="cb-box" method="post" action="/market/{{ item.id }}/alert" style="margin-top:12px;padding:12px 14px">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <p style="margin:0 0 6px;font-weight:700"><i class="fa-solid fa-bell"></i> {{ t('আমাকে জানাবেন যখন…', 'Tell me when…') }}</p>
+          <label class="cb-check"><input type="checkbox" name="restock" value="1" {% if x.alert and x.alert.restock %}checked{% endif %}><span>{{ t('আবার স্টকে আসবে', 'it is back in stock') }}</span></label>
+          <label class="cb-check"><input type="checkbox" name="price_drop" value="1" {% if x.alert and x.alert.price_drop %}checked{% endif %}><span>{{ t('দাম কমবে', 'the price drops') }}</span></label>
+          <button class="cb-mini" type="submit">{{ t('সংরক্ষণ', 'Save') }}</button>
+        </form>
         {% elif user %}
         <p class="cb-hint">{{ t('কিনতে ক্রেতা অ্যাকাউন্ট লাগবে।', 'Buying needs a customer account.') }}</p>
         {% else %}
@@ -54,6 +70,30 @@
       {% if item.description %}<p style="white-space:pre-line">{{ item.description }}</p>{% endif %}
       {% if item.extra_info %}<p class="cb-hint" style="white-space:pre-line">{{ item.extra_info }}</p>{% endif %}</section>
     {% endif %}
+    <section class="cb-box" id="reviews" style="margin-top:20px">
+      <h2>{{ t('ক্রেতাদের রিভিউ', 'Customer reviews') }}{% if x.review_n %} · ★ {{ num(x.review_avg, 1) }} ({{ num(x.review_n) }}){% endif %}</h2>
+      <p class="cb-hint">{{ t('শুধু যাঁরা পণ্যটি কিনে ডেলিভারি পেয়েছেন, তাঁরাই রিভিউ দিতে পারেন।', 'Only customers who bought this and got it delivered can review.') }}</p>
+      {% if can_buy and x.can_review %}
+      <form class="cb-form" method="post" action="/market/{{ item.id }}/review" style="margin:10px 0 16px">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <fieldset style="border:0;padding:0;margin:0"><legend class="cb-label">{{ t('আপনার রেটিং', 'Your rating') }}</legend>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">{% for n in range(1, 6) %}
+            <label class="cb-check"><input type="radio" name="rating" value="{{ n }}" required {% if x.my_review and x.my_review.rating == n %}checked{% endif %}><span>{{ '★' * n }}</span></label>{% endfor %}</div></fieldset>
+        <div class="cb-field"><label for="comment">{{ t('মন্তব্য (ইচ্ছামতো)', 'Comment (optional)') }}</label>
+          <textarea class="cb-textarea" id="comment" name="comment" maxlength="1000">{{ x.my_review.comment if x.my_review and x.my_review.comment else '' }}</textarea></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="cb-btn cb-btn-main" type="submit"><i class="fa-solid fa-star"></i>{{ t('রিভিউ বদলান', 'Update review') if x.my_review else t('রিভিউ দিন', 'Post review') }}</button>
+          {% if x.my_review %}<button class="cb-btn cb-btn-line" type="submit" name="delete" value="1" formnovalidate>{{ t('মুছুন', 'Delete') }}</button>{% endif %}
+        </div>
+        {% if x.my_review and x.my_review.status == 'hidden' %}<p class="cb-hint">{{ t('আপনার রিভিউ অ্যাডমিন লুকিয়ে রেখেছেন।', 'An admin has hidden your review.') }}</p>{% endif %}
+      </form>
+      {% endif %}
+      {% if x.reviews %}
+      <ul class="cb-list">{% for r in x.reviews %}
+        <li class="cb-row" style="display:block"><b>{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</b> · {{ r.name }} <small class="cb-hint">✓ {{ t('যাচাই করা ক্রেতা', 'Verified buyer') }}</small>
+          {% if r.comment %}<p style="margin:4px 0 0;white-space:pre-line">{{ r.comment }}</p>{% endif %}</li>{% endfor %}</ul>
+      {% else %}<p class="cb-hint">{{ t('এখনো কোনো রিভিউ নেই।', 'No reviews yet.') }}</p>{% endif %}
+    </section>
   </article>
   <aside class="cb-pdp-side">
     <h2>{{ t('একই ধরনের পণ্য', 'Related products') }}</h2>

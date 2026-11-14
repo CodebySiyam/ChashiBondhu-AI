@@ -1,4 +1,4 @@
-"""Test helper for the offline web tests.
+"""Test helper for the offline web tests (auth + marketplace B1).
 
 The login/register routes use repo_auth (role-based identity, migration 005). The offline tests fake `repo`,
 so this makes repo_auth read the SAME fake users, and it BLOCKS every real database call from repo_auth,
@@ -45,6 +45,15 @@ def install(monkeypatch, users=lambda: ()):
     m(repo_auth, "rate_hit", lambda key, limit, minutes: True)
     m(repo_auth, "create_farmer", lambda *a: repo.create_farmer(*a))       # whatever the test faked
     m(repo_auth, "create_customer", lambda *a: repo.create_customer(*a))
+
+    # Marketplace B1 (migration 006): same rule, no real database from offline tests
+    from chashibondhu.web import repo_market_b1 as b1
+    for name in ("fetch_one", "fetch_all", "execute", "connect"):
+        m(b1, name, _no_db)
+    m(b1, "product_extras", lambda cid, lid, fid: {"review_n": 0, "review_avg": None, "reviews": [], "saved": False,
+                                                   "following": False, "alert": None, "can_review": False,
+                                                   "my_review": None})
+    m(b1, "is_following", lambda cid, fid: False)
 
 
 def role_of(users_by_phone: dict, phone: str) -> str:

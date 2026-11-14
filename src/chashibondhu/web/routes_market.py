@@ -103,9 +103,12 @@ def product_page(request: Request, listing_id: int):
     if not item:
         raise HTTPException(status_code=404)
     user = current_user(request)
+    is_customer = bool(user and user.get("role") == "customer")
+    from chashibondhu.web import repo_market_b1
+    extras = repo_market_b1.product_extras(user["id"] if is_customer else None, item["id"], item["farmer_id"])
     return render(request, "market/product.html", {
-        "item": item, "related": repo.related_listings(item),
-        "can_buy": bool(user and user.get("role") == "customer"), "active": "market"})
+        "item": item, "related": repo.related_listings(item), "x": extras,
+        "can_buy": is_customer, "active": "market"})
 
 
 # ================================================================ cart
@@ -212,3 +215,9 @@ def checkout_submit(request: Request, delivery_address: Annotated[str, Form()], 
     request.session.pop("checkout_token", None)
     flash(request, "ok", f"অর্ডার হয়েছে! নম্বর: {result['order_number']}", f"Order placed! Number: {result['order_number']}")
     return RedirectResponse(f"/customer/orders/{result['order_number']}", status_code=303)
+
+
+# Phase B1 (saved items, favourite farmers, alerts, reviews, farmer page) lives in routes_market_b1.py
+from chashibondhu.web.routes_market_b1 import router as _b1_router  # noqa: E402
+
+router.include_router(_b1_router)

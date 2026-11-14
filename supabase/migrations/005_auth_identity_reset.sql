@@ -99,7 +99,7 @@ CREATE INDEX IF NOT EXISTS ix_auth_rate_events_key ON auth_rate_events (key_hash
 
 -- 7) record the migration ------------------------------------------------------------------------
 DO $$ BEGIN
-  IF (SELECT data_type FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'schema_migrations'
+    IF (SELECT data_type FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'schema_migrations'
       AND column_name = 'version') IN ('integer', 'bigint', 'smallint') THEN
     EXECUTE 'INSERT INTO schema_migrations (version) SELECT 5 WHERE NOT EXISTS (SELECT 1 FROM schema_migrations WHERE version = 5)';
   ELSE
