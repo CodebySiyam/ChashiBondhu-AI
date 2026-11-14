@@ -52,6 +52,8 @@ def mount_website(app: FastAPI) -> None:
     app.include_router(routes_harvest.router)
     app.include_router(routes_market.router)
     app.include_router(routes_customer.router)
+    from chashibondhu.web import routes_admin          # last: its /admin/{kind} must not hide other /admin pages
+    app.include_router(routes_admin.router)
 
     @app.exception_handler(LoginRequired)
     async def _to_login(request: Request, exc: LoginRequired):

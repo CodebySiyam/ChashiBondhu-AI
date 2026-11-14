@@ -1,7 +1,7 @@
-{% extends "base.html" %}
+{% extends "admin/_layout.html" %}
 {% block title %}{{ 'কৃষকের রিসেট কোড — চাষীবন্ধু' }}{% endblock %}
-{% block content %}
-<div class="cb-wrap"><section class="cb-auth">
+{% block page %}
+<section class="cb-auth" style="margin:0">
   <h1>{{ t('কৃষকের পাসওয়ার্ড রিসেট কোড', 'Farmer password reset code') }}</h1>
   <p class="cb-sub">{{ t('আগে অ্যাকাউন্টের নম্বরে নিজে ফোন করে কৃষককে যাচাই করুন। কোড শুধু সেই ফোন কলেই বলুন।', 'First verify the farmer by calling the account\'s own number yourself. Tell the code only on that call.') }}</p>
   {% include "auth/_msgs.html" %}
@@ -17,5 +17,5 @@
       <input class="cb-input" id="phone" name="phone" type="tel" inputmode="tel" required value="{{ form.phone or '' }}"></div>
     <button class="cb-btn cb-btn-main" type="submit"><i class="fa-solid fa-key"></i>{{ t('কোড তৈরি করুন', 'Make a code') }}</button>
   </form>
-</section></div>
+</section>
 {% endblock %}

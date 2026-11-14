@@ -52,6 +52,9 @@
           <li><a href="/cart"><i class="fa-solid fa-cart-shopping"></i>{{ t('কার্ট', 'Cart') }}</a></li>
           <li><a href="/customer/orders"><i class="fa-solid fa-receipt"></i>{{ t('আমার অর্ডার', 'My orders') }}</a></li>
           {% endif %}
+          {% if role == 'admin' %}
+          <li><a href="/admin"><i class="fa-solid fa-user-shield"></i>{{ t('অ্যাডমিন প্যানেল', 'Admin panel') }}</a></li>
+          {% endif %}
           {% if role in ('customer', 'admin') %}
           <li><a href="/requests"><i class="fa-solid fa-handshake"></i>{{ t('আমার চাহিদা (আগাম কেনা)', 'My buying requests') }}</a></li>
           {% endif %}
@@ -103,6 +106,9 @@
   <a href="/customer"><i class="fa-solid fa-gauge"></i>{{ t('আমার অ্যাকাউন্ট', 'My account') }}</a>
   <a href="/cart"><i class="fa-solid fa-cart-shopping"></i>{{ t('কার্ট', 'Cart') }}</a>
   <a href="/customer/orders"><i class="fa-solid fa-receipt"></i>{{ t('আমার অর্ডার', 'My orders') }}</a>
+  {% endif %}
+  {% if role == 'admin' %}
+  <a href="/admin"><i class="fa-solid fa-user-shield"></i>{{ t('অ্যাডমিন প্যানেল', 'Admin panel') }}</a>
   {% endif %}
   {% if role in ('customer', 'admin') %}
   <a href="/requests"><i class="fa-solid fa-handshake"></i>{{ t('আমার চাহিদা (আগাম কেনা)', 'My buying requests') }}</a>

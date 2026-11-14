@@ -13,7 +13,7 @@ from fastapi import APIRouter, BackgroundTasks, Form, Request
 from fastapi.responses import RedirectResponse
 
 from chashibondhu.web import notify, repo_auth
-from chashibondhu.web.deps import check_csrf, flash, render, require_any_role, require_role
+from chashibondhu.web.deps import check_csrf, flash, render, require_any_role
 from chashibondhu.web.identity import (clean_code, code_hash, code_matches, new_code, new_link_token,
                                        normalize_email, password_problem, rate_key, token_hash)
 from chashibondhu.web.passwords import MIN_LENGTH, hash_password, verify_password
@@ -211,24 +211,35 @@ def account_email_submit(request: Request, email: Annotated[str, Form()] = "",
 
 
 # ================================================================ ADMIN: one-time code for a farmer
+def _farmers_admin(request: Request) -> dict:
+    """Admin with the 'farmers' permission (Admin A1 roles)."""
+    from chashibondhu.web.routes_admin import require_perm
+    return require_perm(request, "farmers")
+
+
 @router.get("/admin/reset-code")
 def admin_code(request: Request):
-    require_role(request, "admin")
-    return _page(request, "admin/reset_code.html", {"form": {}})
+    admin = _farmers_admin(request)
+    return _page(request, "admin/reset_code.html", {"form": {}, "admin": admin, "active": "reset",
+                                                     "perm_labels": {}})
 
 
 @router.post("/admin/reset-code")
 def admin_code_submit(request: Request, phone: Annotated[str, Form()] = "", csrf: Annotated[str, Form()] = ""):
-    admin = require_role(request, "admin")
+    admin = _farmers_admin(request)
     check_csrf(request, csrf)
     norm = normalize_phone(phone)
     farmer = repo_auth.find_login_user("farmer", phone=norm) if norm else None
     if not farmer or farmer.get("status") != "active":
         return _page(request, "admin/reset_code.html", {
+            "admin": admin, "active": "reset", "perm_labels": {},
             "form": {"phone": phone},
             "error": ("এই নম্বরে চালু কোনো কৃষক অ্যাকাউন্ট নেই।", "No active farmer account has this number.")},
             status_code=400)
     code = new_code()
     repo_auth.create_reset(int(farmer["id"]), "admin", code_hash(code), ADMIN_CODE_MINUTES, created_by=int(admin["id"]))
-    return _page(request, "admin/reset_code.html", {"form": {}, "code": code, "farmer": farmer,
+    from chashibondhu.web import repo_admin
+    repo_admin.audit(admin["id"], "farmer.reset_code", "user", int(farmer["id"]))          # the code itself is never logged
+    return _page(request, "admin/reset_code.html", {"form": {}, "code": code, "farmer": farmer, "admin": admin,
+                                                     "active": "reset", "perm_labels": {},
                                                      "minutes": ADMIN_CODE_MINUTES})

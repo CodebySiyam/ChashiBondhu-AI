@@ -11,12 +11,14 @@ import re
 import secrets
 import threading
 
-import pytest
 import sys
 from pathlib import Path
+
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from chashibondhu.web import identity
+from chashibondhu.web import identity  # noqa: E402
 
 DB = os.environ.get("CB_AUTH_DB_TESTS") == "1"
 db_only = pytest.mark.skipif(not DB, reason="set CB_AUTH_DB_TESTS=1 to run database tests")
@@ -323,8 +325,10 @@ def _admin(c):
     from chashibondhu.web.passwords import hash_password
     p = phone()
     c.made.append(norm(p))
-    fetch_one("INSERT INTO users (role, full_name, phone, password_hash) VALUES ('admin','Test Admin',%s,%s) RETURNING id",
-              (norm(p), hash_password(PW)))
+    uid = fetch_one("INSERT INTO users (role, full_name, phone, password_hash) VALUES ('admin','Test Admin',%s,%s) "
+                    "RETURNING id", (norm(p), hash_password(PW)))["id"]
+    if fetch_one("SELECT to_regclass('public.admin_staff') AS t")["t"]:          # migration 007: give the permission
+        fetch_one("INSERT INTO admin_staff (user_id, permissions) VALUES (%s, '{farmers}') RETURNING user_id", (uid,))
     assert login(c, "admin", p).status_code == 303
 
 

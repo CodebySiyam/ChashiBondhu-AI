@@ -21,7 +21,7 @@ UPAZILA_RE = re.compile(r"^BD\d{8}$")
 def home_for(user: dict | None) -> str:
     if not user:
         return "/"
-    return {"farmer": "/farmer", "customer": "/customer"}.get(user.get("role", ""), "/")
+    return {"farmer": "/farmer", "customer": "/customer", "admin": "/admin"}.get(user.get("role", ""), "/")
 
 
 def parse_decimal(raw: str | None, max_value: float = 1_000_000) -> Decimal | None:
@@ -119,6 +119,8 @@ def login_submit(request: Request, password: Annotated[str, Form()], phone: Anno
     elif not verify_password(password, user["password_hash"]):
         repo.record_login(user["id"], ok=False)
         error = WRONG_LOGIN[role]
+        if role == "admin":
+            _admin_audit(None, "admin.login_failed", user["id"], result="failed")
     elif user["status"] != "active":
         error = ("এই অ্যাকাউন্ট এখন বন্ধ আছে। অ্যাডমিনের সাথে যোগাযোগ করুন।",
                  "This account is not active. Please contact the admin.")
@@ -127,6 +129,8 @@ def login_submit(request: Request, password: Annotated[str, Form()], phone: Anno
                                               "as_role": role}, status_code=400)
     repo.record_login(user["id"], ok=True)
     login_session(request, user)
+    if role == "admin":
+        _admin_audit(user["id"], "admin.login", user["id"])
     if legacy:
         request.session["need_email"] = True
         flash(request, "ok", "লগইন হয়েছে। এখন থেকে ইমেইল দিয়ে লগইন করবেন, তাই একটি ইমেইল যোগ করুন।",
@@ -137,9 +141,21 @@ def login_submit(request: Request, password: Annotated[str, Form()], phone: Anno
     return RedirectResponse(target, status_code=303)
 
 
+def _admin_audit(actor_id, action: str, target_id, result: str = "ok") -> None:
+    """Admin login/logout go to the audit log; a logging problem never blocks the login itself."""
+    try:
+        from chashibondhu.web import repo_admin
+        repo_admin.audit(actor_id, action, "user", target_id, result=result)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 @router.post("/logout")
 def logout(request: Request, csrf: Annotated[str, Form()] = ""):
     check_csrf(request, csrf)
+    me = current_user(request)
+    if me and me.get("role") == "admin":
+        _admin_audit(me["id"], "admin.logout", me["id"])
     request.session.clear()
     return RedirectResponse("/", status_code=303)
 
