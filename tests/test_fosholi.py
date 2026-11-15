@@ -223,7 +223,7 @@ def test_hub_and_access(client):
     login(client, "+8801711111111", "secret1", "farmer")
     hub = client.get("/assistant").text
     assert "ফসলি" in hub and "ড. কৃষি" in hub and "/assistant/fosholi" in hub
-    assert client.get("/assistant?photo=1", follow_redirects=False).headers["location"] == "/assistant/classic?photo=1"
+    assert client.get("/assistant?photo=1", follow_redirects=False).headers["location"] == "/assistant/drkrishi"
     assert client.get("/assistant?q=alu", follow_redirects=False).headers["location"] == "/assistant/fosholi?q=alu"
     page = client.get("/assistant/fosholi").text
     assert 'data-assistant="fosholi"' in page and "ai_chat.js" in page

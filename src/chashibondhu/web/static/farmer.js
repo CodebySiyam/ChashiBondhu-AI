@@ -89,21 +89,32 @@
     });
   });
 
-  /* ---------- weather card ---------- */
+  /* ---------- weather card ----------
+     Default: the farmer's REGISTERED area (upazila / district point from our own data).
+     "Use my current location" is optional; a location outside Bangladesh (wrong PC location, VPN) is refused,
+     because that gave wrong weather before (for example 10 °C in Dhaka in November). */
   var card = document.querySelector("[data-weather]");
   if (!card) return;
-  var body = card.querySelector("[data-w-body]");
+  var body = card.querySelector("[data-w-body]"), placeEl = card.querySelector("[data-w-place]");
+  var homeBtn = card.querySelector("[data-w-home]"), area = card.getAttribute("data-w-area") || "";
   var key = "cb_wloc_" + (card.getAttribute("data-user") || "0");
+  var BD = { latMin: 20.3, latMax: 26.8, lonMin: 87.9, lonMax: 92.8 };
+  function inBD(lat, lon) { return lat >= BD.latMin && lat <= BD.latMax && lon >= BD.lonMin && lon <= BD.lonMax; }
+  var current = null;                       // {lat, lon, bn, en}
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { saved = null; }
+  if (saved && !(saved.lat && inBD(+saved.lat, +saved.lon))) {
+    saved = null; try { localStorage.removeItem(key); } catch (e) { /* ignore */ }
+  }
 
   function msg(b, e) { body.innerHTML = ""; var p = document.createElement("p"); p.className = "cb-hint"; p.textContent = L(b, e); body.appendChild(p); }
+  function setPlace() { if (placeEl) placeEl.textContent = current ? "· " + L(current.bn, current.en) : ""; }
 
   function show(d) {
     var c = d.current || {}, day = d.daily || {};
     body.innerHTML = "";
     var now = document.createElement("div"); now.className = "cb-w-now";
-    now.innerHTML = '<b></b><span></span>';
+    now.innerHTML = "<b></b><span></span>";
     now.querySelector("b").textContent = num(c.temperature_2m, 0) + "°C";
     now.querySelector("span").textContent = L("আর্দ্রতা ", "Humidity ") + num(c.relative_humidity_2m, 0) + "% · " +
       L("এখন বৃষ্টি ", "Rain now ") + num(c.precipitation, 1) + " mm";
@@ -127,9 +138,10 @@
     body.appendChild(when);
   }
 
-  function load(lat, lon) {
+  function load(p) {
+    current = p; setPlace();
     msg("আবহাওয়া আনা হচ্ছে…", "Loading weather…");
-    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + (+p.lat).toFixed(4) + "&longitude=" + (+p.lon).toFixed(4) +
       "&current=temperature_2m,relative_humidity_2m,precipitation" +
       "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max" +
       "&timezone=Asia%2FDhaka&forecast_days=3";
@@ -138,17 +150,43 @@
       .catch(function () { msg("এখন আবহাওয়া আনা যাচ্ছে না (ইন্টারনেট নেই বা সার্ভার সমস্যা)। পরে আবার চেষ্টা করুন।", "Weather is not available right now (no internet or server problem). Please try again later."); });
   }
 
+  var home = null;
+  function loadHome(note) {
+    if (!area) { msg("প্রোফাইলে এলাকা দিন, অথবা এখনকার অবস্থান ব্যবহার করুন।", "Add your area in your profile, or use your current location."); return; }
+    var go = function (p) {
+      load(p);
+      if (note) { var n = document.createElement("p"); n.className = "cb-hint"; n.textContent = L(note[0], note[1]); body.prepend(n); }
+    };
+    if (home) { go(home); return; }
+    fetch("/app/area-point/" + encodeURIComponent(area)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (a) { home = { lat: a.lat, lon: a.lon, bn: a.name_bn, en: a.name_en }; go(home); })
+      .catch(function () { msg("এলাকার অবস্থান পাওয়া যায়নি।", "Could not find your area's location."); });
+  }
+
   card.querySelector("[data-w-locate]").addEventListener("click", function () {
-    if (!navigator.geolocation) { msg("এই ফোনে অবস্থান জানা যায় না।", "This device cannot share its location."); return; }
+    if (!navigator.geolocation) { msg("এই ডিভাইসে অবস্থান জানা যায় না।", "This device cannot share its location."); return; }
     msg("অবস্থান খোঁজা হচ্ছে…", "Finding your location…");
     navigator.geolocation.getCurrentPosition(function (pos) {
-      var lat = pos.coords.latitude.toFixed(2), lon = pos.coords.longitude.toFixed(2);   // about 1 km, enough for weather
-      try { localStorage.setItem(key, JSON.stringify({ lat: lat, lon: lon })); } catch (e) { /* private mode */ }
-      load(lat, lon);
+      var lat = +pos.coords.latitude.toFixed(2), lon = +pos.coords.longitude.toFixed(2);   // about 1 km, enough for weather
+      if (!inBD(lat, lon)) {
+        loadHome(["আপনার ডিভাইসের অবস্থান বাংলাদেশের বাইরে দেখাচ্ছে (ভুল লোকেশন বা VPN হতে পারে), তাই নিবন্ধিত এলাকার আবহাওয়া দেখানো হচ্ছে।",
+                  "Your device location appears to be outside Bangladesh (wrong location or VPN), so your registered area is shown."]);
+        return;
+      }
+      saved = { lat: lat, lon: lon };
+      try { localStorage.setItem(key, JSON.stringify(saved)); } catch (e) { /* private mode */ }
+      if (homeBtn) homeBtn.hidden = !area;
+      load({ lat: lat, lon: lon, bn: "এখনকার অবস্থান", en: "current location" });
     }, function () {
-      msg("অবস্থানের অনুমতি পাওয়া যায়নি, তাই আবহাওয়া দেখানো যাচ্ছে না।", "Location permission was not given, so weather cannot be shown.");
+      loadHome(["অবস্থানের অনুমতি পাওয়া যায়নি, তাই নিবন্ধিত এলাকার আবহাওয়া দেখানো হচ্ছে।", "Location permission was not given, so your registered area is shown."]);
     }, { timeout: 15000, maximumAge: 3600000 });
   });
-  if (saved && saved.lat && saved.lon) load(saved.lat, saved.lon);
-  document.addEventListener("cb:lang", function () { if (saved && saved.lat) load(saved.lat, saved.lon); });
+  if (homeBtn) homeBtn.addEventListener("click", function () {
+    saved = null; try { localStorage.removeItem(key); } catch (e) { /* ignore */ }
+    homeBtn.hidden = true; loadHome(null);
+  });
+
+  if (saved) { if (homeBtn) homeBtn.hidden = !area; load({ lat: saved.lat, lon: saved.lon, bn: "এখনকার অবস্থান", en: "current location" }); }
+  else loadHome(null);
+  document.addEventListener("cb:lang", function () { if (current) { setPlace(); load(current); } });
 })();

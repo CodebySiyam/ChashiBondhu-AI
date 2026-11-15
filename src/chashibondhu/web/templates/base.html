@@ -27,14 +27,12 @@
     <ul class="cb-links">
       <li><a href="/"{% if active == 'home' %} aria-current="page"{% endif %}>{{ t('হোম', 'Home') }}</a></li>
       <li><a href="/market"{% if active == 'market' %} aria-current="page"{% endif %}>{{ t('বাজার', 'Market') }}</a></li>
-      <li><a href="/articles"{% if active == 'articles' %} aria-current="page"{% endif %}>{{ t('কৃষি খবর', 'Articles') }}</a></li>
+      <li><a href="/articles"{% if active == 'articles' %} aria-current="page"{% endif %}>{{ t('কৃষি খবর', 'News') }}</a></li>
       {% if role == 'customer' %}<li><a href="/cart"{% if active == 'cart' %} aria-current="page"{% endif %}><i class="fa-solid fa-cart-shopping"></i>{{ t('কার্ট', 'Cart') }}</a></li>{% endif %}
-      {% if ai_ok %}<li><a class="cb-ai-link" href="/assistant"{% if active == 'ai' %} aria-current="page"{% endif %}><i class="fa-solid fa-seedling"></i>{{ t('কৃষি সহকারী', 'Farm assistant') }}</a></li>{% endif %}
+      {% if ai_ok %}<li><a class="cb-ai-link" href="/assistant"{% if active == 'ai' %} aria-current="page"{% endif %}><i class="fa-solid fa-wand-magic-sparkles"></i>{{ t('AI সহায়তা', 'AI help') }}</a></li>{% endif %}
       {% if role == 'farmer' %}
       <li><a href="/farmer"{% if active in ('dash','add','farm','listings','orders','earnings','prices','tips','complaints','profile','forecasts','drafts') %} aria-current="page"{% endif %}>{{ t('আমার খামার', 'My farm') }}</a></li>
       {% endif %}
-      <li><a href="#about">{{ t('আমাদের কথা', 'About us') }}</a></li>
-      <li><a href="#contact">{{ t('যোগাযোগ', 'Contact') }}</a></li>
     </ul>
     <div class="cb-tools">
       {% if role == 'farmer' %}<a class="cb-chip-btn cb-net" href="/farmer/drafts" data-cb-net hidden aria-live="polite"><i class="fa-solid fa-wifi"></i><span data-cb-net-text></span></a>{% endif %}
@@ -87,7 +85,7 @@
   <a href="/market"><i class="fa-solid fa-basket-shopping"></i>{{ t('বাজার', 'Market') }}</a>
   <a href="/articles"><i class="fa-solid fa-newspaper"></i>{{ t('কৃষি লেখা ও খবর', 'Articles & news') }}</a>
   {% if ai_ok %}
-  <a href="/assistant"><i class="fa-solid fa-seedling"></i>{{ t('কৃষি সহকারী', 'Farm assistant') }}</a>
+  <a href="/assistant"><i class="fa-solid fa-wand-magic-sparkles"></i>{{ t('AI সহায়তা', 'AI help') }}</a>
   <a href="/assistant?photo=1"><i class="fa-solid fa-camera"></i>{{ t('ছবি দিয়ে সমস্যা দেখুন', 'Check a problem by photo') }}</a>
   {% endif %}
   <hr>
@@ -149,7 +147,9 @@
         <li><a href="/">{{ t('হোম', 'Home') }}</a></li>
         <li><a href="/market">{{ t('বাজার', 'Market') }}</a></li>
         <li><a href="/articles">{{ t('কৃষি লেখা ও খবর', 'Articles & news') }}</a></li>
-        {% if ai_ok %}<li><a href="/assistant">{{ t('কৃষি সহকারী', 'Farm assistant') }}</a></li>
+        <li><a href="/#about">{{ t('আমাদের কথা', 'About us') }}</a></li>
+        <li><a href="/#contact">{{ t('যোগাযোগ', 'Contact') }}</a></li>
+        {% if ai_ok %}<li><a href="/assistant">{{ t('AI সহায়তা', 'AI help') }}</a></li>
         <li><a href="/assistant?photo=1">{{ t('ছবি দিয়ে সমস্যা দেখুন', 'Check a problem by photo') }}</a></li>{% endif %}
       </ul>
     </div>
@@ -187,5 +187,20 @@
 if (window.caches) { caches.keys().then(function (k) { k.forEach(function (n) { if (n.indexOf("cb-pages-") === 0) caches.delete(n); }); }); }
 if ("serviceWorker" in navigator) { navigator.serviceWorker.getRegistrations().then(function (r) { r.forEach(function (x) { x.unregister(); }); }); }</script>{% endif %}
 {% block scripts %}{% endblock %}
+<script>
+/* Dropdown options cannot hold the two language spans, so they carry data-en and swap text with the language. */
+(function () {
+  var d = document.documentElement;
+  function sync() {
+    var en = d.getAttribute("data-lang") === "en";
+    document.querySelectorAll("option[data-en]").forEach(function (o) {
+      if (!o.hasAttribute("data-bn")) o.setAttribute("data-bn", o.textContent);
+      o.textContent = en ? o.getAttribute("data-en") : o.getAttribute("data-bn");
+    });
+  }
+  sync();
+  new MutationObserver(sync).observe(d, { attributes: true, attributeFilter: ["data-lang"] });
+})();
+</script>
 </body>
 </html>

@@ -245,3 +245,7 @@ def _public_image(folder: str, name: str):
 from chashibondhu.web.routes_auth import router as _auth_router  # noqa: E402
 
 router.include_router(_auth_router)
+
+from chashibondhu.web.routes_geo import router as _geo_router  # noqa: E402
+
+router.include_router(_geo_router)

@@ -4,7 +4,7 @@
 <h1>{{ t('বিশ্লেষণ ও এক্সপোর্ট', 'Analytics & export') }}</h1>
 <p class="cb-hint">{{ t('সব সংখ্যা ডাটাবেসের আসল রেকর্ড থেকে, শুধু মোট হিসাব (কারও ব্যক্তিগত তথ্য নয়)। তারিখ বাংলাদেশ সময়ে।', 'All numbers come from real database records, as totals only (no personal data). Dates are Bangladesh time.') }}</p>
 <form class="cb-form" method="get" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
-  <div class="cb-field"><label for="report">{{ t('রিপোর্ট', 'Report') }}</label><select class="cb-select" id="report" name="report">{% for k, v in reports.items() %}<option value="{{ k }}"{% if report == k %} selected{% endif %}>{{ t(v[0], v[1]) }}</option>{% endfor %}</select></div>
+  <div class="cb-field"><label for="report">{{ t('রিপোর্ট', 'Report') }}</label><select class="cb-select" id="report" name="report">{% for k, v in reports.items() %}<option value="{{ k }}"{% if report == k %} selected{% endif %} data-en="{{ v[1] }}">{{ v[0] }}</option>{% endfor %}</select></div>
   <div class="cb-field"><label for="from">{{ t('থেকে', 'From') }}</label><input class="cb-input" type="date" id="from" name="from" value="{{ d_from }}"></div>
   <div class="cb-field"><label for="to">{{ t('পর্যন্ত', 'To') }}</label><input class="cb-input" type="date" id="to" name="to" value="{{ d_to }}"></div>
   <button class="cb-btn cb-btn-main" type="submit">{{ t('দেখুন', 'Show') }}</button>

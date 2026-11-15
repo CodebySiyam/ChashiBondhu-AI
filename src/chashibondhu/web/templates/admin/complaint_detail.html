@@ -29,9 +29,9 @@
   <section class="cb-box"><h2>{{ t('অবস্থা ও দায়িত্ব', 'Status & assignment') }}</h2>
     <form class="cb-form" method="post" action="/admin-complaints/{{ c.id }}"><input type="hidden" name="csrf" value="{{ csrf }}">
       <div class="cb-field"><label for="status">{{ t('অবস্থা', 'Status') }}</label><select class="cb-select" id="status" name="status">
-        {% for s in statuses %}<option value="{{ s }}"{% if c.status == s %} selected{% endif %}>{{ t(ST[s][0], ST[s][1]) }}</option>{% endfor %}</select></div>
+        {% for s in statuses %}<option value="{{ s }}"{% if c.status == s %} selected{% endif %} data-en="{{ ST[s][1] }}">{{ ST[s][0] }}</option>{% endfor %}</select></div>
       <div class="cb-field"><label for="assign">{{ t('দায়িত্ব দিন', 'Assign to') }}</label><select class="cb-select" id="assign" name="assign">
-        <option value="">{{ t('— বদল নেই —', '— no change —') }}</option><option value="none">{{ t('কেউ না', 'Nobody') }}</option>
+        <option value="" data-en="{{ '— no change —' }}">{{ '— বদল নেই —' }}</option><option value="none" data-en="{{ 'Nobody' }}">{{ 'কেউ না' }}</option>
         {% for s in staff %}<option value="{{ s.id }}">{{ s.full_name }}</option>{% endfor %}</select></div>
       <button class="cb-mini main" type="submit">{{ t('সংরক্ষণ', 'Save') }}</button></form></section>
   <section class="cb-box"><h2>{{ t('ভেতরের নোট (ব্যবহারকারী দেখবেন না)', 'Internal notes (user never sees)') }}</h2>

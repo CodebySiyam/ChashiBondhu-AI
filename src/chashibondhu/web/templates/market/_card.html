@@ -4,7 +4,7 @@
     {% if l.image_path %}<img src="{{ l.image_path }}" alt="{{ l.title }}" loading="lazy">{% else %}<span class="cb-noimg"><i class="fa-solid {{ 'fa-screwdriver-wrench' if l.category == 'tools_equipment' else 'fa-basket-shopping' }}"></i></span>{% endif %}
     {% if l.listing_type == 'expected' %}<span class="cb-flag l">{{ t('আগাম ফসল', 'Pre-harvest') }}</span>
     {% elif l.discount_price %}<span class="cb-flag l sale">{{ t('ছাড়', 'Sale') }}</span>{% endif %}
-    {% if l.farming_method == 'organic' %}<span class="cb-flag r" title="{{ t('কৃষকের দেওয়া তথ্য, সনদ নয়', 'Stated by the farmer, not a certificate') }}"><i class="fa-solid fa-leaf"></i> {{ t('জৈব', 'Organic') }}</span>{% endif %}
+    {% if l.farming_method == 'organic' %}<span class="cb-flag r" title="কৃষকের দেওয়া তথ্য, সনদ নয় / Stated by the farmer, not a certificate"><i class="fa-solid fa-leaf"></i> {{ t('জৈব', 'Organic') }}</span>{% endif %}
   </div>
   <div class="cb-card-body">
     <h3>{{ l.title }}</h3>

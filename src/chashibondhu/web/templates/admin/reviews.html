@@ -4,9 +4,9 @@
 <h1>{{ t('রিভিউ মডারেশন', 'Review moderation') }} <small class="cb-hint">({{ num(total) }})</small></h1>
 <form class="cb-form" method="get" style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end">
   <div class="cb-field"><label for="q">{{ t('পণ্য / লেখা', 'Product / text') }}</label><input class="cb-input" id="q" name="q" value="{{ f.q }}"></div>
-  <div class="cb-field"><label for="status">{{ t('অবস্থা', 'Status') }}</label><select class="cb-select" id="status" name="status"><option value="">{{ t('সব', 'All') }}</option>
-    <option value="visible"{% if f.status == 'visible' %} selected{% endif %}>{{ t('দেখা যায়', 'Visible') }}</option><option value="hidden"{% if f.status == 'hidden' %} selected{% endif %}>{{ t('লুকানো', 'Hidden') }}</option></select></div>
-  <div class="cb-field"><label for="rating">{{ t('তারা', 'Stars') }}</label><select class="cb-select" id="rating" name="rating"><option value="">{{ t('সব', 'All') }}</option>
+  <div class="cb-field"><label for="status">{{ t('অবস্থা', 'Status') }}</label><select class="cb-select" id="status" name="status"><option value="" data-en="{{ 'All' }}">{{ 'সব' }}</option>
+    <option value="visible"{% if f.status == 'visible' %} selected{% endif %} data-en="{{ 'Visible' }}">{{ 'দেখা যায়' }}</option><option value="hidden"{% if f.status == 'hidden' %} selected{% endif %} data-en="{{ 'Hidden' }}">{{ 'লুকানো' }}</option></select></div>
+  <div class="cb-field"><label for="rating">{{ t('তারা', 'Stars') }}</label><select class="cb-select" id="rating" name="rating"><option value="" data-en="{{ 'All' }}">{{ 'সব' }}</option>
     {% for n in range(1, 6) %}<option value="{{ n }}"{% if f.rating == n %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
   <button class="cb-btn cb-btn-main" type="submit"><i class="fa-solid fa-magnifying-glass"></i>{{ t('খুঁজুন', 'Search') }}</button>
 </form>

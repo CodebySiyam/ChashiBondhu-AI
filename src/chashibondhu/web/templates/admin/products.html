@@ -7,11 +7,11 @@
   <div class="cb-field"><label for="q">{{ t('পণ্য / কৃষক / আইডি', 'Product / farmer / ID') }}</label><input class="cb-input" id="q" name="q" value="{{ f.q }}"></div>
   <div class="cb-field"><label for="category">{{ t('ধরন', 'Category') }}</label><input class="cb-input" id="category" name="category" value="{{ f.category }}" placeholder="vegetable" style="max-width:140px"></div>
   <div class="cb-field"><label for="district">{{ t('জেলা কোড', 'District code') }}</label><input class="cb-input" id="district" name="district" value="{{ f.district }}" placeholder="BD2626" style="max-width:120px"></div>
-  <div class="cb-field"><label for="status">{{ t('অবস্থা', 'Status') }}</label><select class="cb-select" id="status" name="status"><option value="">{{ t('সব', 'All') }}</option>
+  <div class="cb-field"><label for="status">{{ t('অবস্থা', 'Status') }}</label><select class="cb-select" id="status" name="status"><option value="" data-en="{{ 'All' }}">{{ 'সব' }}</option>
     {% for s in ('active', 'hidden', 'sold_out', 'draft', 'archived') %}<option value="{{ s }}"{% if f.status == s %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
-  <div class="cb-field"><label for="avail">{{ t('প্রাপ্যতা', 'Availability') }}</label><select class="cb-select" id="avail" name="avail"><option value="">{{ t('সব', 'All') }}</option>
-    <option value="out"{% if f.avail == 'out' %} selected{% endif %}>{{ t('স্টক শেষ', 'Out of stock') }}</option><option value="preorder"{% if f.avail == 'preorder' %} selected{% endif %}>{{ t('আগাম ফসল', 'Pre-harvest') }}</option>
-    <option value="moderated"{% if f.avail == 'moderated' %} selected{% endif %}>{{ t('অ্যাডমিন সরানো', 'Removed by admin') }}</option></select></div>
+  <div class="cb-field"><label for="avail">{{ t('প্রাপ্যতা', 'Availability') }}</label><select class="cb-select" id="avail" name="avail"><option value="" data-en="{{ 'All' }}">{{ 'সব' }}</option>
+    <option value="out"{% if f.avail == 'out' %} selected{% endif %} data-en="{{ 'Out of stock' }}">{{ 'স্টক শেষ' }}</option><option value="preorder"{% if f.avail == 'preorder' %} selected{% endif %} data-en="{{ 'Pre-harvest' }}">{{ 'আগাম ফসল' }}</option>
+    <option value="moderated"{% if f.avail == 'moderated' %} selected{% endif %} data-en="{{ 'Removed by admin' }}">{{ 'অ্যাডমিন সরানো' }}</option></select></div>
   {% if f.farmer %}<input type="hidden" name="farmer" value="{{ f.farmer }}">{% endif %}
   <button class="cb-btn cb-btn-main" type="submit"><i class="fa-solid fa-magnifying-glass"></i>{{ t('খুঁজুন', 'Search') }}</button>
 </form>

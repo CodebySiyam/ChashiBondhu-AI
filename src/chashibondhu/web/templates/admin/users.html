@@ -7,8 +7,8 @@
   <div class="cb-field"><label for="q">{{ t('নাম / ফোন / ইমেইল / আইডি', 'Name / phone / email / ID') }}</label><input class="cb-input" id="q" name="q" value="{{ f.q }}"></div>
   <div class="cb-field"><label for="district">{{ t('জেলা কোড', 'District code') }}</label><input class="cb-input" id="district" name="district" value="{{ f.district }}" placeholder="BD2626" style="max-width:130px"></div>
   <div class="cb-field"><label for="status">{{ t('অবস্থা', 'Status') }}</label><select class="cb-select" id="status" name="status">
-    <option value="">{{ t('সব', 'All') }}</option><option value="active"{% if f.status == 'active' %} selected{% endif %}>{{ t('সক্রিয়', 'Active') }}</option>
-    <option value="suspended"{% if f.status == 'suspended' %} selected{% endif %}>{{ t('স্থগিত', 'Suspended') }}</option></select></div>
+    <option value="" data-en="{{ 'All' }}">{{ 'সব' }}</option><option value="active"{% if f.status == 'active' %} selected{% endif %} data-en="{{ 'Active' }}">{{ 'সক্রিয়' }}</option>
+    <option value="suspended"{% if f.status == 'suspended' %} selected{% endif %} data-en="{{ 'Suspended' }}">{{ 'স্থগিত' }}</option></select></div>
   <button class="cb-btn cb-btn-main" type="submit"><i class="fa-solid fa-magnifying-glass"></i>{{ t('খুঁজুন', 'Search') }}</button>
 </form>
 <div style="overflow-x:auto"><table class="cb-table" style="width:100%;border-collapse:collapse">

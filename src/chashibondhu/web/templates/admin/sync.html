@@ -5,7 +5,7 @@
 <p class="cb-hint">{{ t('কৃষকের ফোন থেকে খসড়া পাঠানোর ফল (শুধু ফল, খসড়ার লেখা নয়)। এখান থেকে কৃষকের কোনো রেকর্ড তৈরি বা বদলানো যায় না।', "Results of drafts sent from farmers' phones (only the result, never the draft content). Nothing here creates or changes farmer records.") }}</p>
 <p>{{ t('গত ৭ দিন', 'Last 7 days') }}: {% for s in summary %}<span class="cb-pill {{ 'no' if s.result in ('conflict', 'rejected', 'error') else 'ok' }}">{{ s.result }} {{ num(s.n) }}</span> {% else %}<span class="cb-hint">{{ t('কিছু নেই', 'nothing') }}</span>{% endfor %}</p>
 <form class="cb-form" method="get" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
-  <div class="cb-field"><label for="result">{{ t('ফল', 'Result') }}</label><select class="cb-select" id="result" name="result"><option value="">{{ t('সব', 'All') }}</option>
+  <div class="cb-field"><label for="result">{{ t('ফল', 'Result') }}</label><select class="cb-select" id="result" name="result"><option value="" data-en="{{ 'All' }}">{{ 'সব' }}</option>
     {% for r in ('problems', 'created', 'updated', 'duplicate', 'conflict', 'rejected', 'error') %}<option value="{{ r }}"{% if f.result == r %} selected{% endif %}>{{ r }}</option>{% endfor %}</select></div>
   {% if f.farmer %}<input type="hidden" name="farmer" value="{{ f.farmer }}">{% endif %}
   <button class="cb-btn cb-btn-main" type="submit">{{ t('দেখুন', 'Show') }}</button></form>

@@ -4,9 +4,9 @@
 <h1>{{ t('অর্ডার', 'Orders') }} <small class="cb-hint">({{ num(total) }})</small></h1>
 <form class="cb-form" method="get" style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end">
   <div class="cb-field"><label for="q">{{ t('অর্ডার নম্বর / ক্রেতা / ফোন', 'Order no. / customer / phone') }}</label><input class="cb-input" id="q" name="q" value="{{ f.q }}"></div>
-  <div class="cb-field"><label for="status">{{ t('অবস্থা', 'Status') }}</label><select class="cb-select" id="status" name="status"><option value="">{{ t('সব', 'All') }}</option>
+  <div class="cb-field"><label for="status">{{ t('অবস্থা', 'Status') }}</label><select class="cb-select" id="status" name="status"><option value="" data-en="{{ 'All' }}">{{ 'সব' }}</option>
     {% for s in ('pending', 'confirmed', 'shipped', 'delivered', 'cancelled') %}<option value="{{ s }}"{% if f.status == s %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
-  <div class="cb-field"><label for="payment">{{ t('পেমেন্ট', 'Payment') }}</label><select class="cb-select" id="payment" name="payment"><option value="">{{ t('সব', 'All') }}</option>
+  <div class="cb-field"><label for="payment">{{ t('পেমেন্ট', 'Payment') }}</label><select class="cb-select" id="payment" name="payment"><option value="" data-en="{{ 'All' }}">{{ 'সব' }}</option>
     {% for s in ('unpaid', 'paid', 'refunded') %}<option value="{{ s }}"{% if f.payment == s %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
   <div class="cb-field"><label for="from">{{ t('থেকে', 'From') }}</label><input class="cb-input" type="date" id="from" name="from" value="{{ f['from'] }}"></div>
   <div class="cb-field"><label for="to">{{ t('পর্যন্ত', 'To') }}</label><input class="cb-input" type="date" id="to" name="to" value="{{ f.to }}"></div>

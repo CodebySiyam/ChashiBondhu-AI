@@ -12,7 +12,7 @@
     <div class="cb-field"><label for="title">{{ t('শিরোনাম', 'Title') }}</label><input class="cb-input" id="title" name="title" required minlength="3" maxlength="120"></div>
     <div class="cb-field"><label for="body">{{ t('লেখা', 'Message') }}</label><textarea class="cb-textarea" id="body" name="body" required minlength="5" maxlength="3000" rows="4"></textarea></div>
     <div class="cb-field"><label for="audience">{{ t('কাদের জন্য', 'Audience') }}</label><select class="cb-select" id="audience" name="audience">
-      {% for k, v in AUD.items() %}<option value="{{ k }}">{{ t(v[0], v[1]) }}</option>{% endfor %}</select></div>
+      {% for k, v in AUD.items() %}<option value="{{ k }}" data-en="{{ v[1] }}">{{ v[0] }}</option>{% endfor %}</select></div>
     <label class="cb-check"><input type="checkbox" name="publish" value="1" checked><span>{{ t('এখনই প্রকাশ করুন', 'Publish now') }}</span></label>
     <label class="cb-check"><input type="checkbox" name="notify_now" value="1"><span>{{ t('অ্যাপে নোটিফিকেশনও পাঠান', 'Also send an in-app notification') }}</span></label>
     <button class="cb-btn cb-btn-main" type="submit"><i class="fa-solid fa-bullhorn"></i>{{ t('সংরক্ষণ', 'Save') }}</button>

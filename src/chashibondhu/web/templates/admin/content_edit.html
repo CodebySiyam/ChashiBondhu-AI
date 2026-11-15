@@ -5,7 +5,7 @@
 <h1>{{ item.title or t('নতুন লেখা', 'New item') }}{% if item.status %} <small class="cb-pill">{{ item.status }}</small>{% endif %}</h1>
 {% if errors %}<div class="cb-errors" role="alert">{% for e in errors %}<p>{{ t(e[0], e[1]) }}</p>{% endfor %}</div>{% endif %}
 <form class="cb-form cb-box" method="post" action="/admin-content/{{ item.id or 'new' }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="save">
-  <div class="cb-row2"><div class="cb-field"><label for="kind">{{ t('ধরন', 'Type') }}</label><select class="cb-select" id="kind" name="kind" required><option value="">—</option>{% for k, v in kinds.items() %}<option value="{{ k }}"{% if item.kind == k %} selected{% endif %}>{{ t(v[0], v[1]) }}</option>{% endfor %}</select></div>
+  <div class="cb-row2"><div class="cb-field"><label for="kind">{{ t('ধরন', 'Type') }}</label><select class="cb-select" id="kind" name="kind" required><option value="">—</option>{% for k, v in kinds.items() %}<option value="{{ k }}"{% if item.kind == k %} selected{% endif %} data-en="{{ v[1] }}">{{ v[0] }}</option>{% endfor %}</select></div>
     <div class="cb-field"><label for="title">{{ t('শিরোনাম', 'Title') }}</label><input class="cb-input" id="title" name="title" required minlength="3" maxlength="160" value="{{ item.title or '' }}"></div></div>
   <div class="cb-field"><label for="summary">{{ t('সংক্ষেপ (ইচ্ছামতো)', 'Summary (optional)') }}</label><input class="cb-input" id="summary" name="summary" maxlength="400" value="{{ item.summary or '' }}"></div>
   <div class="cb-field"><label for="body">{{ t('লেখা', 'Text') }}</label><textarea class="cb-textarea" id="body" name="body" required minlength="10" maxlength="20000" rows="10">{{ item.body or '' }}</textarea></div>
