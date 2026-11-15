@@ -370,8 +370,7 @@ def _owner_ok(user: dict, owner) -> bool:
         return False
 
 
-@router.post("/farmer/sync/forecast")
-async def sync_forecast(request: Request):
+async def _sync_forecast(request: Request):
     user, err = _api_user(request)
     if err:
         return err
@@ -410,8 +409,7 @@ async def sync_forecast(request: Request):
             "url": f"/farmer/forecasts/{r['id']}"}
 
 
-@router.post("/farmer/sync/listing")
-async def sync_listing(request: Request):
+async def _sync_listing(request: Request):
     user, err = _api_user(request)
     if err:
         return err
@@ -440,3 +438,65 @@ async def sync_listing(request: Request):
     r = repo.create_listing_once(user["id"], data, f"/media/listings/{image_name}" if image_name else None,
                                  profile.get("district_code"), profile.get("upazila_code"), cid)
     return {"ok": True, "id": r["id"], "duplicate": r["duplicate"], "url": "/farmer/listings"}
+
+
+# ---------------------------------------------------------------- sync log (Admin A3: Security Center)
+def _sync_result(resp) -> tuple[str, int, str | None, int | None]:
+    """(result, http_status, detail, server_id) from what the sync endpoint answered."""
+    if isinstance(resp, dict):
+        sid = resp.get("id")
+        if resp.get("duplicate"):
+            return "duplicate", 200, None, sid
+        return ("updated" if "version" in resp and resp.get("version", 1) > 1 else "created"), 200, None, sid
+    status = getattr(resp, "status_code", 500)
+    detail = None
+    try:
+        import json
+        detail = json.loads(resp.body).get("detail")
+    except Exception:  # noqa: BLE001
+        pass
+    return ("conflict" if status == 409 and detail == "conflict" else "rejected"), status, detail, None
+
+
+async def _logged(request: Request, record_type: str, handler):
+    """Run the real sync handler, then record the outcome (never the draft's content). Logging never breaks sync."""
+    try:
+        resp = await handler(request)
+    except Exception as e:
+        _write_sync_log(request, record_type, ("error", 500, type(e).__name__, None))
+        raise
+    if getattr(resp, "status_code", 200) != 401:
+        _write_sync_log(request, record_type, _sync_result(resp))
+    return resp
+
+
+def _write_sync_log(request: Request, record_type: str, outcome) -> None:
+    from chashibondhu.web.deps import current_user
+    try:
+        user = current_user(request)
+        if not user or user.get("role") != "farmer":
+            return
+        cid = None
+        try:
+            cached = getattr(request, "_json", None)
+            if isinstance(cached, dict):
+                cid = _client_id(cached.get("client_id"))
+            elif getattr(request, "_form", None) is not None:
+                cid = _client_id(request._form.get("client_id"))
+        except Exception:  # noqa: BLE001
+            cid = None
+        from chashibondhu.web import repo_admin_a3
+        result, status, detail, sid = outcome
+        repo_admin_a3.log_sync(int(user["id"]), record_type, cid, result, status, detail, sid)
+    except Exception:  # noqa: BLE001 - the farmer's sync must never fail because of the log
+        pass
+
+
+@router.post("/farmer/sync/forecast")
+async def sync_forecast(request: Request):
+    return await _logged(request, "forecast", _sync_forecast)
+
+
+@router.post("/farmer/sync/listing")
+async def sync_listing(request: Request):
+    return await _logged(request, "listing", _sync_listing)

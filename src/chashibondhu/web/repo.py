@@ -360,7 +360,7 @@ def price_history(product_key: str, limit: int = 60) -> list[dict]:
 
 # ---------------------------------------------------------------- tips (admin announcements)
 def farmer_tips(limit: int = 30) -> list[dict]:
-    return fetch_all("SELECT id, title, body, created_at FROM announcements WHERE audience IN ('all', 'farmer') "
+    return fetch_all("SELECT id, title, body, created_at FROM announcements WHERE audience IN ('all', 'farmer') AND status = 'published' "
                      "ORDER BY created_at DESC LIMIT %s", (limit,))
 
 

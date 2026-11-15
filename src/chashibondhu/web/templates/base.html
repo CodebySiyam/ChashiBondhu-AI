@@ -27,6 +27,7 @@
     <ul class="cb-links">
       <li><a href="/"{% if active == 'home' %} aria-current="page"{% endif %}>{{ t('হোম', 'Home') }}</a></li>
       <li><a href="/market"{% if active == 'market' %} aria-current="page"{% endif %}>{{ t('বাজার', 'Market') }}</a></li>
+      <li><a href="/articles"{% if active == 'articles' %} aria-current="page"{% endif %}>{{ t('কৃষি খবর', 'Articles') }}</a></li>
       {% if role == 'customer' %}<li><a href="/cart"{% if active == 'cart' %} aria-current="page"{% endif %}><i class="fa-solid fa-cart-shopping"></i>{{ t('কার্ট', 'Cart') }}</a></li>{% endif %}
       {% if ai_ok %}<li><a class="cb-ai-link" href="/assistant"{% if active == 'ai' %} aria-current="page"{% endif %}><i class="fa-solid fa-seedling"></i>{{ t('কৃষি সহকারী', 'Farm assistant') }}</a></li>{% endif %}
       {% if role == 'farmer' %}
@@ -84,6 +85,7 @@
 <nav class="cb-drawer" id="cbDrawer" aria-label="Menu">
   <a href="/"><i class="fa-solid fa-house"></i>{{ t('হোম', 'Home') }}</a>
   <a href="/market"><i class="fa-solid fa-basket-shopping"></i>{{ t('বাজার', 'Market') }}</a>
+  <a href="/articles"><i class="fa-solid fa-newspaper"></i>{{ t('কৃষি লেখা ও খবর', 'Articles & news') }}</a>
   {% if ai_ok %}
   <a href="/assistant"><i class="fa-solid fa-seedling"></i>{{ t('কৃষি সহকারী', 'Farm assistant') }}</a>
   <a href="/assistant?photo=1"><i class="fa-solid fa-camera"></i>{{ t('ছবি দিয়ে সমস্যা দেখুন', 'Check a problem by photo') }}</a>
@@ -146,6 +148,7 @@
       <ul>
         <li><a href="/">{{ t('হোম', 'Home') }}</a></li>
         <li><a href="/market">{{ t('বাজার', 'Market') }}</a></li>
+        <li><a href="/articles">{{ t('কৃষি লেখা ও খবর', 'Articles & news') }}</a></li>
         {% if ai_ok %}<li><a href="/assistant">{{ t('কৃষি সহকারী', 'Farm assistant') }}</a></li>
         <li><a href="/assistant?photo=1">{{ t('ছবি দিয়ে সমস্যা দেখুন', 'Check a problem by photo') }}</a></li>{% endif %}
       </ul>

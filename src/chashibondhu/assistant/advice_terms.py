@@ -35,11 +35,36 @@ _SAFETY_BN = tuple(normalize_text(t) for t in
 _SPLIT_RE = re.compile(r"(?<=[।!?.])\s+|\n+")
 
 
-def find_blocked(text: str) -> list[str]:
+# Dates are not allowed in ADVICE either (key decision 3): month names carry a timing claim without a digit,
+# e.g. "আগস্ট-অক্টোবর সময়ে বপন করুন". Sowing times must come from the book (VERIFIED) instead.
+_MONTHS_BN = tuple(normalize_text(m) for m in [
+    "জানুয়ারি", "জানুয়ারী", "ফেব্রুয়ারি", "ফেব্রুয়ারী", "মার্চ", "এপ্রিল", "জুলাই", "আগস্ট", "অগাস্ট",
+    "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর", "বৈশাখ", "জ্যৈষ্ঠ", "জৈষ্ঠ", "আষাঢ়", "আষাঢ", "শ্রাবণ",
+    "ভাদ্র", "আশ্বিন", "কার্তিক", "অগ্রহায়ণ", "অগ্রহায়ন", "পৌষ", "মাঘ", "ফাল্গুন", "চৈত্র"])
+_MONTHS_BN_EXACT = (normalize_text("মে"), normalize_text("জুন"))
+_MONTHS_EN = re.compile(r"\b(?:january|february|march|april|june|july|august|september|october|november"
+                        r"|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\b", re.I)
+_WORD_SPLIT = re.compile(r"[^\u0980-\u09FFa-z]+")
+
+
+def find_dates(text: str) -> list[str]:
+    words = [w for w in _WORD_SPLIT.split(normalize_text(text)) if w]
+    found = [w for w in words if w in _MONTHS_BN_EXACT or any(w.startswith(m) for m in _MONTHS_BN)]
+    found += [m.group(0).lower() for m in _MONTHS_EN.finditer(text)]
+    return found
+
+
+def _find_terms(text: str) -> list[str]:
     norm = normalize_text(text)
     found = [t for t in BLOCKED_BN if t in norm]
     found += [m.group(0).lower() for m in BLOCKED_EN.finditer(text)]
     return found
+
+
+def find_blocked(text: str) -> list[str]:
+    """Names (fertilizer / nutrient / chemical) and dates: not allowed in ADVICE. ("may" is not a month here:
+    English advice says "may be".)"""
+    return _find_terms(text) + find_dates(text)
 
 
 def drop_blocked_sentences(text: str) -> tuple[str, list[str]]:
@@ -54,4 +79,4 @@ def drop_blocked_sentences(text: str) -> tuple[str, list[str]]:
 def needs_safety_line(text: str) -> bool:
     """True if a (book) text mentions fertilizer/chemical names or dose/spray steps."""
     norm = normalize_text(text)
-    return bool(find_blocked(text)) or any(t in norm for t in _SAFETY_BN)
+    return bool(_find_terms(text)) or any(t in norm for t in _SAFETY_BN)

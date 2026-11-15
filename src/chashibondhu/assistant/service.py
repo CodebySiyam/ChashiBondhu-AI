@@ -28,7 +28,7 @@ from chashibondhu.assistant.llm.gemini import LLMError, RateLimited
 from chashibondhu.assistant.retrieval.index import RagIndex, normalize_text
 
 # Bump when search behaviour changes, so old cached answers are not reused.
-RETRIEVAL_VERSION = "7b.1"
+RETRIEVAL_VERSION = "7b.2"   # 7b.2: mixed Bangla + Banglish questions are rewritten too
 
 LABELS = {
     "bn": {"advice": "পরামর্শ:",
@@ -82,6 +82,8 @@ Strict rules for ADVICE:
 - Do not write a line about the agriculture office; the app adds it.
 Follow-up question: at the end, ask at most ONE short, clear question, only if the answer
 really depends on it, and only about something the advice did not already cover.
+Ask about signs in the field (leaves, spots, rot) ONLY when the farmer describes a problem in a crop.
+For "how to start / which variety / when to sow" questions, never ask about leaves or spots.
 Never ask for anything the farmer already said (for example the crop name).
 Never ask the farmer to name the disease or the cause - that is your job. Ask only about
 things the farmer can see or knows, for example: are the old lower leaves or the new top
@@ -97,8 +99,9 @@ other than VERIFIED: and ADVICE:."""
 
 REWRITE_PROMPT = """Rewrite the farmer's question as a short Bangla search query in Bangla
 script: crop name + the problem or topic. Keep the signs the farmer describes (for example
-yellow leaves, spots, rot, wilting) in simple Bangla words. Output only the query,
-nothing else."""
+yellow leaves, spots, rot, wilting) in simple Bangla words. The question may mix Bangla script
+and Bangla written in English letters: understand both. If the farmer asks which seed or variety
+to grow, use the word জাত (variety) in the query. Output only the query, nothing else."""
 
 _SECTION_RE = re.compile(r"^\s*[#*]*\s*(VERIFIED|ADVICE)\s*\**\s*:?\s*\**\s*", re.I | re.M)
 
@@ -129,6 +132,16 @@ _MARK_RE = re.compile(r"\[\s*(\d+)\s*\]")
 
 def has_bangla(text: str) -> bool:
     return bool(_BANGLA_RE.search(text))
+
+
+_LATIN_WORD_RE = re.compile(r"[A-Za-z]{2,}")
+
+
+def needs_rewrite(text: str) -> bool:
+    """Any Banglish / English word -> rewrite to a Bangla search query first.
+    (Before 7b.2 only questions WITHOUT any Bangla letter were rewritten, so mixed questions like
+    'ekhon kon বীজ bopon korbo' were searched as they were and found the wrong pages.)"""
+    return bool(_LATIN_WORD_RE.search(text))
 
 
 def _pick_search(index, smart: bool):
@@ -204,7 +217,7 @@ class Assistant:
 
         calls = 0
         search_q = q
-        if not bangla and self.rewrite_latin_queries:
+        if needs_rewrite(q) and self.rewrite_latin_queries:
             rkey = self._key("rewrite", q)
             search_q = self._cache_get(rkey) or ""
             if not search_q:

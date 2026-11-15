@@ -289,3 +289,8 @@ def audit_page(request: Request, page: str = "1"):
 from chashibondhu.web.routes_admin_a2 import router as _a2_router  # noqa: E402
 
 router.include_router(_a2_router)
+
+# Admin A3 (announcements, content, harvest monitoring, sync log, analytics) lives in routes_admin_a3.py
+from chashibondhu.web.routes_admin_a3 import router as _a3_router  # noqa: E402
+
+router.include_router(_a3_router)

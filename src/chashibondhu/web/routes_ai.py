@@ -1,6 +1,6 @@
 """Farm assistant inside the website (same server, so the AI is called directly, no HTTP key).
 
-  GET  /assistant            chat page (questions + photo help)
+  GET  /assistant/classic    old chat page (questions + photo help); /assistant is now the AI hub
   POST /app/ai/ask           JSON {"question": "..."}         (header X-CSRF-Token)
   GET  /app/ai/crops         crops for photo help
   POST /app/ai/photo         multipart: crop_id, note, image   (header X-CSRF-Token)
@@ -91,7 +91,7 @@ def _save(conv: int | None, *args, **kwargs) -> int | None:
         return None
 
 
-@router.get("/assistant")
+@router.get("/assistant/classic")
 def assistant_page(request: Request, q: str = "", photo: str = ""):
     require_any_role(request, AI_ROLES)
     return render(request, "assistant.html", {"start_q": q[:500], "start_photo": photo == "1", "active": "ai"})
@@ -206,3 +206,9 @@ async def feedback(request: Request):
     user = current_user(request)
     repo.add_feedback(mid, user["id"] if user else None, helpful, None)
     return {"ok": True}
+
+
+# AI hub + Fosholi (AI-1) live in routes_ai_hub.py; mounted here so app.py does not change.
+from chashibondhu.web.routes_ai_hub import router as _hub_router  # noqa: E402
+
+router.include_router(_hub_router)
