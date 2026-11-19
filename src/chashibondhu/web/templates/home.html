@@ -1,10 +1,12 @@
 {% extends "base.html" %}
+{% import "farmer/_labels.html" as L %}
 {% set active = 'home' %}
 {% block body_class %}cb-home{% endblock %}
 {% block content %}
 {# ---------- hero: photo background, real numbers only ---------- #}
 <section class="cb-hero2">
   <div class="cb-wrap cb-hero2-in">
+    <p class="cb-hero-brand"><span class="cb-logo-img"><img src="/static/img/logo-mark.png" alt="" width="42" height="42"></span><b>{{ t('চাষীবন্ধু', 'ChashiBondhu') }}</b></p>
     <p class="cb-hero2-pill"><span class="cb-dot"></span>{{ t('বাংলাদেশের কৃষকের প্ল্যাটফর্ম', "Bangladeshi farmers' platform") }}</p>
     <h1>{{ t('কৃষকের হাত থেকে', 'From the farmer') }}<span class="cb-hero2-accent">{{ t('সরাসরি আপনার কাছে!', 'straight to you!') }}</span></h1>
     <p class="cb-hero2-lead">{{ t('চাষীবন্ধু কৃষককে সরাসরি ক্রেতার সাথে যুক্ত করে।', 'ChashiBondhu connects farmers directly with buyers.') }}<br>{{ t('টাটকা পণ্য, ন্যায্য দাম, মাঝে কোনো দালাল নেই।', 'Fresh products, fair prices, no middlemen.') }}</p>
@@ -71,7 +73,7 @@
     </nav>
 
     {% if listings %}
-    <div class="cb-grid">{% for l in listings %}{% include "_listing_card.html" %}{% endfor %}</div>
+    <div class="cb-grid">{% for l in listings %}{% include "market/_card.html" %}{% endfor %}</div>
     {% elif f.q or f.type or f.crop %}
     <div class="cb-empty-box"><i class="fa-solid fa-magnifying-glass"></i>{{ t('এই খোঁজে কোনো পণ্য পাওয়া যায়নি। অন্য কিছু খুঁজুন বা "মুছুন" চাপুন।', 'No products match this search. Try something else or press "Reset".') }}</div>
     {% else %}
