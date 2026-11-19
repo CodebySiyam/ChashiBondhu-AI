@@ -1,0 +1,15 @@
+# LIGHT MODE packages for small free servers (Render free, 512 MB RAM).
+# No torch / sentence-transformers: set RAG_DENSE=0 so Fosholi uses word search only.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+jinja2>=3.1
+itsdangerous>=2.2
+python-multipart>=0.0.9
+python-dotenv>=1.0
+psycopg[binary]>=3.2
+psycopg-pool>=3.2
+numpy>=1.26
+pandas>=2.2
+requests>=2.32
+pillow>=10.4
+rank-bm25>=0.2.2

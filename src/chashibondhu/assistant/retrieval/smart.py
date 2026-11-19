@@ -13,7 +13,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from chashibondhu.assistant.retrieval.index import RRF_K
+from chashibondhu.assistant.retrieval.index import RRF_K, uses_dense
 from chashibondhu.assistant.retrieval.query_bn import bm25_tokens, plan_query, tag_passage
 
 SECTION_BOOST = 1.0 / (RRF_K + 1)
@@ -50,9 +50,13 @@ class SmartSearch:
         scores = self._bm25.get_scores(list(plan.tokens)) if plan.tokens else np.zeros(n)
         bm25_order = [int(i) for i in np.argsort(-scores, kind="stable")[:cand] if scores[i] > 0]
 
-        qv = self.index.embedder.encode([f"query: {plan.search_text}"])[0]
-        sims = self.index.embeddings @ qv
-        dense_order = [int(i) for i in np.argsort(-sims, kind="stable")[:cand]]
+        if uses_dense(self.index.embedder):
+            qv = self.index.embedder.encode([f"query: {plan.search_text}"])[0]
+            sims = self.index.embeddings @ qv
+            dense_order = [int(i) for i in np.argsort(-sims, kind="stable")[:cand]]
+        else:                                   # light mode (RAG_DENSE=0): words only
+            sims = np.zeros(n, dtype=np.float32)
+            dense_order = []
 
         bm25_rank = {i: r for r, i in enumerate(bm25_order, start=1)}
         dense_rank = {i: r for r, i in enumerate(dense_order, start=1)}

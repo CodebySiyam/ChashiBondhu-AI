@@ -160,7 +160,9 @@ def _pick_search(index, smart: bool):
     Anything simpler (for example a test fake with only .search) uses plain search."""
     if smart and all(hasattr(index, a) for a in ("chunks", "embeddings", "embedder")):
         from chashibondhu.assistant.retrieval.smart import SmartSearch
-        return SmartSearch(index).search, "smart"
+        from chashibondhu.assistant.retrieval.index import uses_dense
+        mode = "smart" if uses_dense(index.embedder) else "smart-words"
+        return SmartSearch(index).search, mode
     return index.search, "plain"
 
 
@@ -184,12 +186,14 @@ class Assistant:
     # ------------------------------------------------------------ factory
     @classmethod
     def from_env(cls, root: Path) -> "Assistant":
-        from chashibondhu.assistant.retrieval.index import E5Embedder
+        from chashibondhu.assistant.retrieval.index import E5Embedder, WordOnlyEmbedder
         index_dir = Path(os.environ.get("RAG_INDEX_DIR",
                                         root / "data" / "processed" / "rag" / "kph10"))
         from chashibondhu.assistant.llm.openai_compat import llm_from_env
         llm = llm_from_env(root)
-        index = RagIndex.load(index_dir, E5Embedder())
+        # RAG_DENSE=0 -> light mode for small free servers (no torch, BM25 only)
+        light = os.environ.get("RAG_DENSE", "1").strip() == "0"
+        index = RagIndex.load(index_dir, WordOnlyEmbedder() if light else E5Embedder())
         return cls(index, llm, cache_path=index_dir / "answer_cache.json")
 
     # ------------------------------------------------------------ cache

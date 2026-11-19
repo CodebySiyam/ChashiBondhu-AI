@@ -1,0 +1,24 @@
+# ChashiBondhu AI - LIGHT image for Render free plan (512 MB RAM, no card).
+# No torch: Fosholi uses word search only (RAG_DENSE=0).
+FROM python:3.13-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app/src \
+    CHASHIBONDHU_ROOT=/app \
+    RAG_DENSE=0 \
+    WEB_COOKIE_SECURE=1
+
+WORKDIR /app
+COPY requirements-render.txt .
+RUN pip install --no-cache-dir -r requirements-render.txt
+
+COPY src ./src
+COPY data ./data
+
+RUN useradd --create-home appuser && chown -R appuser /app
+USER appuser
+
+# Render gives the port in $PORT
+CMD exec uvicorn chashibondhu.api.main:app --host 0.0.0.0 --port ${PORT:-10000} \
+    --proxy-headers --forwarded-allow-ips="*" --workers 1

@@ -55,6 +55,23 @@ class E5Embedder:
                           dtype=np.float32)
 
 
+class WordOnlyEmbedder:
+    """Light mode for small servers (RAG_DENSE=0): no e5 model is loaded, so torch is
+    not needed and RAM stays low. Search then uses BM25 (exact words) only.
+    The name matches the saved index, so the same index files still load."""
+    dense = False
+
+    def __init__(self, model_name: str = E5_MODEL):
+        self.name = model_name
+
+    def encode(self, texts: list[str]) -> np.ndarray:
+        raise RuntimeError("light mode: dense search is turned off (RAG_DENSE=0)")
+
+
+def uses_dense(embedder) -> bool:
+    return getattr(embedder, "dense", True)
+
+
 @dataclass
 class Hit:
     chunk: dict
@@ -119,9 +136,13 @@ class RagIndex:
         bm25_scores = self._bm25.get_scores(tokenize(query))
         bm25_order = [i for i in np.argsort(-bm25_scores)[:candidates] if bm25_scores[i] > 0]
 
-        q = self.embedder.encode([f"query: {query}"])[0]
-        sims = self.embeddings @ q
-        dense_order = list(np.argsort(-sims)[:candidates])
+        if uses_dense(self.embedder):
+            q = self.embedder.encode([f"query: {query}"])[0]
+            sims = self.embeddings @ q
+            dense_order = list(np.argsort(-sims)[:candidates])
+        else:                                   # light mode: words only
+            sims = np.zeros(n, dtype=np.float32)
+            dense_order = []
 
         fused: dict[int, float] = {}
         bm25_rank = {int(i): r for r, i in enumerate(bm25_order, start=1)}
