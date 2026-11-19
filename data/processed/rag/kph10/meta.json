@@ -1,0 +1,8 @@
+{
+  "embedding_model": "intfloat/multilingual-e5-small",
+  "n_chunks": 2330,
+  "built_utc": "2026-11-09T10:27:23+00:00",
+  "pdf": "krishiProjuktiHatboi_10.pdf",
+  "page_offset": 25,
+  "max_pages": null
+}

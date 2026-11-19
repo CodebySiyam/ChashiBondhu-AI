@@ -1,0 +1,47 @@
+{
+  "n": 12,
+  "model": "qwen/qwen3.8-27b",
+  "errors": 0,
+  "answered_share": 0.917,
+  "top1_accuracy_all": 0.5,
+  "top1_accuracy_answered": 0.545,
+  "top3_hit_all": 0.75,
+  "always_most_common_class": 0.5,
+  "status_counts": {
+    "possible": 11,
+    "crop_mismatch": 1
+  },
+  "per_class": {
+    "healthy": {
+      "n": 2,
+      "top1": 0.0,
+      "predictions": {
+        "virus": 2
+      }
+    },
+    "late_blight": {
+      "n": 2,
+      "top1": 0.5,
+      "predictions": {
+        "late_blight": 1,
+        "crop_mismatch": 1
+      }
+    },
+    "soft_rot": {
+      "n": 2,
+      "top1": 0.0,
+      "predictions": {
+        "late_blight": 1,
+        "virus": 1
+      }
+    },
+    "virus": {
+      "n": 6,
+      "top1": 0.833,
+      "predictions": {
+        "virus": 5,
+        "late_blight": 1
+      }
+    }
+  }
+}

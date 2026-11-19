@@ -1,0 +1,580 @@
+﻿level,pcode,parent_pcode,name_en,name_bn,aliases_bn,alt_name_en,match_method,match_score,status,source,data_type
+division,BD10,,Barishal,বরিশাল,,Barisal,via_districts,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+division,BD20,,Chattogram,চট্টগ্রাম,,Chattagram,via_districts,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+division,BD30,,Dhaka,ঢাকা,,Dhaka,via_districts,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+division,BD40,,Khulna,খুলনা,,Khulna,via_districts,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+division,BD45,,Mymensingh,ময়মনসিংহ,,Mymensingh,via_districts,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+division,BD50,,Rajshahi,রাজশাহী,,Rajshahi,via_districts,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+division,BD55,,Rangpur,রংপুর,,Rangpur,via_districts,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+division,BD60,,Sylhet,সিলেট,,Sylhet,via_districts,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD1004,BD10,Barguna,বরগুনা,,Barguna,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD1006,BD10,Barishal,বরিশাল,,Barisal,point_in_polygon,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD1009,BD10,Bhola,ভোলা,,Bhola,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD1042,BD10,Jhalokati,ঝালকাঠি,,Jhalakathi,point_in_polygon,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD1078,BD10,Patuakhali,পটুয়াখালী,,Patuakhali,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD1079,BD10,Pirojpur,পিরোজপুর,,Pirojpur,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD2003,BD20,Bandarban,বান্দরবান,,Bandarban,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD2012,BD20,Brahmanbaria,ব্রাহ্মণবাড়িয়া,,Brahmanbaria,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD2013,BD20,Chandpur,চাঁদপুর,,Chandpur,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD2015,BD20,Chattogram,চট্টগ্রাম,,Chattogram,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD2019,BD20,Cumilla,কুমিল্লা,,Comilla,point_in_polygon,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD2022,BD20,Cox's Bazar,কক্সবাজার,,Coxsbazar,point_in_polygon,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD2030,BD20,Feni,ফেনী,,Feni,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD2046,BD20,Khagrachhari,খাগড়াছড়ি,,Khagrachhari,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD2051,BD20,Lakshmipur,লক্ষ্মীপুর,,Lakshmipur,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD2075,BD20,Noakhali,নোয়াখালী,,Noakhali,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD2084,BD20,Rangamati,রাঙ্গামাটি,,Rangamati,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD3026,BD30,Dhaka,ঢাকা,,Dhaka,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD3029,BD30,Faridpur,ফরিদপুর,,Faridpur,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD3033,BD30,Gazipur,গাজীপুর,,Gazipur,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD3035,BD30,Gopalganj,গোপালগঞ্জ,,Gopalganj,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD3048,BD30,Kishoreganj,কিশোরগঞ্জ,,Kishoreganj,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD3054,BD30,Madaripur,মাদারীপুর,,Madaripur,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD3056,BD30,Manikganj,মানিকগঞ্জ,,Manikganj,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD3059,BD30,Munshiganj,মুন্সিগঞ্জ,,Munshiganj,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD3067,BD30,Narayanganj,নারায়ণগঞ্জ,,Narayanganj,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD3068,BD30,Narsingdi,নরসিংদী,,Narsingdi,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD3082,BD30,Rajbari,রাজবাড়ী,,Rajbari,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD3086,BD30,Shariatpur,শরীয়তপুর,,Shariatpur,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD3093,BD30,Tangail,টাঙ্গাইল,,Tangail,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD4001,BD40,Bagerhat,বাগেরহাট,,Bagerhat,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD4018,BD40,Chuadanga,চুয়াডাঙ্গা,,Chuadanga,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD4041,BD40,Jashore,যশোর,,Jashore,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD4044,BD40,Jhenaidah,ঝিনাইদহ,,Jhenaidah,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD4047,BD40,Khulna,খুলনা,,Khulna,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD4050,BD40,Kushtia,কুষ্টিয়া,,Kushtia,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD4055,BD40,Magura,মাগুরা,,Magura,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD4057,BD40,Meherpur,মেহেরপুর,,Meherpur,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD4065,BD40,Narail,নড়াইল,,Narail,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD4087,BD40,Satkhira,সাতক্ষীরা,,Satkhira,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD4539,BD45,Jamalpur,জামালপুর,,Jamalpur,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD4561,BD45,Mymensingh,ময়মনসিংহ,,Mymensingh,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD4572,BD45,Netrakona,নেত্রকোণা,,Netrokona,point_in_polygon,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD4589,BD45,Sherpur,শেরপুর,,Sherpur,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD5010,BD50,Bogura,বগুড়া,,Bogura,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD5038,BD50,Joypurhat,জয়পুরহাট,,Joypurhat,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD5064,BD50,Naogaon,নওগাঁ,,Naogaon,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD5069,BD50,Natore,নাটোর,,Natore,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD5070,BD50,Chapainababganj,চাঁপাইনবাবগঞ্জ,,Chapainawabganj,point_in_polygon,0.933,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD5076,BD50,Pabna,পাবনা,,Pabna,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD5081,BD50,Rajshahi,রাজশাহী,,Rajshahi,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD5088,BD50,Sirajganj,সিরাজগঞ্জ,,Sirajganj,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD5527,BD55,Dinajpur,দিনাজপুর,,Dinajpur,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD5532,BD55,Gaibandha,গাইবান্ধা,,Gaibandha,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD5549,BD55,Kurigram,কুড়িগ্রাম,,Kurigram,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD5552,BD55,Lalmonirhat,লালমনিরহাট,,Lalmonirhat,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD5573,BD55,Nilphamari,নীলফামারী,,Nilphamari,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD5577,BD55,Panchagarh,পঞ্চগড়,,Panchagarh,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD5585,BD55,Rangpur,রংপুর,,Rangpur,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD5594,BD55,Thakurgaon,ঠাকুরগাঁও,,Thakurgaon,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD6036,BD60,Habiganj,হবিগঞ্জ,,Habiganj,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD6058,BD60,Moulvibazar,মৌলভীবাজার,,Moulvibazar,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD6090,BD60,Sunamganj,সুনামগঞ্জ,,Sunamganj,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+district,BD6091,BD60,Sylhet,সিলেট,,Sylhet,point_in_polygon,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10040009,BD1004,Amtali,আমতলী,,Amtali,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10040019,BD1004,Bamna,বামনা,,Bamna,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10040028,BD1004,Barguna Sadar,বরগুনা সদর,,Barguna Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10040047,BD1004,Betagi,বেতাগী,,Betagi,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10040085,BD1004,Patharghata,পাথরঘাটা,,Pathorghata,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10040090,BD1004,Taltali,তালতলি,,Taltali,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10060002,BD1006,Agailjhara,আগৈলঝাড়া,,Agailjhara,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10060003,BD1006,Babuganj,বাবুগঞ্জ,,Babuganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10060007,BD1006,Bakerganj,বাকেরগঞ্জ,,Bakerganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10060010,BD1006,Banaripara,বানারীপাড়া,,Banaripara,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10060051,BD1006,Barishal Sadar (Kotwali),,,,none,0.0,missing,,none
+upazila,BD10060032,BD1006,Gaurnadi,গৌরনদী,,Gournadi,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10060036,BD1006,Hijla,হিজলা,,Hizla,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10060062,BD1006,Mehendiganj,মেহেন্দিগঞ্জ,,Mehendiganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10060069,BD1006,Muladi,মুলাদী,,Muladi,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10060094,BD1006,Ujirpur,উজিরপুর,,Wazirpur,fuzzy,0.8,needs_review,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10065000,BD1006,Barishal City Corporation,,,,none,0.0,missing,,none
+upazila,BD10090018,BD1009,Bhola Sadar,ভোলা সদর,,Bhola Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10090021,BD1009,Borhanuddin,বোরহান উদ্দিন,,Borhan Sddin,fuzzy,0.923,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10090025,BD1009,Charfasson,চরফ্যাশন,,Charfesson,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10090029,BD1009,Daulatkhan,দৌলতখান,,Doulatkhan,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10090054,BD1009,Lalmohan,লালমোহন,,Lalmohan,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10090065,BD1009,Monpura,মনপুরা,,Monpura,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10090091,BD1009,Tazumuddin,তজুমদ্দিন,,Tazumuddin,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10420040,BD1042,Jhalokathi Sadar,ঝালকাঠি সদর,,Jhalakathi Sadar,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10420043,BD1042,Kanthalia,কাঠালিয়া,,Kathalia,fuzzy,0.941,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10420073,BD1042,Nalchhity,নলছিটি,,Nalchity,fuzzy,0.941,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10420084,BD1042,Rajapur,রাজাপুর,,Rajapur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10780038,BD1078,Bauphal,বাউফল,,Bauphal,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10780052,BD1078,Dashmina,দশমিনা,,Dashmina,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10780055,BD1078,Dumki,দুমকি,,Dumki,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10780057,BD1078,Galachipa,গলাচিপা,,Galachipa,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10780066,BD1078,Kalapara,কলাপাড়া,,Kalapara,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10780076,BD1078,Mirzaganj,মির্জাগঞ্জ,,Mirzaganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10780095,BD1078,Patuakhali Sadar,পটুয়াখালী সদর,,Patuakhali Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10780097,BD1078,Rangabali,রাঙ্গাবালী,,Rangabali,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10790014,BD1079,Bhandaria,ভান্ডারিয়া,,Bhandaria,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10790090,BD1079,Indurkani,,,,none,0.0,missing,,none
+upazila,BD10790047,BD1079,Kawkhali,কাউখালী,,Kawkhali,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10790058,BD1079,Mathbaria,মঠবাড়ীয়া,,Mathbaria,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10790076,BD1079,Nazirpur,নাজিরপুর,,Nazirpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD10790087,BD1079,Nesarabad (Swarupkathi),,,,none,0.0,missing,,none
+upazila,BD10790080,BD1079,Pirojpur Sadar,পিরোজপুর সদর,,Pirojpur Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20030004,BD2003,Alikadam,আলীকদম,,Alikadam,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20030014,BD2003,Bandarban Sadar,বান্দরবান সদর,,Bandarban Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20030051,BD2003,Lama,লামা,,Lama,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20030073,BD2003,Naikkhongchhari,নাইক্ষ্যংছড়ি,,Naikhongchhari,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20030089,BD2003,Rowangchhari,রোয়াংছড়ি,,Rowangchhari,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20030091,BD2003,Ruma,রুমা,,Ruma,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20030095,BD2003,Thanchi,থানচি,,Thanchi,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20120002,BD2012,Akhaura,আখাউড়া,,Akhaura,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20120033,BD2012,Ashuganj,আশুগঞ্জ,,Ashuganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20120004,BD2012,Banchharampur,বাঞ্ছারামপুর,,Bancharampur,fuzzy,0.96,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20120007,BD2012,Bijoynagar,বিজয়নগর,,Bijoynagar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20120013,BD2012,Brahmanbaria Sadar,ব্রাহ্মণবাড়িয়া সদর,,Brahmanbaria Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20120063,BD2012,Kasba,কসবা,,Kasba,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20120085,BD2012,Nabinagar,নবীনগর,,Nabinagar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20120090,BD2012,Nasirnagar,নাসিরনগর,,Nasirnagar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20120094,BD2012,Sarail,সরাইল,,Sarail,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20130022,BD2013,Chandpur Sadar,চাঁদপুর সদর,,Chandpur Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20130045,BD2013,Faridganj,ফরিদগঞ্জ,,Faridgonj,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20130047,BD2013,Haimchar,হাইমচর,,Haimchar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20130049,BD2013,Hajiganj,হাজীগঞ্জ,,Hajiganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20130058,BD2013,Kachua,কচুয়া,,Kachua,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20130076,BD2013,Matlab Dakkhin,,,,none,0.0,missing,,none
+upazila,BD20130079,BD2013,Matlab Uttar,মতলব দক্ষিণ,,Matlab South,fuzzy,0.833,needs_review,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20130095,BD2013,Shahrasti,শাহরাস্তি	,,Shahrasti,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20150004,BD2015,Anwara,আনোয়ারা,,Anwara,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20150008,BD2015,Banshkhali,বাঁশখালী,,Banshkhali,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20150012,BD2015,Boalkhali,বোয়ালখালী,,Boalkhali,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20150018,BD2015,Chandanaish,চন্দনাইশ,,Chandanaish,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20150033,BD2015,Fatikchhari,ফটিকছড়ি,,Fatikchhari,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20150037,BD2015,Hathazari,হাটহাজারী,,Hathazari,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20150039,BD2015,Karnaphuli,কর্ণফুলী,,Karnafuli,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20150047,BD2015,Lohagara,লোহাগাড়া,,Lohagara,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20150053,BD2015,Mirsarai,মীরসরাই,,Mirsharai,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20150061,BD2015,Patiya,পটিয়া,,Patiya,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20150070,BD2015,Rangunia,রাঙ্গুনিয়া,,Rangunia,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20150074,BD2015,Raozan,রাউজান,,Raozan,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20150078,BD2015,Sandwip,সন্দ্বীপ,,Sandwip,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20150082,BD2015,Satkania,সাতকানিয়া,,Satkania,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20150086,BD2015,Sitakunda,সীতাকুন্ড,,Sitakunda,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20151600,BD2015,Chattogram City Corporation,,,,none,0.0,missing,,none
+upazila,BD20190067,BD2019,Adarsha Sadar,,,,none,0.0,missing,,none
+upazila,BD20190009,BD2019,Barura,বরুড়া,,Barura,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20190015,BD2019,Brahmanpara,ব্রাহ্মণপাড়া,,Brahmanpara,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20190018,BD2019,Burichang,বুড়িচং,,Burichang,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20190027,BD2019,Chandina,চান্দিনা,,Chandina,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20190031,BD2019,Chauddagram,চৌদ্দগ্রাম,,Chauddagram,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20190036,BD2019,Daudkandi,দাউদকান্দি,,Daudkandi,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20190040,BD2019,Debidwar,দেবিদ্বার,,Debidwar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20190054,BD2019,Homna,হোমনা,,Homna,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20190072,BD2019,Laksam,লাকসাম,,Laksam,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20190073,BD2019,Lalmai,লালমাই,,Lalmai,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20190074,BD2019,Manoharganj,মনোহরগঞ্জ,,Monohargonj,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20190075,BD2019,Meghna,মেঘনা,,Meghna,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20190081,BD2019,Muradnagar,মুরাদনগর,,Muradnagar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20190087,BD2019,Nangalkot,নাঙ্গলকোট,,Nangalkot,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20190033,BD2019,Sadar Dakkhin,,,,none,0.0,missing,,none
+upazila,BD20190094,BD2019,Titas,তিতাস,,Titas,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20195000,BD2019,Cumilla City Corporation,,,,none,0.0,missing,,none
+upazila,BD20220016,BD2022,Chakaria,চকরিয়া,,Chakaria,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20220024,BD2022,Coxs Bazar Sadar,কক্সবাজার সদর,,Coxsbazar Sadar,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20220032,BD2022,Eidgaon,ঈদগাঁও,,Eidgaon,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20220045,BD2022,Kutubdia,কুতুবদিয়া,,Kutubdia,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20220049,BD2022,Maheshkhali,মহেশখালী,,Moheshkhali,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20220056,BD2022,Pekua,পেকুয়া,,Pekua,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20220066,BD2022,Ramu,রামু,,Ramu,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20220090,BD2022,Teknaf,টেকনাফ,,Teknaf,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20220094,BD2022,Ukhia,উখিয়া,,Ukhiya,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20300014,BD2030,Chhagalnaiya,ছাগলনাইয়া,,Chhagalnaiya,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20300025,BD2030,Daganbhuiyan,দাগনভূঞা,,Daganbhuiyan,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20300029,BD2030,Feni Sadar,ফেনী সদর,,Feni Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20300041,BD2030,Fulgazi,ফুলগাজী,,Fulgazi,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20300051,BD2030,Parashuram,পরশুরাম,,Parshuram,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20300094,BD2030,Sonagazi,সোনাগাজী,,Sonagazi,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20460043,BD2046,Dighinala,দিঘীনালা,,Dighinala,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20460047,BD2046,Guimara,গুইমারা,,Guimara,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20460049,BD2046,Khagrachhari Sadar,খাগড়াছড়ি সদর,,Khagrachhari Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20460061,BD2046,Lakkhichhari,লক্ষীছড়ি,,Laxmichhari,fuzzy,0.833,needs_review,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20460065,BD2046,Mahalchhari,মহালছড়ি,,Mohalchari,fuzzy,0.909,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20460067,BD2046,Manikchhari,মানিকছড়ি,,Manikchari,fuzzy,0.952,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20460070,BD2046,Matiranga,মাটিরাঙ্গা,,Matiranga,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20460077,BD2046,Panchhari,পানছড়ি,,Panchari,fuzzy,0.941,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20460080,BD2046,Ramgarh,রামগড়,,Ramgarh,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20510033,BD2051,Kamalnagar,কমলনগর,,Kamalnagar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20510043,BD2051,Lakshmipur Sadar,লক্ষ্মীপুর সদর,,Lakshmipur Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20510058,BD2051,Raipur,রায়পুর,,Raipur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20510065,BD2051,Ramganj,রামগঞ্জ,,Ramganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20510073,BD2051,Ramgati,রামগতি,,Ramgati,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20750007,BD2075,Begumganj,বেগমগঞ্জ,,Begumganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20750010,BD2075,Chatkhil,চাটখিল,,Chatkhil,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20750021,BD2075,Companiganj,কোম্পানীগঞ্জ,,Companiganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20750036,BD2075,Hatiya,হাতিয়া,,Hatia,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20750047,BD2075,Kabirhat,কবিরহাট,,Kabirhat,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20750087,BD2075,Noakhali Sadar,নোয়াখালী সদর,,Noakhali Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20750080,BD2075,Senbag,সেনবাগ,,Senbug,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20750083,BD2075,Sonaimuri,সোনাইমুড়ী,,Sonaimori,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20750085,BD2075,Subarnachar,সুবর্ণচর,,Subarnachar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20840007,BD2084,Baghaichhari,বাঘাইছড়ি,,Baghaichari,fuzzy,0.957,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20840021,BD2084,Barkal,বরকল,,Barkal,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20840029,BD2084,Belaichhari,বিলাইছড়ি,,Belaichari,fuzzy,0.952,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20840047,BD2084,Jurachhari,জুরাছড়ি,,Juraichari,fuzzy,0.9,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20840036,BD2084,Kaptai,কাপ্তাই,,Kaptai,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20840025,BD2084,Kawkhali,কাউখালী,,Kawkhali,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20840058,BD2084,Langadu,লংগদু,,Langadu,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20840075,BD2084,Naniarchar,নানিয়ারচর,,Naniarchar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20840078,BD2084,Rajasthali,রাজস্থলী,,Rajasthali,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD20840087,BD2084,Rangamati Sadar,রাঙ্গামাটি সদর,,Rangamati Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30260014,BD3026,Dhamrai,ধামরাই,,Dhamrai,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30260018,BD3026,Dohar,দোহার,,Dohar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30260038,BD3026,Keraniganj,কেরাণীগঞ্জ,,Keraniganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30260062,BD3026,Nawabganj,নবাবগঞ্জ,,Nawabganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30260072,BD3026,Savar,সাভার,,Savar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30262500,BD3026,Dhaka North City Corporation,,,,none,0.0,missing,,none
+upazila,BD30262000,BD3026,Dhaka South City Corporation,,,,none,0.0,missing,,none
+upazila,BD30290003,BD3029,Alfadanga,আলফাডাঙ্গা,,Alfadanga,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30290010,BD3029,Bhanga,ভাঙ্গা,,Bhanga,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30290018,BD3029,Boalmari,বোয়ালমারী,,Boalmari,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30290021,BD3029,Char Bhadrasan,চরভদ্রাসন,,Charbhadrasan,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30290047,BD3029,Faridpur Sadar,ফরিদপুর সদর,,Faridpur Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30290056,BD3029,Madhukhali,মধুখালী,,Madhukhali,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30290062,BD3029,Nagarkanda,নগরকান্দা,,Nagarkanda,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30290084,BD3029,Sadarpur,সদরপুর,,Sadarpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30290090,BD3029,Saltha,সালথা,,Saltha,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30330030,BD3033,Gazipur Sadar,গাজীপুর সদর,,Gazipur Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30330032,BD3033,Kaliakair,কালিয়াকৈর,,Kaliakair,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30330034,BD3033,Kaliganj,কালীগঞ্জ,,Kaliganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30330036,BD3033,Kapasia,কাপাসিয়া,,Kapasia,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30330086,BD3033,Sreepur,শ্রীপুর,,Sreepur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30333300,BD3033,Gazipur City Corporation,,,,none,0.0,missing,,none
+upazila,BD30350032,BD3035,Gopalganj Sadar,গোপালগঞ্জ সদর,,Gopalganj Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30350043,BD3035,Kashiani,কাশিয়ানী,,Kashiani,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30350051,BD3035,Kotalipara,কোটালীপাড়া,,Kotalipara,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30350058,BD3035,Muksudpur,মুকসুদপুর,,Muksudpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30350091,BD3035,Tungipara,টুংগীপাড়া,,Tungipara,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30480002,BD3048,Austagram,অষ্টগ্রাম,,Austagram,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30480006,BD3048,Bajitpur,বাজিতপুর,,Bajitpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30480011,BD3048,Bhairab,ভৈরব,,Bhairab,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30480027,BD3048,Hossainpur,হোসেনপুর,,Hossainpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30480033,BD3048,Itna,ইটনা,,Itna,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30480042,BD3048,Karimganj,করিমগঞ্জ,,Karimgonj,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30480045,BD3048,Katiadi,কটিয়াদী,,Katiadi,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30480049,BD3048,Kishoreganj Sadar,কিশোরগঞ্জ সদর,,Kishoreganj Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30480054,BD3048,Kuliarchar,কুলিয়ারচর,,Kuliarchar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30480059,BD3048,Mithamain,মিঠামইন,,Mithamoin,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30480076,BD3048,Nikli,নিকলী,,Nikli,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30480079,BD3048,Pakundia,পাকুন্দিয়া,,Pakundia,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30480092,BD3048,Tarail,তাড়াইল,,Tarail,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30540018,BD3054,Dasar,ডাসার,,Dasar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30540040,BD3054,Kalkini,কালকিনি,,Kalkini,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30540054,BD3054,Madaripur Sadar,মাদারীপুর সদর,,Madaripur Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30540080,BD3054,Rajoir,রাজৈর,,Rajoir,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30540087,BD3054,Shibchar,শিবচর,,Shibchar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30560010,BD3056,Daulatpur,দৌলতপুর,,Doulatpur,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30560022,BD3056,Ghior,ঘিওর,,Gior,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30560028,BD3056,Harirampur,হরিরামপুর,,Harirampur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30560046,BD3056,Manikganj Sadar,মানিকগঞ্জ সদর,,Manikganj Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30560070,BD3056,Saturia,সাটুরিয়া,,Saturia,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30560078,BD3056,Shibalay,শিবালয়,,Shibaloy,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30560082,BD3056,Singair,সিংগাইর,,Singiar,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30590024,BD3059,Gazaria,গজারিয়া,,Gajaria,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30590044,BD3059,Louhajang,লৌহজং,,Louhajanj,fuzzy,0.889,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30590056,BD3059,Munshiganj Sadar,মুন্সিগঞ্জ সদর,,Munshiganj Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30590074,BD3059,Sirajdikhan,সিরাজদিখান,,Sirajdikhan,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30590084,BD3059,Sreenagar,শ্রীনগর,,Sreenagar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30590094,BD3059,Tongibari,টংগীবাড়ি,,Tongibari,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30670002,BD3067,Araihazar,আড়াইহাজার,,Araihazar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30670006,BD3067,Bandar,বন্দর,,Bandar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30670058,BD3067,Narayanganj Sadar,নারায়নগঞ্জ সদর,,Narayanganj Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30670068,BD3067,Rupganj,রূপগঞ্জ,,Rupganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30670004,BD3067,Sonargaon,সোনারগাঁ,,Sonargaon,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30674400,BD3067,Narayanganj City Corporation,,,,none,0.0,missing,,none
+upazila,BD30680007,BD3068,Belabo,বেলাবো,,Belabo,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30680052,BD3068,Manohardi,মনোহরদী,,Monohardi,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30680060,BD3068,Narsingdi Sadar,নরসিংদী সদর,,Narsingdi Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30680063,BD3068,Palash,পলাশ,,Palash,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30680064,BD3068,Raipura,রায়পুরা,,Raipura,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30680076,BD3068,Shibpur,শিবপুর,,Shibpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30820007,BD3082,Baliakandi,বালিয়াকান্দি,,Baliakandi,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30820029,BD3082,Goalanda,গোয়ালন্দ,,Goalanda,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30820047,BD3082,Kalukhali,কালুখালী,,Kalukhali,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30820073,BD3082,Pangsha,পাংশা,,Pangsa,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30820076,BD3082,Rajbari Sadar,রাজবাড়ী সদর,,Rajbari Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30860014,BD3086,Bhedarganj,ভেদরগঞ্জ,,Bhedarganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30860025,BD3086,Damudya,ডামুড্যা,,Damudya,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30860036,BD3086,Gosairhat,গোসাইরহাট,,Gosairhat,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30860065,BD3086,Naria,নড়িয়া,,Naria,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30860069,BD3086,Shariatpur Sadar,শরিয়তপুর সদর,,Shariatpur Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30860094,BD3086,Zajira,জাজিরা,,Zajira,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30930009,BD3093,Basail,বাসাইল,,Basail,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30930019,BD3093,Bhuanpur,ভুয়াপুর,,Bhuapur,fuzzy,0.933,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30930023,BD3093,Delduar,দেলদুয়ার,,Delduar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30930025,BD3093,Dhanbari,ধনবাড়ী,,Dhanbari,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30930028,BD3093,Ghatail,ঘাটাইল,,Ghatail,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30930038,BD3093,Gopalpur,গোপালপুর,,Gopalpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30930047,BD3093,Kalihati,কালিহাতী,,Kalihati,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30930057,BD3093,Madhupur,মধুপুর,,Madhupur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30930066,BD3093,Mirzapur,মির্জাপুর,,Mirzapur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30930076,BD3093,Nagarpur,নাগরপুর,,Nagarpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30930085,BD3093,Sakhipur,সখিপুর,,Sakhipur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD30930095,BD3093,Tangail Sadar,টাঙ্গাইল সদর,,Tangail Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40010008,BD4001,Bagerhat Sadar,বাগেরহাট সদর,,Bagerhat Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40010014,BD4001,Chitalmari,চিতলমারী,,Chitalmari,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40010034,BD4001,Fakirhat,ফকিরহাট,,Fakirhat,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40010038,BD4001,Kachua,কচুয়া,,Kachua,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40010056,BD4001,Mollahat,মোল্লাহাট,,Mollahat,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40010058,BD4001,Mongla,মোংলা,,Mongla,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40010060,BD4001,Morelganj,মোড়েলগঞ্জ,,Morrelganj,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40010073,BD4001,Rampal,রামপাল,,Rampal,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40010077,BD4001,Sharankhola,শরণখোলা,,Sarankhola,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40180007,BD4018,Alamdanga,আলমডাঙ্গা,,Alamdanga,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40180023,BD4018,Chuadanga Sadar,চুয়াডাঙ্গা সদর,,Chuadanga Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40180031,BD4018,Damurhuda,দামুড়হুদা,,Damurhuda,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40180055,BD4018,Jibannagar,জীবননগর,,Jibannagar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40410004,BD4041,Abhaynagar,অভয়নগর,,Abhaynagar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40410009,BD4041,Bagharpara,বাঘারপাড়া,,Bagherpara,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40410011,BD4041,Chaugachha,চৌগাছা,,Chougachha,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40410047,BD4041,Jashore Sadar,যশোর সদর,,Jessore Sadar,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40410023,BD4041,Jhikargachha,ঝিকরগাছা,,Jhikargacha,fuzzy,0.957,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40410038,BD4041,Keshabpur,কেশবপুর,,Keshabpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40410061,BD4041,Manirampur,মণিরামপুর,,Manirampur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40410090,BD4041,Sharsha,শার্শা,,Sharsha,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40440014,BD4044,Harinakundu,হরিণাকুন্ডু,,Harinakundu,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40440019,BD4044,Jhenaidah Sadar,ঝিনাইদহ সদর,,Jhenaidah Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40440033,BD4044,Kaliganj,কালীগঞ্জ,,Kaliganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40440042,BD4044,Kotchandpur,কোটচাঁদপুর,,Kotchandpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40440071,BD4044,Maheshpur,মহেশপুর,,Moheshpur,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40440080,BD4044,Shailkupa,শৈলকুপা,,Shailkupa,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40470012,BD4047,Batiaghata,বটিয়াঘাটা,,Botiaghata,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40470017,BD4047,Dacope,,,,none,0.0,missing,,none
+upazila,BD40470040,BD4047,Dighalia,দিঘলিয়া,,Digholia,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40470030,BD4047,Dumuria,ডুমুরিয়া,,Dumuria,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40470053,BD4047,Koyra,কয়রা,,Koyra,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40470064,BD4047,Paikgachha,পাইকগাছা,,Paikgasa,fuzzy,0.778,needs_review,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40470069,BD4047,Phultala,ফুলতলা,,Fultola,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40470075,BD4047,Rupsa,রূপসা,,Rupsha,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40470094,BD4047,Terokhada,তেরখাদা,,Terokhada,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40473300,BD4047,Khulna City Corporation,,,,none,0.0,missing,,none
+upazila,BD40500015,BD4050,Bheramara,ভেড়ামারা,,Bheramara,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40500039,BD4050,Daulatpur,দৌলতপুর,,Daulatpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40500063,BD4050,Khoksa,খোকসা,,Khoksa,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40500071,BD4050,Kumarkhali,কুমারখালী,,Kumarkhali,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40500079,BD4050,Kushtia Sadar,কুষ্টিয়া সদর,,Kushtia Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40500094,BD4050,Mirpur,মিরপুর,,Mirpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40550057,BD4055,Magura Sadar,মাগুরা সদর,,Magura Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40550066,BD4055,Mohammadpur,মহম্মদপুর,,Mohammadpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40550085,BD4055,Shalikha,শালিখা,,Shalikha,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40550095,BD4055,Sreepur,শ্রীপুর,,Sreepur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40570047,BD4057,Gangni,গাংনী,,Gangni,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40570087,BD4057,Meherpur Sadar,মেহেরপুর সদর,,Meherpur Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40570060,BD4057,Mujibnagar,মুজিবনগর,,Mujibnagar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40650028,BD4065,Kalia,কালিয়া,,Kalia,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40650052,BD4065,Lohagara,লোহাগড়া,,Lohagara,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40650076,BD4065,Narail Sadar,নড়াইল সদর,,Narail Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40870004,BD4087,Ashashuni,আশাশুনি,,Assasuni,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40870025,BD4087,Debhata,দেবহাটা,,Debhata,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40870043,BD4087,Kalaroa,কলারোয়া,,Kalaroa,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40870047,BD4087,Kaliganj,কালিগঞ্জ,,Kaliganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40870082,BD4087,Satkhira Sadar,সাতক্ষীরা সদর,,Satkhira Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40870086,BD4087,Shyamnagar,শ্যামনগর,,Shyamnagar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD40870090,BD4087,Tala,তালা,,Tala,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45390007,BD4539,Bakshiganj,বকশীগঞ্জ,,Bokshiganj,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45390015,BD4539,Dewanganj,দেওয়ানগঞ্জ,,Dewangonj,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45390029,BD4539,Islampur,ইসলামপুর,,Islampur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45390036,BD4539,Jamalpur Sadar,জামালপুর সদর,,Jamalpur Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45390058,BD4539,Madarganj,মাদারগঞ্জ,,Madarganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45390061,BD4539,Melandaha,মেলান্দহ,,Melandah,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45390085,BD4539,Sarishabari,সরিষাবাড়ী,,Sarishabari,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45610013,BD4561,Bhaluka,ভালুকা,,Bhaluka,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45610016,BD4561,Dhobaura,ধোবাউড়া,,Dhobaura,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45610020,BD4561,Fulbaria,ফুলবাড়ীয়া,,Fulbaria,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45610081,BD4561,Fulpur,ফুলপুর,,Phulpur,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45610022,BD4561,Gafargaon,গফরগাঁও,,Gafargaon,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45610023,BD4561,Gouripur,গৌরীপুর,,Gouripur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45610024,BD4561,Haluaghat,হালুয়াঘাট,,Haluaghat,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45610031,BD4561,Ishwarganj,ঈশ্বরগঞ্জ,,Iswarganj,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45610065,BD4561,Muktagachha,মুক্তাগাছা,,Muktagacha,fuzzy,0.952,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45610052,BD4561,Mymensingh Sadar,ময়মনসিংহ সদর,,Mymensingh Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45610072,BD4561,Nandail,নান্দাইল,,Nandail,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45610088,BD4561,Tarakanda,তারাকান্দা,,Tarakanda,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45610094,BD4561,Trishal,ত্রিশাল,,Trishal,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45614000,BD4561,Mymensingh City Corporation,,,,none,0.0,missing,,none
+upazila,BD45720004,BD4572,Atpara,আটপাড়া,,Atpara,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45720009,BD4572,Barhatta,বারহাট্টা,,Barhatta,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45720018,BD4572,Durgapur,দুর্গাপুর,,Durgapur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45720040,BD4572,Kalmakanda,কলমাকান্দা,,Kalmakanda,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45720047,BD4572,Kendua,কেন্দুয়া,,Kendua,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45720038,BD4572,Khaliajuri,খালিয়াজুরী,,Khaliajuri,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45720056,BD4572,Madan,মদন,,Madan,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45720063,BD4572,Mohanganj,মোহনগঞ্জ,,Mohongonj,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45720074,BD4572,Netrakona Sadar,নেত্রকোণা সদর,,Netrokona Sadar,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45720083,BD4572,Purbadhala,পূর্বধলা,,Purbadhala,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45890037,BD4589,Jhenaigati,ঝিনাইগাতী,,Jhenaigati,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45890067,BD4589,Nakla,নকলা,,Nokla,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45890070,BD4589,Nalitabari,নালিতাবাড়ী,,Nalitabari,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45890088,BD4589,Sherpur Sadar,শেরপুর সদর,,Sherpur Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD45890090,BD4589,Sreebardi,শ্রীবরদী,,Sreebordi,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50100006,BD5010,Adamdighi,আদমদিঘি,,Adamdighi,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50100020,BD5010,Bogura Sadar,বগুড়া সদর,,Bogra Sadar,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50100027,BD5010,Dhunat,ধুনট,,Dhunot,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50100033,BD5010,Dupchachia,দুপচাচিঁয়া,,Dupchanchia,fuzzy,0.952,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50100040,BD5010,Gabtali,গাবতলী,,Gabtali,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50100054,BD5010,Kahaloo,কাহালু,,Kahaloo,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50100067,BD5010,Nandigram,নন্দিগ্রাম,,Nondigram,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50100081,BD5010,Sariakandi,সারিয়াকান্দি,,Shariakandi,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50100085,BD5010,Shajahanpur,শাজাহানপুর,,Shajahanpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50100088,BD5010,Sherpur,শেরপুর,,Sherpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50100094,BD5010,Shibganj,শিবগঞ্জ,,Shibganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50100095,BD5010,Sonatala,সোনাতলা,,Sonatala,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50380013,BD5038,Akkelpur,আক্কেলপুর,,Akkelpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50380047,BD5038,Joypurhat Sadar,জয়পুরহাট সদর,,Joypurhat Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50380058,BD5038,Kalai,কালাই,,Kalai,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50380061,BD5038,Khetlal,ক্ষেতলাল,,Khetlal,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50380074,BD5038,Panchbibi,পাঁচবিবি,,Panchbibi,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50640003,BD5064,Atrai,আত্রাই,,Atrai,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50640006,BD5064,Badalgachhi,বদলগাছী,,Badalgachi,fuzzy,0.952,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50640028,BD5064,Dhamoirhat,ধামইরহাট,,Dhamoirhat,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50640050,BD5064,Mahadebpur,মহাদেবপুর,,Mohadevpur,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50640047,BD5064,Manda,মান্দা,,Manda,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50640060,BD5064,Naogaon Sadar,নওগাঁ সদর,,Naogaon Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50640069,BD5064,Niamatpur,নিয়ামতপুর,,Niamatpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50640075,BD5064,Patnitala,পত্নিতলা,,Patnitala,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50640079,BD5064,Porsha,পোরশা,,Porsha,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50640085,BD5064,Raninagar,রাণীনগর,,Raninagar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50640086,BD5064,Sapahar,সাপাহার,,Sapahar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50690009,BD5069,Bagatipara,বাগাতিপাড়া,,Bagatipara,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50690015,BD5069,Baraigram,বড়াইগ্রাম,,Baraigram,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50690041,BD5069,Gurudaspur,গুরুদাসপুর,,Gurudaspur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50690044,BD5069,Lalpur,লালপুর,,Lalpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50690055,BD5069,Naldanga,নলডাঙ্গা,,Naldanga,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50690063,BD5069,Natore Sadar,নাটোর সদর,,Natore Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50690091,BD5069,Singra,সিংড়া,,Singra,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50700018,BD5070,Bholahat,ভোলাহাট,,Bholahat,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50700066,BD5070,Chapainawabganj Sadar,চাঁপাইনবাবগঞ্জ সদর,,Chapainawabganj Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50700037,BD5070,Gomastapur,গোমস্তাপুর,,Gomostapur,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50700056,BD5070,Nachole,নাচোল,,Nachol,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50700088,BD5070,Shibganj,শিবগঞ্জ,,Shibganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50760005,BD5076,Atgharia,আটঘরিয়া,,Atghoria,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50760016,BD5076,Bera,বেড়া,,Bera,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50760019,BD5076,Bhangura,ভাঙ্গুড়া,,Bhangura,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50760022,BD5076,Chatmohar,চাটমোহর,,Chatmohar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50760033,BD5076,Faridpur,ফরিদপুর,,Faridpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50760039,BD5076,Ishwardi,ঈশ্বরদী,,Ishurdi,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50760055,BD5076,Pabna Sadar,পাবনা সদর,,Pabna Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50760072,BD5076,Santhia,সাঁথিয়া,,Santhia,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50760083,BD5076,Sujanagar,সুজানগর,,Sujanagar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50810010,BD5081,Bagha,বাঘা,,Bagha,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50810012,BD5081,Bagmara,বাগমারা,,Bagmara,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50810025,BD5081,Charghat,চারঘাট,,Charghat,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50810031,BD5081,Durgapur,দুর্গাপুর,,Durgapur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50810034,BD5081,Godagari,গোদাগাড়ী,,Godagari,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50810053,BD5081,Mohanpur,মোহনপুর,,Mohonpur,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50810072,BD5081,Paba,পবা,,Paba,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50810082,BD5081,Puthia,পুঠিয়া,,Puthia,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50810094,BD5081,Tanore,তানোর,,Tanore,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50816600,BD5081,Rajshahi City Corporation,,,,none,0.0,missing,,none
+upazila,BD50880011,BD5088,Belkuchi,বেলকুচি,,Belkuchi,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50880027,BD5088,Chouhali,চৌহালি,,Chauhali,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50880044,BD5088,Kamarkhanda,কামারখন্দ,,Kamarkhand,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50880050,BD5088,Kazipur,কাজীপুর,,Kazipur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50880061,BD5088,Rayganj,রায়গঞ্জ,,Raigonj,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50880067,BD5088,Shahjadpur,শাহজাদপুর,,Shahjadpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50880078,BD5088,Sirajganj Sadar,সিরাজগঞ্জ সদর,,Sirajganj Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50880089,BD5088,Tarash,তাড়াশ,,Tarash,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD50880094,BD5088,Ullapara,উল্লাপাড়া,,Ullapara,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55270010,BD5527,Birampur,বিরামপুর,,Birampur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55270012,BD5527,Birganj,বীরগঞ্জ,,Birganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55270017,BD5527,Birol,বিরল,,Birol,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55270021,BD5527,Bochaganj,বোচাগঞ্জ,,Bochaganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55270030,BD5527,Chirirbandar,চিরিরবন্দর,,Chirirbandar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55270064,BD5527,Dinajpur Sadar,দিনাজপুর সদর,,Dinajpur Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55270038,BD5527,Fulbari,ফুলবাড়ী,,Fulbari,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55270043,BD5527,Ghoraghat,ঘোড়াঘাট,,Ghoraghat,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55270047,BD5527,Hakimpur,হাকিমপুর,,Hakimpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55270056,BD5527,Kaharole,কাহারোল,,Kaharol,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55270060,BD5527,Khansama,খানসামা,,Khansama,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55270069,BD5527,Nababganj,নবাবগঞ্জ,,Nawabganj,fuzzy,0.909,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55270077,BD5527,Parbatipur,পার্বতীপুর,,Parbatipur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55320021,BD5532,Fulchhari,ফুলছড়ি,,Phulchari,fuzzy,0.889,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55320024,BD5532,Gaibandha Sadar,গাইবান্ধা সদর,,Gaibandha Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55320030,BD5532,Gobindaganj,গোবিন্দগঞ্জ,,Gobindaganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55320067,BD5532,Palashbari,পলাশবাড়ী,,Palashbari,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55320082,BD5532,Sadullapur,সাদুল্লাপুর,,Sadullapur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55320088,BD5532,Saghata,সাঘাটা,,Saghata,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55320091,BD5532,Sundarganj,সুন্দরগঞ্জ,,Sundarganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55490006,BD5549,Bhurungamari,ভুরুঙ্গামারী,,Bhurungamari,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55490009,BD5549,Chilmari,চিলমারী,,Chilmari,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55490052,BD5549,Kurigram Sadar,কুড়িগ্রাম সদর,,Kurigram Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55490061,BD5549,Nageshwari,নাগেশ্বরী,,Nageshwari,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55490018,BD5549,Phulbari,ফুলবাড়ী,,Phulbari,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55490077,BD5549,Rajarhat,রাজারহাট,,Rajarhat,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55490008,BD5549,Rajibpur,চর রাজিবপুর,,Charrajibpur,fuzzy,0.909,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55490079,BD5549,Roumari,রৌমারী,,Rowmari,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55490094,BD5549,Ulipur,উলিপুর,,Ulipur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55520002,BD5552,Aditmari,আদিতমারী,,Aditmari,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55520033,BD5552,Hatibandha,হাতীবান্ধা,,Hatibandha,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55520039,BD5552,Kaliganj,কালীগঞ্জ,,Kaliganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55520055,BD5552,Lalmonirhat Sadar,লালমনিরহাট সদর,,Lalmonirhat Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55520070,BD5552,Patgram,পাটগ্রাম,,Patgram,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55730012,BD5573,Dimla,ডিমলা,,Dimla,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55730015,BD5573,Domar,ডোমার,,Domar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55730036,BD5573,Jaldhaka,জলঢাকা,,Jaldhaka,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55730045,BD5573,Kishoreganj,কিশোরগঞ্জ,,Kishorganj,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55730064,BD5573,Nilphamari Sadar,নীলফামারী সদর,,Nilphamari Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55730085,BD5573,Saidpur,সৈয়দপুর,,Syedpur,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55770004,BD5577,Atowari,আটোয়ারী,,Atwari,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55770025,BD5577,Boda,বোদা,,Boda,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55770034,BD5577,Debiganj,দেবীগঞ্জ,,Debiganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55770073,BD5577,Panchagarh Sadar,পঞ্চগড় সদর,,Panchagarh Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55770090,BD5577,Tentulia,তেতুলিয়া,,Tetulia,fuzzy,0.933,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55850003,BD5585,Badarganj,বদরগঞ্জ,,Badargonj,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55850027,BD5585,Gangachara,গংগাচড়া,,Gangachara,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55850042,BD5585,Kaunia,কাউনিয়া,,Kaunia,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55850058,BD5585,Mithapukur,মিঠাপুকুর,,Mithapukur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55850073,BD5585,Pirgachha,পীরগাছা,,Pirgacha,fuzzy,0.941,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55850076,BD5585,Pirganj,পীরগঞ্জ,,Pirgonj,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55850049,BD5585,Rangpur Sadar,রংপুর সদর,,Rangpur Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55850092,BD5585,Taraganj,তারাগঞ্জ,,Taragonj,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55857500,BD5585,Rangpur City Corporation,,,,none,0.0,missing,,none
+upazila,BD55940008,BD5594,Baliadangi,বালিয়াডাঙ্গী,,Baliadangi,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55940051,BD5594,Haripur,হরিপুর,,Haripur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55940082,BD5594,Pirganj,পীরগঞ্জ,,Pirganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55940086,BD5594,Ranishankail,রাণীশংকৈল,,Ranisankail,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD55940094,BD5594,Thakurgaon Sadar,ঠাকুরগাঁও সদর,,Thakurgaon Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60360002,BD6036,Ajmiriganj,আজমিরীগঞ্জ,,Ajmiriganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60360005,BD6036,Bahubal,বাহুবল,,Bahubal,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60360011,BD6036,Baniachong,বানিয়াচং,,Baniachong,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60360026,BD6036,Chunarughat,চুনারুঘাট,,Chunarughat,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60360044,BD6036,Habiganj Sadar,হবিগঞ্জ সদর,,Habiganj Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60360068,BD6036,Lakhai,লাখাই,,Lakhai,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60360071,BD6036,Madhabpur,মাধবপুর,,Madhabpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60360077,BD6036,Nabiganj,নবীগঞ্জ,,Nabiganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60360087,BD6036,Shayestaganj,,,,none,0.0,missing,,none
+upazila,BD60580014,BD6058,Baralekha,বড়লেখা,,Barlekha,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60580035,BD6058,Juri,জুড়ী,,Juri,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60580056,BD6058,Kamalganj,কমলগঞ্জ,,Kamolganj,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60580065,BD6058,Kulaura,কুলাউড়া,,Kulaura,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60580074,BD6058,Moulvibazar Sadar,মৌলভীবাজার সদর,,Moulvibazar Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60580080,BD6058,Rajnagar,রাজনগর,,Rajnagar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60580083,BD6058,Sreemangal,শ্রীমঙ্গল,,Sreemangal,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60900018,BD6090,Bishwambharpur,বিশ্বম্ভরপুর,,Bishwambarpur,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60900023,BD6090,Chhatak,ছাতক,,Chhatak,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60900029,BD6090,Derai,দিরাই,,Derai,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60900032,BD6090,Dharmapasha,ধর্মপাশা,,Dharmapasha,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60900033,BD6090,Dowarabazar,দোয়ারাবাজার,,Dowarabazar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60900047,BD6090,Jagannathpur,জগন্নাথপুর,,Jagannathpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60900050,BD6090,Jamalganj,জামালগঞ্জ,,Jamalganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60900063,BD6090,Madhyanagar,মধ্যনগর,,Madhyanagar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60900086,BD6090,Shalla,শাল্লা,,Shalla,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60900087,BD6090,Shantiganj,,,,none,0.0,missing,,none
+upazila,BD60900089,BD6090,Sunamganj Sadar,সুনামগঞ্জ সদর,,Sunamganj Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60900092,BD6090,Tahirpur,তাহিরপুর,,Tahirpur,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60910008,BD6091,Balaganj,বালাগঞ্জ,,Balaganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60910017,BD6091,Beanibazar,বিয়ানীবাজার,,Beanibazar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60910020,BD6091,Bishwanath,বিশ্বনাথ,,Bishwanath,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60910027,BD6091,Companiganj,কোম্পানীগঞ্জ,,Companiganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60910031,BD6091,Dakkhin Surma,দক্ষিণ সুরমা,,Dakshinsurma,fuzzy,0.923,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60910035,BD6091,Fenchuganj,ফেঞ্চুগঞ্জ,,Fenchuganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60910038,BD6091,Golapganj,গোলাপগঞ্জ,,Golapganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60910041,BD6091,Gowainghat,গোয়াইনঘাট,,Gowainghat,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60910053,BD6091,Jaintapur,জৈন্তাপুর,,Jaintiapur,normalized,0.99,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60910059,BD6091,Kanaighat,কানাইঘাট,,Kanaighat,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60910060,BD6091,Osmaninagar,ওসমানী নগর,,Osmaninagar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60910062,BD6091,Sylhet Sadar,সিলেট সদর,,Sylhet Sadar,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60910094,BD6091,Zakiganj,জকিগঞ্জ,,Zakiganj,exact,1.0,draft,NUHIL_GEOCODE@5622f68bd07a,community_dataset
+upazila,BD60915000,BD6091,Sylhet City Corporation,,,,none,0.0,missing,,none

@@ -11,7 +11,8 @@ secrets/
 # Tracked by source links in docs/dataset_register.csv (later with DVC), not Git.
 data/raw/*
 data/interim/*
-data/processed/*
+# data/processed IS tracked: the live site needs it.
+# Big geo/model files (*.gpkg, *.tif, *.nc, *.pt ...) stay ignored by the rules below.
 !data/**/.gitkeep
 # NOTE: data/reference/ IS tracked (small curated tables with sources)
 
