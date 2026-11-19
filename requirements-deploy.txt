@@ -1,0 +1,16 @@
+# Packages the LIVE website needs (no test or ingestion tools).
+# torch is installed separately in the Dockerfile (CPU-only build, much smaller).
+fastapi>=0.115
+uvicorn[standard]>=0.30
+jinja2>=3.1
+itsdangerous>=2.2
+python-multipart>=0.0.9
+python-dotenv>=1.0
+psycopg[binary]>=3.2
+psycopg-pool>=3.2
+numpy>=1.26
+pandas>=2.2
+requests>=2.32
+pillow>=10.4
+rank-bm25>=0.2.2
+sentence-transformers>=3.0

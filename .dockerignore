@@ -1,0 +1,16 @@
+# Never put secrets or local stuff in the image
+.env
+.env.*
+.venv/
+venv/
+.git/
+.github/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+*.zip
+*.docx
+*.pdf
+notebooks/
+data/raw/**/*.pdf
