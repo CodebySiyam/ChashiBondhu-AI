@@ -4,10 +4,13 @@
    - order/earnings/complaint pages are NEVER saved (they hold customer or private data)
    - everything else: normal network; offline navigation shows a small offline page */
 "use strict";
-const SHELL = "cb-shell-v1";
+const SHELL = "cb-shell-v2";
 const META = "cb-meta";
-const SHELL_URLS = ["/static/cb.css?v=5", "/static/cb.js?v=3", "/static/farmer.js?v=2", "/static/offline.js?v=1",
-                    "/static/upazila.js?v=1"];
+/* keep these in step with base.html (tests/test_ui1_design_system.py checks it) */
+const SHELL_URLS = ["/static/cb.css?v=7", "/static/cb-ui.css?v=2", "/static/fonts/fonts.css?v=1", "/static/icons/icons.css?v=1",
+                    "/static/fonts/noto-sans-bengali-400.woff2", "/static/fonts/noto-sans-bengali-700.woff2",
+                    "/static/icons/fa-solid.woff2", "/static/cb.js?v=4", "/static/cb-ui.js?v=1",
+                    "/static/farmer.js?v=2", "/static/offline.js?v=1", "/static/upazila.js?v=1"];
 const PAGE_RE = [/^\/farmer$/, /^\/farmer\/listings$/, /^\/farmer\/listings\/new$/, /^\/farmer\/forecasts$/,
                  /^\/farmer\/forecasts\/new$/, /^\/farmer\/forecasts\/\d+$/, /^\/farmer\/forecasts\/\d+\/edit$/,
                  /^\/farmer\/drafts$/];
@@ -31,10 +34,10 @@ async function clearPages() {
 
 function offlinePage() {
   const html = `<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ইন্টারনেট নেই</title><body style="font-family:system-ui,sans-serif;padding:24px;line-height:1.6;background:#EEF4E6;color:#1D2B1A">
+<title>ইন্টারনেট নেই</title><body style="font-family:system-ui,sans-serif;padding:24px;line-height:1.6;background:#FFFFFF;color:#17231B;font-size:18px">
 <h1>ইন্টারনেট নেই / You are offline</h1>
 <p>এই পাতাটি ফোনে রাখা নেই। ইন্টারনেট ফিরলে আবার চেষ্টা করুন।<br>This page is not saved on this phone. Please try again when internet returns.</p>
-<p><a href="/farmer/drafts" style="color:#2E7A33;font-weight:700">ফোনে রাখা খসড়া / Saved on phone</a></p></body></html>`;
+<p><a href="/farmer/drafts" style="color:#14532D;font-weight:700">ফোনে রাখা খসড়া / Saved on phone</a></p></body></html>`;
   return new Response(html, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
 

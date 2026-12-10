@@ -1,0 +1,34 @@
+{# Phone bottom bar (shown below 980px by cb.css). 4 links + "Menu", each with an icon AND a word.
+   Only links the visitor's role may use; the server checks every page again. Expects: role, ai_ok, active. #}
+{% set a = active or '' %}
+{% if role == 'farmer' %}
+  {% set items = [
+    ('/farmer', 'fa-tractor', 'খামার', 'My farm', a in ('dash','farm','forecasts','drafts','earnings','prices','tips','complaints','profile')),
+    ('/farmer/listings/new', 'fa-circle-plus', 'বিক্রি', 'Sell', a in ('add','listings')),
+    ('/farmer/orders', 'fa-receipt', 'অর্ডার', 'Orders', a == 'orders'),
+    ('/assistant', 'fa-seedling', 'সহায়তা', 'Ask AI', a == 'ai')] %}
+{% elif role == 'customer' %}
+  {% set items = [
+    ('/', 'fa-house', 'হোম', 'Home', a == 'home'),
+    ('/market', 'fa-basket-shopping', 'বাজার', 'Market', a == 'market'),
+    ('/cart', 'fa-cart-shopping', 'কার্ট', 'Cart', a == 'cart'),
+    ('/customer/orders', 'fa-receipt', 'অর্ডার', 'Orders', a == 'c_orders')] %}
+{% elif role == 'admin' %}
+  {% set items = [
+    ('/', 'fa-house', 'হোম', 'Home', a == 'home'),
+    ('/market', 'fa-basket-shopping', 'বাজার', 'Market', a == 'market'),
+    ('/admin', 'fa-user-shield', 'অ্যাডমিন', 'Admin', a.startswith('admin')),
+    ('/assistant', 'fa-seedling', 'সহায়তা', 'Ask AI', a == 'ai')] %}
+{% else %}
+  {% set items = [
+    ('/', 'fa-house', 'হোম', 'Home', a == 'home'),
+    ('/market', 'fa-basket-shopping', 'বাজার', 'Market', a == 'market'),
+    ('/assistant', 'fa-seedling', 'সহায়তা', 'Ask AI', a == 'ai'),
+    ('/login', 'fa-right-to-bracket', 'লগইন', 'Log in', a == 'login')] %}
+{% endif %}
+<nav class="cb-bottom" aria-label="প্রধান মেনু / Main menu" style="--cb-bottom-n: {{ items|length + 1 }}">
+  {% for href, icon, bn, en, on in items %}
+  <a href="{{ href }}"{% if on %} aria-current="page"{% endif %}><i class="fa-solid {{ icon }}" aria-hidden="true"></i><span>{{ t(bn, en) }}</span></a>
+  {% endfor %}
+  <button type="button" data-cb-burger aria-controls="cbDrawer" aria-expanded="false"><i class="fa-solid fa-bars" aria-hidden="true"></i><span>{{ t('মেনু', 'Menu') }}</span></button>
+</nav>

@@ -1,4 +1,4 @@
-/* ChashiBondhu shared page script: language + theme switches, mobile menu, toast. */
+/* ChashiBondhu shared page script: language + theme switches, mobile menu (top button + bottom bar), toast. */
 (function () {
   "use strict";
   var root = document.documentElement;
@@ -14,6 +14,21 @@
     var dark = root.getAttribute("data-theme") === "dark";
     document.querySelectorAll("[data-cb-theme-icon]").forEach(function (i) {
       i.className = dark ? "fa-solid fa-sun" : "fa-solid fa-moon";
+    });
+    document.querySelectorAll("[data-cb-theme]").forEach(function (b) { b.setAttribute("aria-pressed", String(dark)); });
+    /* the drawer button names the mode it switches TO */
+    document.querySelectorAll("[data-cb-theme-txt]").forEach(function (el) {
+      el.innerHTML = dark ? '<span class="lang-bn">আলো রং</span><span class="lang-en">Light colours</span>'
+                          : '<span class="lang-bn">অন্ধকার রং</span><span class="lang-en">Dark colours</span>';
+    });
+  }
+  function setDrawer(open) {
+    var d = document.getElementById("cbDrawer");
+    if (!d) return;
+    d.classList.toggle("open", open);
+    document.querySelectorAll("[data-cb-burger]").forEach(function (b) {
+      b.setAttribute("aria-expanded", String(open));
+      var i = b.querySelector("i"); if (i) i.className = open ? "fa-solid fa-xmark" : "fa-solid fa-bars";
     });
   }
 
@@ -48,9 +63,7 @@
     var burger = e.target.closest("[data-cb-burger]");
     if (burger) {
       var d = document.getElementById("cbDrawer");
-      var open = d.classList.toggle("open");
-      burger.setAttribute("aria-expanded", String(open));
-      burger.querySelector("i").className = open ? "fa-solid fa-xmark" : "fa-solid fa-bars";
+      setDrawer(!(d && d.classList.contains("open")));
       return;
     }
     // close open dropdown menus when clicking elsewhere
@@ -62,21 +75,8 @@
     if (e.key !== "Escape") return;
     document.querySelectorAll("details.cb-menu[open]").forEach(function (m) { m.removeAttribute("open"); });
     var d = document.getElementById("cbDrawer");
-    if (d && d.classList.contains("open")) document.querySelector("[data-cb-burger]").click();
+    if (d && d.classList.contains("open")) setDrawer(false);
   });
-
-  // home page: header is see-through over the photo, solid after scrolling or when the menu is open
-  var nav = document.querySelector("[data-cb-nav]");
-  if (nav && document.body.classList.contains("cb-home")) {
-    var drawer = document.getElementById("cbDrawer");
-    var syncNav = function () {
-      var top = window.scrollY < 40 && !(drawer && drawer.classList.contains("open"));
-      nav.classList.toggle("is-top", top);
-    };
-    window.addEventListener("scroll", syncNav, { passive: true });
-    document.addEventListener("click", function () { setTimeout(syncNav, 0); });
-    syncNav();
-  }
 
   syncPlaceholders();
   syncThemeIcon();

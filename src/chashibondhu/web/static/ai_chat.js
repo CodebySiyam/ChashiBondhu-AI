@@ -198,7 +198,7 @@
     cause: ["আপনার সমস্যার কারণ", "Why it happens", "fa-magnifying-glass", "#1e6fb8"],
     now: ["এখনই যা করবেন", "Do this now", "fa-bolt", "#2e7d32"],
     fix: ["কীভাবে সমাধান করবেন", "How to solve it", "fa-seedling", "#0e7a4b"],
-    care: ["কী কী বিষয়ে সতর্ক থাকবেন", "Be careful about", "fa-triangle-exclamation", "#c77700"],
+    care: ["কী কী বিষয়ে সতর্ক থাকবেন", "Be careful about", "fa-triangle-exclamation", "var(--cb-warn)"],
     extra: ["অতিরিক্ত পরামর্শ", "More tips", "fa-lightbulb", "#6a4fb3"]
   };
   var SEC_ORDER = ["cause", "now", "fix", "care", "extra"];
@@ -465,7 +465,7 @@
   }
 
   var KIND = { fungal: ["ছত্রাকজনিত", "Fungal", "#7b5ea7"], bacterial: ["ব্যাকটেরিয়াজনিত", "Bacterial", "#b23a48"],
-    viral: ["ভাইরাসজনিত", "Viral", "#c2410c"], pest: ["পোকামাকড়", "Pest", "#8a6d1d"], nutrient: ["পুষ্টির অভাব", "Nutrient shortage", "#2563eb"],
+    viral: ["ভাইরাসজনিত", "Viral", "#c2410c"], pest: ["পোকামাকড়", "Pest", "#475569"], nutrient: ["পুষ্টির অভাব", "Nutrient shortage", "#2563eb"],
     water_weather: ["পানি / আবহাওয়াজনিত", "Water / weather", "#0e7490"], healthy: ["সুস্থ", "Healthy", "#2e7d32"], unknown: ["ধরন অনিশ্চিত", "Type unclear", "#6b7280"] };
   var SAFETY_TIPS = [
     ["ওষুধের নাম ও মাত্রা শুধু হাতবই বা কৃষি অফিস থেকে নিন; বোতলের লেবেল পড়ে তবেই ব্যবহার করুন।", "Take medicine names and doses only from the handbook or the agriculture office; read the label first."],
@@ -518,7 +518,7 @@
       if (p.crop && p.crop.key) cropFact(facts());
       if (p.status === "pick_crop" || p.status === "crop_mismatch") cropChips(p, file, q, wrap);
       if (p.observed_symptoms && p.observed_symptoms.length) { var o0 = dcard("", "fa-eye", "ছবিতে যা দেখা যাচ্ছে", "Seen in the photo", "#1e6fb8"); bullets(o0, p.observed_symptoms, "fa-circle"); wrap.appendChild(o0); }
-      if (p.next_step) { var nx = dcard("", "fa-camera", "ভালো ছবি তোলার নিয়ম", "How to take a good photo", "#b8860b"); nx.appendChild(el("p", null, p.next_step)); wrap.appendChild(nx); }
+      if (p.next_step) { var nx = dcard("", "fa-camera", "ভালো ছবি তোলার নিয়ম", "How to take a good photo", "var(--cb-paddy)"); nx.appendChild(el("p", null, p.next_step)); wrap.appendChild(nx); }
       return wrap;
     }
     var f1 = facts();
@@ -579,7 +579,7 @@
     if ((p.prevention || []).length) { var c5 = dcard("", "fa-shield-halved", num() + "প্রতিরোধের উপায়", nume() + "How to prevent it", "#2e7d32"); bullets(c5, p.prevention, "fa-check"); wrap.appendChild(c5); }
     // 6. safety (fixed, general rules - no product names)
     if (p.status === "possible") {
-      var c6 = dcard("aic-warn", "fa-triangle-exclamation", num() + "সতর্কতা", nume() + "Safety", "#c77700"), ul6 = el("ul");
+      var c6 = dcard("aic-warn", "fa-triangle-exclamation", num() + "সতর্কতা", nume() + "Safety", "var(--cb-warn)"), ul6 = el("ul");
       SAFETY_TIPS.forEach(function (x) { var li = el("li"); li.appendChild(icon("fa-circle-exclamation")); var sp = el("span"); sp.appendChild(tt(x[0], x[1])); li.appendChild(sp); ul6.appendChild(li); });
       c6.appendChild(ul6); wrap.appendChild(c6);
     }
