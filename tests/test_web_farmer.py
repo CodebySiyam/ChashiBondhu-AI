@@ -66,6 +66,10 @@ def client(monkeypatch, tmp_path):
             db.listings[lid]["image_path"] = image
         return 1
 
+    def public_row(listing):
+        """Like repo.MARKET_COLS: the card shows price_now (the discount price when the farmer set one)."""
+        return {**listing, "price_now": listing.get("discount_price") or listing["price_per_unit"]}
+
     def add_plot(fid, name, area, land_type, irrigation, upazila):
         pid = db.nid()
         db.plots[pid] = {"id": pid, "farmer_id": fid, "name": name, "area_decimal": area, "land_type": land_type,
@@ -100,7 +104,7 @@ def client(monkeypatch, tmp_path):
         "get_my_listing": lambda fid, lid: (db.listings.get(lid) if db.listings.get(lid, {}).get("farmer_id") == fid else None),
         "create_listing": create_listing, "update_listing": update_listing,
         "set_listing_status": lambda fid, lid, st: 1,
-        "public_listings": lambda limit=8: list(db.listings.values())[:limit],
+        "public_listings": lambda limit=8: [public_row(l) for l in list(db.listings.values())[:limit]],
         "public_counts": lambda: {"farmers": len(db.users), "listings": len(db.listings), "districts": 1},
         "farmer_order_items": lambda fid: [], "set_item_farmer_status": lambda fid, iid, st: 1,
         "new_conversation": lambda uid: db.nid(), "add_ai_message": add_ai_message,

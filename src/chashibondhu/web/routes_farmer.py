@@ -39,6 +39,9 @@ ITEM_RESULT_MSG = {
                  "Not enough stock for this order. Increase the quantity first or reject the order."),
     "no_listing": ("পণ্যটি আর নেই, তাই স্টক মেলানো যাচ্ছে না।", "The product no longer exists, so stock cannot be checked."),
 }
+BAD_PHOTO_MSG = ("ছবিটা খোলা যাচ্ছে না (৮ MB-এর ছোট ছবি দিন)।", "The photo cannot be used (use a photo under 8 MB).")
+PHOTO_NOT_SAVED_MSG = ("ছবিটা এখন সংরক্ষণ করা যাচ্ছে না। ইন্টারনেট দেখে একটু পরে আবার চেষ্টা করুন।",
+                       "The photo could not be saved right now. Check the internet and try again in a moment.")
 
 
 def season_now(today: date | None = None) -> str:
@@ -288,11 +291,13 @@ async def _save_listing(request: Request, listing_id: int | None):
     image_name = None
     upload = form.get("image")
     if isinstance(upload, UploadFile) and upload.filename:
-        from chashibondhu.web.images import BadImage, save_listing_image
+        from chashibondhu.web.images import BadImage, ImageStoreFailed, save_listing_image
         try:
             image_name = save_listing_image(await upload.read())
+        except ImageStoreFailed:
+            errors.append(PHOTO_NOT_SAVED_MSG)
         except BadImage:
-            errors.append(("ছবিটা খোলা যাচ্ছে না (৮ MB-এর ছোট ছবি দিন)।", "The photo cannot be used (use a photo under 8 MB)."))
+            errors.append(BAD_PHOTO_MSG)
     if errors:
         item = {**data, "id": listing_id}
         return render(request, "farmer/listing_form.html", {
@@ -477,11 +482,14 @@ async def avatar_save(request: Request):
     if not (isinstance(upload, UploadFile) and upload.filename):
         flash(request, "bad", "একটা ছবি বেছে নিন।", "Choose a photo.")
         return back("/farmer/profile")
-    from chashibondhu.web.images import BadImage, save_image
+    from chashibondhu.web.images import BadImage, ImageStoreFailed, save_image
     try:
         name = save_image(await upload.read(), "avatars", max_side=512)
+    except ImageStoreFailed:
+        flash(request, "bad", *PHOTO_NOT_SAVED_MSG)
+        return back("/farmer/profile")
     except BadImage:
-        flash(request, "bad", "ছবিটা খোলা যাচ্ছে না (৮ MB-এর ছোট ছবি দিন)।", "The photo cannot be used (use a photo under 8 MB).")
+        flash(request, "bad", *BAD_PHOTO_MSG)
         return back("/farmer/profile")
     repo.set_avatar(user["id"], f"/media/avatars/{name}")
     flash(request, "ok", "প্রোফাইল ছবি সংরক্ষণ হয়েছে।", "Profile photo saved.")

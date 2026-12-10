@@ -6,6 +6,7 @@ In api/main.py (at the end):
 
 .env:  WEB_SESSION_SECRET=<long random text>   (keeps users logged in across restarts)
        WEB_COOKIE_SECURE=1                      (only when the site runs on https)
+       CB_MEDIA_STORAGE=supabase + SUPABASE_SECRET_KEY   (photos in Supabase Storage, see web/storage.py)
 """
 from __future__ import annotations
 
@@ -40,12 +41,13 @@ def session_secret() -> str:
 
 def mount_website(app: FastAPI) -> None:
     from chashibondhu.web import (routes_ai, routes_customer, routes_farmer, routes_harvest, routes_market,
-                                  routes_public)
+                                  routes_media, routes_public, storage)
 
     app.add_middleware(SessionMiddleware, secret_key=session_secret(), session_cookie="cb_session",
                        max_age=14 * 24 * 3600, same_site="lax",
                        https_only=os.environ.get("WEB_COOKIE_SECURE", "") == "1")
     app.mount("/static", StaticFiles(directory=str(WEB_DIR / "static")), name="static")
+    app.include_router(routes_media.router)            # first: /media/... photos (local file or Supabase Storage)
     app.include_router(routes_public.router)
     app.include_router(routes_farmer.router)
     app.include_router(routes_ai.router)
@@ -54,6 +56,9 @@ def mount_website(app: FastAPI) -> None:
     app.include_router(routes_customer.router)
     from chashibondhu.web import routes_admin          # last: its /admin/{kind} must not hide other /admin pages
     app.include_router(routes_admin.router)
+
+    ok, text = storage.describe()
+    (log.info if ok else log.error)("photos: %s", text)
 
     @app.exception_handler(LoginRequired)
     async def _to_login(request: Request, exc: LoginRequired):
