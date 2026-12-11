@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn" data-lang="bn" data-theme="light">
+<html lang="bn" data-lang="bn" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,15 +7,15 @@
 <script>
   (function () { var d = document.documentElement, l = "bn", th = "";
     try { l = localStorage.getItem("cb_lang") === "en" ? "en" : "bn"; th = localStorage.getItem("cb_theme") || ""; } catch (e) {}
-    if (th !== "dark") th = "light";   /* light is the default: easiest to read outdoors; dark only when chosen */
+        if (th !== "light") th = "dark";   /* dark is the default; light only when the visitor chose it */
     d.setAttribute("data-lang", l); d.setAttribute("lang", l); d.setAttribute("data-theme", th); })();
 </script>
-<meta name="theme-color" content="#14532D">
+<meta name="theme-color" content="#0A140E">
 <link rel="preload" href="/static/fonts/noto-sans-bengali-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/fonts/fonts.css?v=1">
 <link rel="stylesheet" href="/static/icons/icons.css?v=1">
 <link rel="stylesheet" href="/static/cb.css?v=9">
-<link rel="stylesheet" href="/static/cb-ui.css?v=11">
+<link rel="stylesheet" href="/static/cb-ui.css?v=12">
 <link rel="icon" type="image/png" href="/static/img/favicon.png">
 {% if user %}<meta name="csrf-token" content="{{ csrf }}"><meta name="cb-user" content="{{ user.id }}" data-role="{{ user.role }}">{% endif %}
 {% block head %}{% endblock %}

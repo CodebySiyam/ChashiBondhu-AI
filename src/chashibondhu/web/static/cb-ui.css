@@ -421,19 +421,6 @@ a.cb-pg-btn:hover, a.cb-pg-num:not([aria-current]):hover { border-color: var(--c
 @media (min-width: 1040px) { .cb-side-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
                              .cb-side-list > :nth-child(n+5) { display: none; } }   /* desktop: one row of 4 */
 
-                             /* ===== Comfortable light theme: soft green-tinted background instead of pure white ===== */
-:root:not([data-theme="dark"]) {
-  --cb-bg: #F2F6F1;           /* page: soft sage white */
-  --cb-surface: #FBFDFA;      /* cards, filter box, inputs: a touch lighter than the page */
-  --cb-surface-2: #E7EFE6;    /* tinted rows, hovers, chips */
-  --cb-soft: #DCEBDC;         /* selected / soft green areas */
-  --cb-line: #D3DDD1;         /* card borders: gentle, not grey */
-}
-
-/* product photos keep a clean white panel so white-background pictures blend in */
-:root:not([data-theme="dark"]) .cb-card-img,
-:root:not([data-theme="dark"]) .cb-pdp-img { background: #FFFFFF; }
-
 /* ===== Product page: highlighted "Back to market" link ===== */
 .cb-pdp-main > a.cb-hint {
   display: inline-flex; align-items: center; gap: 10px;
@@ -448,3 +435,73 @@ a.cb-pg-btn:hover, a.cb-pg-num:not([aria-current]):hover { border-color: var(--c
 .cb-pdp-main > a.cb-hint:focus-visible { outline: 3px solid var(--cb-focus); outline-offset: 3px; }
 :root[data-theme="dark"] .cb-pdp-main > a.cb-hint { color: var(--cb-paddy); border-color: var(--cb-paddy); }
 :root[data-theme="dark"] .cb-pdp-main > a.cb-hint:hover { background: var(--cb-action); color: #fff; border-color: var(--cb-action); }
+
+/* ===================== THEME PACK: calmer light, richer dark, nicer icons ===================== */
+
+/* ---------- light: soft sage page, bright cards ---------- */
+:root:not([data-theme="dark"]) {
+  --cb-bg: #F1F6F0;
+  --cb-surface: #FBFDFA;
+  --cb-surface-2: #E6EFE5;
+  --cb-soft: #D9EAD9;
+  --cb-line: #D0DBCE;
+  --cb-ink: #14231A;
+  --cb-ink-2: #3C4A41;
+  --cb-shadow: 0 1px 2px rgba(20, 83, 45, .06), 0 6px 18px rgba(20, 83, 45, .08);
+}
+/* ---------- dark: deep forest, layered surfaces, soft mint text accents ---------- */
+:root[data-theme="dark"] {
+  --cb-bg: #0C1711;
+  --cb-surface: #15241B;
+  --cb-surface-2: #1B2E23;
+  --cb-soft: #22392B;
+  --cb-line: #2B4234;
+  --cb-line-strong: #8FA99A;
+  --cb-ink: #F1F7F2;
+  --cb-ink-2: #C3D3C8;
+  --cb-paddy: #8FD6A0;
+  --cb-brand: #8FD6A0;
+  --cb-header: #09130D;
+  --cb-header-2: #09130D;
+  --cb-shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 8px 22px rgba(0, 0, 0, .28);
+}
+.cb-page { transition: background-color .25s ease, color .25s ease; }
+.cb-page ::selection { background: var(--cb-action); color: #fff; }
+.cb-page { scrollbar-color: var(--cb-line-strong) var(--cb-bg); }
+
+/* photos keep a clean white panel (their backgrounds are white) */
+.cb-card-img, .cb-pdp-img { background: #fff; }
+
+/* ---------- cards and buttons ---------- */
+.cb-card, .cb-tile, .cb-box, .cb-step, .cb-fact { box-shadow: var(--cb-shadow); }
+.cb-card-link { transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+.cb-card-link:hover { transform: translateY(-3px); border-color: var(--cb-action); }
+.cb-btn { transition: background .15s ease, transform .1s ease, box-shadow .15s ease; }
+.cb-btn-main { box-shadow: 0 4px 12px rgba(21, 128, 61, .28); }
+:root[data-theme="dark"] .cb-btn-main { box-shadow: 0 4px 14px rgba(0, 0, 0, .4); }
+.cb-btn:active { transform: scale(.98); }
+.cb-input, .cb-select, .cb-textarea, .cb-search { background: var(--cb-surface); }
+.cb-input:focus, .cb-select:focus, .cb-textarea:focus, .cb-search:focus-within { box-shadow: 0 0 0 4px rgba(21, 128, 61, .22); }
+:root[data-theme="dark"] .cb-input:focus, :root[data-theme="dark"] .cb-select:focus,
+:root[data-theme="dark"] .cb-textarea:focus, :root[data-theme="dark"] .cb-search:focus-within { box-shadow: 0 0 0 4px rgba(143, 214, 160, .25); }
+.cb-cat { background: var(--cb-surface); }
+.cb-price b { letter-spacing: -.2px; }
+.cb-save { font-weight: 700; }
+
+/* ---------- icons: colour tiles instead of loose glyphs ---------- */
+.cb-facts-list li { display: flex; align-items: center; gap: 12px; }
+.cb-facts-list i { flex: none; width: 36px; height: 36px; display: inline-grid; place-items: center; border-radius: 11px;
+  background: var(--cb-soft); color: var(--cb-paddy-deep); font-size: 16px; }
+:root[data-theme="dark"] .cb-facts-list i { color: var(--cb-paddy); }
+.cb-who i, .cb-hint > i { color: var(--cb-paddy); }
+.cb-drawer a i, .cb-menu-list a i { flex: none; width: 36px; height: 36px; display: inline-grid; place-items: center;
+  border-radius: 11px; background: var(--cb-soft); color: var(--cb-paddy-deep); }
+:root[data-theme="dark"] .cb-drawer a i, :root[data-theme="dark"] .cb-menu-list a i { color: var(--cb-paddy); }
+.cb-drawer a[aria-current="page"] i { background: rgba(255, 255, 255, .22); color: inherit; }
+.cb-tile .cb-ic { box-shadow: inset 0 0 0 1px var(--cb-line); }
+.cb-empty-box i, .cb-noimg { color: var(--cb-paddy); }
+/* phone bottom bar: the current page gets a soft pill behind its icon */
+@media (max-width: 979px) {
+  .cb-bottom [aria-current="page"] i { display: inline-block; padding: 4px 18px; border-radius: 999px; background: var(--cb-soft); }
+  .cb-bottom [aria-current="page"]::before { display: none; }
+}
