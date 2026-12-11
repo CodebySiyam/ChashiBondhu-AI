@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{% block title %}চাষীবন্ধু — ChashiBondhu{% endblock %}</title>
+<title>{% block title %}ChashiBondhu{% endblock %}</title>
 <script>
   (function () { var d = document.documentElement, l = "bn", th = "";
     try { l = localStorage.getItem("cb_lang") === "en" ? "en" : "bn"; th = localStorage.getItem("cb_theme") || ""; } catch (e) {}
@@ -30,7 +30,7 @@
 <a class="cb-skip" href="#main">{{ t('মূল অংশে যান', 'Skip to main content') }}</a>
 <header class="cb-nav" data-cb-nav>
   <div class="cb-nav-in">
-    <a class="cb-logo" href="/"><span class="cb-logo-img"><img src="/static/img/logo-mark.png" alt="" width="32" height="32"></span>{{ t('চাষীবন্ধু', 'ChashiBondhu') }}</a>
+    <a class="cb-logo" href="/"><span class="cb-logo-img"><img src="/static/img/logo-mark.png" alt="" width="32" height="32"></span>ChashiBondhu</a>
     <ul class="cb-links">
       <li><a href="/"{% if active == 'home' %} aria-current="page"{% endif %}>{{ t('হোম', 'Home') }}</a></li>
       <li><a href="/market"{% if active == 'market' %} aria-current="page"{% endif %}>{{ t('বাজার', 'Market') }}</a></li>
@@ -127,46 +127,46 @@
 <footer class="cb-foot cb-foot-green">
   <div class="cb-wrap cb-foot-grid">
     <div id="about">
-      <a class="cb-logo" href="/"><span class="cb-logo-img"><img src="/static/img/logo-mark.png" alt="" width="32" height="32"></span>{{ t('চাষীবন্ধু', 'ChashiBondhu') }}</a>
-      <p style="margin-top:12px">{{ t('কৃষক ও ক্রেতার মাঝে সরাসরি সেতু। চাষের পরামর্শ থেকে সরাসরি বিক্রি পর্যন্ত — বাংলাদেশের কৃষকের পাশে।', 'A direct bridge between farmers and buyers. From farming advice to direct sales — beside the farmers of Bangladesh.') }}</p>
+      <a class="cb-logo" href="/"><span class="cb-logo-img"><img src="/static/img/logo-mark.png" alt="" width="32" height="32"></span>ChashiBondhu</a>
+      <p style="margin-top:12px">A direct bridge between farmers and buyers. From farming advice to direct sales — beside the farmers of Bangladesh.</p>
     </div>
     <div>
-      <h3>{{ t('দ্রুত লিংক', 'Quick links') }}</h3>
+      <h3>Quick links</h3>
       <ul>
-        <li><a href="/">{{ t('হোম', 'Home') }}</a></li>
-        <li><a href="/market">{{ t('বাজার', 'Market') }}</a></li>
-        <li><a href="/articles">{{ t('কৃষি লেখা ও খবর', 'Articles & news') }}</a></li>
-        <li><a href="/#about">{{ t('আমাদের কথা', 'About us') }}</a></li>
-        <li><a href="/#contact">{{ t('যোগাযোগ', 'Contact') }}</a></li>
-        {% if ai_ok %}<li><a href="/assistant">{{ t('AI সহায়তা', 'AI help') }}</a></li>
-        <li><a href="/assistant?photo=1">{{ t('ছবি দিয়ে সমস্যা দেখুন', 'Check a problem by photo') }}</a></li>{% endif %}
+        <li><a href="/">Home</a></li>
+        <li><a href="/market">Market</a></li>
+        <li><a href="/articles">Articles & news</a></li>
+        <li><a href="/#about">About us</a></li>
+        <li><a href="/#contact">Contact</a></li>
+        {% if ai_ok %}<li><a href="/assistant">AI help</a></li>
+        {% endif %}
       </ul>
     </div>
     <div>
-      <h3>{{ t('ব্যবহারকারী', 'For users') }}</h3>
+      <h3>For users</h3>
       <ul>
-        <li><a href="/login">{{ t('লগইন', 'Login') }}</a></li>
-        <li><a href="/register?as=farmer">{{ t('কৃষক হিসেবে যোগ দিন', 'Join as a farmer') }}</a></li>
-        <li><a href="/register?as=customer">{{ t('ক্রেতা অ্যাকাউন্ট খুলুন', 'Create a customer account') }}</a></li>
+        <li><a href="/login">Login</a></li>
+        <li><a href="/register?as=farmer">Join as a farmer</a></li>
+        <li><a href="/register?as=customer">Join as a customer</a></li>
       </ul>
     </div>
     <div id="contact">
-      <h3>{{ t('যোগাযোগ', 'Contact us') }}</h3>
+      <h3>Contact us</h3>
       <ul>
-        <li><i class="fa-solid fa-location-dot"></i> {{ t('ঢাকা, বাংলাদেশ', 'Dhaka, Bangladesh') }}</li>
+        <li><i class="fa-solid fa-location-dot"></i>Dhaka, Bangladesh</li>
         <li><a href="tel:+8801835314263"><i class="fa-solid fa-phone"></i> +880 1835-314263</a></li>
         <li><a href="mailto:hello@chashibondhu.com"><i class="fa-solid fa-envelope"></i> hello@chashibondhu.com</a></li>
       </ul>
     </div>
   </div>
   <div class="cb-wrap">
-    <p class="cb-foot-note">© ChashiBondhu. {{ t('এআই-এর উত্তর ভুল হতে পারে। ওষুধ বা সার ব্যবহারের আগে স্থানীয় কৃষি অফিসে জিজ্ঞেস করুন।', 'AI answers can be wrong. Ask your local agriculture office before using any pesticide or fertilizer.') }}</p>
+    <p class="cb-foot-note">© ChashiBondhu. AI answers can be wrong. Ask your local agriculture office before using any pesticide or fertilizer.</p>
   </div>
 </footer>
 {% if active != 'ai' and ai_ok %}
 <a class="cb-fab" href="/assistant" aria-label="কৃষি সহকারী / Farm assistant">
   <span class="cb-fab-ic"><i class="fa-solid fa-seedling"></i></span>
-  <span class="cb-fab-txt">{{ t('সহকারীকে জিজ্ঞেস করুন', 'Ask the assistant') }}</span>
+  <span class="cb-fab-txt">Ask the assistant</span>
 </a>
 {% endif %}
 {% include "_bottom_nav.html" %}

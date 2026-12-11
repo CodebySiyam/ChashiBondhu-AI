@@ -1,4 +1,4 @@
-# ChashiBondhu AI (চাষীবন্ধু)
+# ChashiBondhu AI
 
 A climate-aware, demand-linked agricultural decision-support platform for farmers across Bangladesh (8 divisions, 64 districts, upazila-level locations).
 
@@ -6,8 +6,9 @@ ChashiBondhu AI started as a direct marketplace that connects farmers, customers
 
 > **Competition:** Cloud Camp BD AI Builders Congress. Domain: AgriSphere AI. Challenge: FarmMarket (fair-price market access and demand matching).
 >
-> **Live demo:** https://chashibondhu-ai-5y1e.onrender.com/
-> **Demo video:** https://youtu.be/gBoiKEE6Q7s?si=BwNOzzv6k2BC3EBj
+> **Live demo:** https://chashibondhu-ai-5y1e.onrender.com
+> 
+**Demo video:** https://youtu.be/gBoiKEE6Q7s?si=BwNOzzv6k2BC3EBj
 
 ---
 
