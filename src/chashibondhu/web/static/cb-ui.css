@@ -372,4 +372,19 @@ a.cb-pg-btn:hover, a.cb-pg-num:not([aria-current]):hover { border-color: var(--c
 @media (max-width: 359px) { :root[data-lang="en"] .cb-tools:has(.cb-net:not([hidden])) > [data-cb-lang] { display: none; } }
 
 /* keyboard focus: a white ring on the dark-green header and footer (the dark-green ring did not show there) */
-.cb-nav :focus-visible, .cb-foot-green :focus-visible { outline-color: #fff; }
+.cb-nav :focus-visible, .cb-foot-green :focus-visible { outline-color: #fff; }\
+
+/* ===== Product grid: every card the same size ===== */
+.cb-grid { align-items: stretch; grid-auto-rows: 1fr; }          /* all rows equal height */
+.cb-grid > .cb-card { height: 100%; }
+
+/* photo box: fixed ratio, image fills it and is cropped, never stretches the card */
+.cb-card-img { position: relative; aspect-ratio: 4 / 3; overflow: hidden; flex: none; }
+.cb-card-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* text area: same layout in every card, button always at the bottom */
+.cb-card-link .cb-card-body { flex: 1; display: flex; flex-direction: column; }
+.cb-card-body h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cb-card-body .cb-price { min-height: 3.2em; align-content: flex-start; }   /* room for the "Save ৳…" line */
+.cb-card-body .cb-who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cb-card-cta { margin-top: auto; }
