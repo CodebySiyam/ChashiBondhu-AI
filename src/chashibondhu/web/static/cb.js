@@ -22,14 +22,26 @@
                           : '<span class="lang-bn">অন্ধকার রং</span><span class="lang-en">Dark colours</span>';
     });
   }
-  function setDrawer(open) {
+  /* the phone menu: one state (open or closed) shared by the ☰ in the header and "মেনু" in the bottom bar */
+  var opener = null;
+  function drawerOpen() { var d = document.getElementById("cbDrawer"); return !!(d && d.classList.contains("open")); }
+  function setDrawer(open, from) {
     var d = document.getElementById("cbDrawer");
     if (!d) return;
     d.classList.toggle("open", open);
+    document.body.classList.toggle("cb-menu-open", open);   /* stops the page behind from scrolling */
     document.querySelectorAll("[data-cb-burger]").forEach(function (b) {
       b.setAttribute("aria-expanded", String(open));
       var i = b.querySelector("i"); if (i) i.className = open ? "fa-solid fa-xmark" : "fa-solid fa-bars";
     });
+    if (open) {
+      opener = from || null;
+      d.scrollTop = 0;
+      var first = d.querySelector('a[aria-current="page"]') || d.querySelector("a, button");
+      if (first) first.focus();                               /* keyboard users land inside the menu, on the current page */
+    } else if (from === "esc" && opener && opener.offsetParent !== null) {
+      opener.focus();                                        /* Escape returns to the button that opened it */
+    }
   }
 
   window.cbLang = function () { return root.getAttribute("data-lang") === "en" ? "en" : "bn"; };
@@ -62,9 +74,13 @@
     }
     var burger = e.target.closest("[data-cb-burger]");
     if (burger) {
-      var d = document.getElementById("cbDrawer");
-      setDrawer(!(d && d.classList.contains("open")));
+      setDrawer(!drawerOpen(), burger);
       return;
+    }
+    /* a click outside the open menu closes it; choosing a link inside it closes it too (the page then changes) */
+    if (drawerOpen()) {
+      var inMenu = e.target.closest("#cbDrawer");
+      if (!inMenu || e.target.closest("#cbDrawer a")) setDrawer(false);
     }
     // close open dropdown menus when clicking elsewhere
     document.querySelectorAll("details.cb-menu[open]").forEach(function (m) {
@@ -74,9 +90,16 @@
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     document.querySelectorAll("details.cb-menu[open]").forEach(function (m) { m.removeAttribute("open"); });
-    var d = document.getElementById("cbDrawer");
-    if (d && d.classList.contains("open")) setDrawer(false);
+    if (drawerOpen()) setDrawer(false, "esc");
   });
+  /* the menu belongs to phones and tablets: close it when the screen becomes wide (rotate, resize) */
+  if (window.matchMedia) {
+    var wide = window.matchMedia("(min-width: 980px)");
+    var onWide = function () { if (wide.matches && drawerOpen()) setDrawer(false); };
+    if (wide.addEventListener) wide.addEventListener("change", onWide); else if (wide.addListener) wide.addListener(onWide);
+  }
+  /* coming back with the Back button must not show a menu that was left open */
+  window.addEventListener("pageshow", function () { if (drawerOpen()) setDrawer(false); });
 
   syncPlaceholders();
   syncThemeIcon();

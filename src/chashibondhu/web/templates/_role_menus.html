@@ -1,0 +1,30 @@
+{# Farmer and customer menus in ONE place. The desktop sidebar (farmer/_sidebar.html, customer/_layout.html) and the
+   phone menu (the ☰ button in base.html) both read these lists, so a page added here shows up in both.
+   Each item: (active key, link, icon, Bangla, English). Only pages that exist; the server checks the role on every page. #}
+{% set FARMER_MENU = [
+  ('dash', '/farmer', 'fa-gauge', 'সারসংক্ষেপ', 'Overview'),
+  ('add', '/farmer/listings/new', 'fa-circle-plus', 'পণ্য যোগ করুন', 'Add product'),
+  ('listings', '/farmer/listings', 'fa-store', 'আমার পণ্য', 'My products'),
+  ('forecasts', '/farmer/forecasts', 'fa-handshake', 'আগাম ফসল ও ক্রেতা', 'Harvest & buyers'),
+  ('orders', '/farmer/orders', 'fa-receipt', 'অর্ডার দেখুন', 'View orders'),
+  ('earnings', '/farmer/earnings', 'fa-sack-dollar', 'আয়ের হিসাব', 'Earnings report'),
+  ('prices', '/farmer/prices', 'fa-chart-line', 'বাজার দর', 'Market price'),
+  ('ai', '/assistant', 'fa-seedling', 'কৃষি সহকারী (এআই)', 'AI assistance'),
+  ('farm', '/farmer/farm', 'fa-wheat-awn', 'জমি ও ফসল', 'Land & crops'),
+  ('tips', '/farmer/tips', 'fa-lightbulb', 'কৃষকের পরামর্শ', 'Farmers tips'),
+  ('complaints', '/farmer/complaints', 'fa-comment-dots', 'অভিযোগ বাক্স', 'Complaint box'),
+  ('drafts', '/farmer/drafts', 'fa-mobile-screen', 'ফোনে রাখা খসড়া', 'Saved on phone'),
+  ('profile', '/farmer/profile', 'fa-gear', 'সেটিংস', 'Settings'),
+] %}
+{% set CUSTOMER_MENU = [
+  ('c_dash', '/customer', 'fa-gauge', 'সারসংক্ষেপ', 'Overview'),
+  ('market', '/market', 'fa-store', 'বাজার দেখুন', 'Browse marketplace'),
+  ('c_shopai', '/shop-assistant', 'fa-wand-magic-sparkles', 'কেনাকাটা সহায়ক', 'Shopping helper'),
+  ('cart', '/cart', 'fa-cart-shopping', 'আমার কার্ট', 'My cart'),
+  ('c_orders', '/customer/orders', 'fa-receipt', 'আমার অর্ডার', 'My orders'),
+  ('c_saved', '/customer/saved', 'fa-heart', 'সংরক্ষিত ও প্রিয়', 'Saved & favourites'),
+  ('requests', '/requests', 'fa-handshake', 'আগাম চাহিদা', 'Demand requests'),
+  ('c_notes', '/customer/notifications', 'fa-bell', 'নোটিফিকেশন', 'Notifications'),
+  ('c_complaints', '/customer/complaints', 'fa-comment-dots', 'অভিযোগ', 'Complaints'),
+  ('c_settings', '/customer/settings', 'fa-gear', 'সেটিংস', 'Settings'),
+] %}

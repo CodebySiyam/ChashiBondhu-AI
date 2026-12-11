@@ -14,8 +14,8 @@
 <link rel="preload" href="/static/fonts/noto-sans-bengali-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/fonts/fonts.css?v=1">
 <link rel="stylesheet" href="/static/icons/icons.css?v=1">
-<link rel="stylesheet" href="/static/cb.css?v=8">
-<link rel="stylesheet" href="/static/cb-ui.css?v=6">
+<link rel="stylesheet" href="/static/cb.css?v=9">
+<link rel="stylesheet" href="/static/cb-ui.css?v=7">
 <link rel="icon" type="image/png" href="/static/img/favicon.png">
 {% if user %}<meta name="csrf-token" content="{{ csrf }}"><meta name="cb-user" content="{{ user.id }}" data-role="{{ user.role }}">{% endif %}
 {% block head %}{% endblock %}
@@ -24,6 +24,9 @@
 {% set role = user.role if user else None %}
 {% set ai_ok = (not user) or role in ('farmer', 'admin') %}{# the farm assistant is for farmers + admins (server checks too) #}
 {% set gcart_n = ((request.session.get('gcart') or {})|length) if not user else 0 %}{# UI-4: guest cart in the session #}
+{% from "_role_menus.html" import FARMER_MENU, CUSTOMER_MENU %}
+{% set role_menu = FARMER_MENU if role == 'farmer' else (CUSTOMER_MENU if role == 'customer' else []) %}{# same list as the desktop sidebar #}
+{% set role_hrefs = role_menu|map(attribute=1)|list %}
 <a class="cb-skip" href="#main">{{ t('মূল অংশে যান', 'Skip to main content') }}</a>
 <header class="cb-nav" data-cb-nav>
   <div class="cb-nav-in">
@@ -72,49 +75,41 @@
     </div>
   </div>
 </header>
+{# Phone + tablet menu (under 980px), opened by ☰ in the header or "মেনু" in the bottom bar.
+   Role pages first (the same list as the desktop sidebar, so phones need no extra row of tabs), then the site pages. #}
+<div class="cb-scrim" data-cb-scrim aria-hidden="true"></div>
 <nav class="cb-drawer" id="cbDrawer" aria-label="মেনু / Menu">
   <div class="cb-drawer-row">
     <button class="cb-chip-btn" type="button" data-cb-lang><i class="fa-solid fa-language" aria-hidden="true"></i><span class="lang-bn">English</span><span class="lang-en">বাংলা</span></button>
     <button class="cb-chip-btn" type="button" data-cb-theme aria-pressed="false"><i class="fa-solid fa-moon" data-cb-theme-icon aria-hidden="true"></i><span class="cb-theme-txt" data-cb-theme-txt>{{ t('অন্ধকার রং', 'Dark colours') }}</span></button>
   </div>
-  <a href="/"><i class="fa-solid fa-house"></i>{{ t('হোম', 'Home') }}</a>
-  <a href="/market"><i class="fa-solid fa-basket-shopping"></i>{{ t('বাজার', 'Market') }}</a>
-  {% if gcart_n %}<a href="/cart"><i class="fa-solid fa-cart-shopping"></i>{{ t('কার্ট', 'Cart') }} ({{ num(gcart_n) }})</a>{% endif %}
-  <a href="/articles"><i class="fa-solid fa-newspaper"></i>{{ t('কৃষি লেখা ও খবর', 'Articles & news') }}</a>
-  {% if ai_ok %}
-  <a href="/assistant"><i class="fa-solid fa-wand-magic-sparkles"></i>{{ t('AI সহায়তা', 'AI help') }}</a>
-  <a href="/assistant?photo=1"><i class="fa-solid fa-camera"></i>{{ t('ছবি দিয়ে সমস্যা দেখুন', 'Check a problem by photo') }}</a>
-  {% endif %}
+  {% if role_menu %}
+  <p class="cb-drawer-h">{{ t('আমার খামার', 'My farm') if role == 'farmer' else t('আমার অ্যাকাউন্ট', 'My account') }}</p>
+  {% for key, href, icon, bn, en in role_menu %}
+  <a href="{{ href }}"{% if active == key %} aria-current="page"{% endif %}><i class="fa-solid {{ icon }}" aria-hidden="true"></i>{{ t(bn, en) }}</a>
+  {% endfor %}
   <hr>
-  {% if role == 'farmer' %}
-  <a href="/farmer"><i class="fa-solid fa-gauge"></i>{{ t('ড্যাশবোর্ড', 'Dashboard') }}</a>
-  <a href="/farmer/farm"><i class="fa-solid fa-wheat-awn"></i>{{ t('আমার জমি ও ফসল', 'My land and crops') }}</a>
-  <a href="/farmer/listings"><i class="fa-solid fa-store"></i>{{ t('আমার পণ্য', 'My products') }}</a>
-  <a href="/farmer/forecasts"><i class="fa-solid fa-handshake"></i>{{ t('আগাম ফসল ও ক্রেতা', 'Harvest & buyers') }}</a>
-  <a href="/farmer/drafts"><i class="fa-solid fa-mobile-screen"></i>{{ t('ফোনে রাখা খসড়া', 'Saved on phone') }}</a>
-  <a href="/farmer/orders"><i class="fa-solid fa-receipt"></i>{{ t('অর্ডার', 'Orders') }}</a>
-  <a href="/farmer/earnings"><i class="fa-solid fa-sack-dollar"></i>{{ t('আয়ের হিসাব', 'Earnings report') }}</a>
-  <a href="/farmer/prices"><i class="fa-solid fa-chart-line"></i>{{ t('বাজার দর', 'Market price') }}</a>
-  <a href="/farmer/tips"><i class="fa-solid fa-lightbulb"></i>{{ t('কৃষকের পরামর্শ', 'Farmers tips') }}</a>
-  <a href="/farmer/complaints"><i class="fa-solid fa-comment-dots"></i>{{ t('অভিযোগ বাক্স', 'Complaint box') }}</a>
-  <a href="/farmer/profile"><i class="fa-solid fa-gear"></i>{{ t('সেটিংস', 'Settings') }}</a>
+  <p class="cb-drawer-h">{{ t('আরও', 'More') }}</p>
   {% endif %}
-  {% if role == 'customer' %}
-  <a href="/customer"><i class="fa-solid fa-gauge"></i>{{ t('আমার অ্যাকাউন্ট', 'My account') }}</a>
-  <a href="/cart"><i class="fa-solid fa-cart-shopping"></i>{{ t('কার্ট', 'Cart') }}</a>
-  <a href="/customer/orders"><i class="fa-solid fa-receipt"></i>{{ t('আমার অর্ডার', 'My orders') }}</a>
+  <a href="/"{% if active == 'home' %} aria-current="page"{% endif %}><i class="fa-solid fa-house" aria-hidden="true"></i>{{ t('হোম', 'Home') }}</a>
+  {% if '/market' not in role_hrefs %}<a href="/market"{% if active == 'market' %} aria-current="page"{% endif %}><i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>{{ t('বাজার', 'Market') }}</a>{% endif %}
+  {% if gcart_n %}<a href="/cart"{% if active == 'cart' %} aria-current="page"{% endif %}><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>{{ t('কার্ট', 'Cart') }} ({{ num(gcart_n) }})</a>{% endif %}
+  <a href="/articles"{% if active == 'articles' %} aria-current="page"{% endif %}><i class="fa-solid fa-newspaper" aria-hidden="true"></i>{{ t('কৃষি লেখা ও খবর', 'Articles & news') }}</a>
+  {% if ai_ok %}
+  {% if '/assistant' not in role_hrefs %}<a href="/assistant"{% if active == 'ai' %} aria-current="page"{% endif %}><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>{{ t('AI সহায়তা', 'AI help') }}</a>{% endif %}
+  <a href="/assistant?photo=1"><i class="fa-solid fa-camera" aria-hidden="true"></i>{{ t('ছবি দিয়ে সমস্যা দেখুন', 'Check a problem by photo') }}</a>
   {% endif %}
   {% if role == 'admin' %}
-  <a href="/admin"><i class="fa-solid fa-user-shield"></i>{{ t('অ্যাডমিন প্যানেল', 'Admin panel') }}</a>
+  <hr>
+  <a href="/admin"{% if (active or '').startswith('admin') %} aria-current="page"{% endif %}><i class="fa-solid fa-user-shield" aria-hidden="true"></i>{{ t('অ্যাডমিন প্যানেল', 'Admin panel') }}</a>
+  <a href="/requests"{% if active == 'requests' %} aria-current="page"{% endif %}><i class="fa-solid fa-handshake" aria-hidden="true"></i>{{ t('আমার চাহিদা (আগাম কেনা)', 'My buying requests') }}</a>
   {% endif %}
-  {% if role in ('customer', 'admin') %}
-  <a href="/requests"><i class="fa-solid fa-handshake"></i>{{ t('আমার চাহিদা (আগাম কেনা)', 'My buying requests') }}</a>
-  {% endif %}
+  <hr>
   {% if user %}
-  <form class="cb-logout" method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit"><i class="fa-solid fa-right-from-bracket"></i>{{ t('লগআউট', 'Log out') }}</button></form>
+  <form class="cb-logout" method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>{{ t('লগআউট', 'Log out') }}</button></form>
   {% else %}
-  <a href="/login"><i class="fa-solid fa-right-to-bracket"></i>{{ t('লগইন', 'Login') }}</a>
-  <a href="/register"><i class="fa-solid fa-user-plus"></i>{{ t('নতুন অ্যাকাউন্ট খুলুন', 'Create an account') }}</a>
+  <a href="/login"{% if active == 'login' %} aria-current="page"{% endif %}><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>{{ t('লগইন', 'Login') }}</a>
+  <a href="/register"><i class="fa-solid fa-user-plus" aria-hidden="true"></i>{{ t('নতুন অ্যাকাউন্ট খুলুন', 'Create an account') }}</a>
   {% endif %}
 </nav>
 
@@ -175,7 +170,7 @@
 </a>
 {% endif %}
 {% include "_bottom_nav.html" %}
-<script src="/static/cb.js?v=4"></script>
+<script src="/static/cb.js?v=5"></script>
 <script src="/static/cb-ui.js?v=2" defer></script>
 {% if role == 'farmer' %}<script src="/static/offline.js?v=1"></script>
 {% else %}<script>/* not a farmer session: remove saved farmer pages from this device (drafts stay, per account) */

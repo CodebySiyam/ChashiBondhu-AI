@@ -312,7 +312,8 @@ details.cb-fs-more[open] summary::before { content: "\2212"; }
 .cb-pg-btn { padding: 0 18px; }
 .cb-pg-num { min-width: 52px; padding: 0 10px; }
 .cb-pg-arrow { font-size: 22px; line-height: 1; }
-a.cb-pg-btn:hover, a.cb-pg-num:hover { border-color: var(--cb-action); color: var(--cb-paddy); }
+/* hover never on the current page number (it is solid green; green text on it was invisible) */
+a.cb-pg-btn:hover, a.cb-pg-num:not([aria-current]):hover { border-color: var(--cb-action); background: var(--cb-soft); color: var(--cb-ink); }
 .cb-pg-num[aria-current="page"] { background: var(--cb-action); border-color: var(--cb-action); color: var(--cb-action-ink); }
 .cb-pg-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 .cb-pg-btn:focus-visible, .cb-pg-num:focus-visible { outline: 3px solid var(--cb-focus); outline-offset: 2px; }
@@ -323,3 +324,52 @@ a.cb-pg-btn:hover, a.cb-pg-num:hover { border-color: var(--cb-action); color: va
   .cb-pg-nums { display: none; }
   .cb-pg-mini { display: inline-block; }
 }
+
+
+/* ===================== UI-5: one phone menu for farmers and customers, readable hover / selected states (2026-12) ===================== */
+/* Phones and tablets (under 980px, the same point where the header links become ☰ and the bottom bar appears):
+   the farmer / customer pages live in the ☰ menu, so the sidebar's row of tabs above the page is hidden. */
+@media (max-width: 979px) {
+  .cb-fdash-menu > .cb-side { display: none; }
+  .cb-fdash-menu { padding-top: 12px; }
+}
+
+/* the menu: group headings, green icons, the current page in solid green (its icon follows the text colour) */
+.cb-drawer-h { margin: 8px 12px 2px; font-size: 15px; font-weight: 700; color: var(--cb-ink-2); }
+.cb-drawer a i { width: 22px; text-align: center; color: var(--cb-paddy); }
+.cb-drawer a[aria-current="page"] i { color: inherit; }
+.cb-drawer .cb-logout button:hover { background: var(--cb-bad-bg); }
+.cb-scrim { display: none; }
+@media (max-width: 979px) {
+  .cb-menu-open { overflow: hidden; }                       /* the page behind does not scroll while the menu is open */
+  .cb-menu-open .cb-scrim { display: block; position: fixed; inset: var(--cb-nav-h) 0 var(--cb-bottom-h) 0; z-index: 58;
+    background: rgba(8, 26, 14, .45); }                     /* tap the shaded part to close */
+}
+/* tablets: the menu is a panel on the right, under the ☰ button, not the full width */
+@media (min-width: 600px) and (max-width: 979px) {
+  .cb-drawer { left: auto; width: min(400px, 100%); border-left: 1px solid var(--cb-line); box-shadow: -8px 0 24px rgba(8, 26, 14, .18); }
+}
+
+/* header on phones: logo + name, (farmer's online chip), language, colour switch, ☰ in ONE row from 320px.
+   Where that row would not fit (small screen, the longer English name, the farmer's chip) the colour switch, and on
+   the smallest screens the language button, stay only in the ☰ menu, whose first row has both with a label. */
+@media (max-width: 599px) {
+  .cb-nav .cb-net { padding: 0; width: 44px; }
+  .cb-nav .cb-net span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+@media (max-width: 479px) {
+  .cb-nav-in { padding: 0 12px; gap: 8px; }
+  .cb-tools { gap: 6px; }
+  .cb-nav .cb-logo { gap: 8px; }
+  .cb-nav .cb-logo-img { width: 36px; height: 36px; }
+  .cb-nav .cb-logo-img img { width: 30px; height: 30px; }
+  .cb-nav [data-cb-lang] { padding: 0 10px; }
+  :root[data-lang="en"] .cb-nav .cb-logo { font-size: 18px; }
+}
+@media (max-width: 399px) { :root[data-lang="en"] .cb-nav .cb-logo { font-size: 16px; } }
+@media (max-width: 359px) { .cb-nav .cb-logo { font-size: 18px; } }
+@media (max-width: 419px) { .cb-tools:has(.cb-net:not([hidden])) > [data-cb-theme] { display: none; } }
+@media (max-width: 359px) { :root[data-lang="en"] .cb-tools:has(.cb-net:not([hidden])) > [data-cb-lang] { display: none; } }
+
+/* keyboard focus: a white ring on the dark-green header and footer (the dark-green ring did not show there) */
+.cb-nav :focus-visible, .cb-foot-green :focus-visible { outline-color: #fff; }
