@@ -1,65 +1,118 @@
 {% extends "base.html" %}
-{% block title %}{{ 'কৃষক নিবন্ধন — চাষীবন্ধু' }}{% endblock %}
+{% set as_role = as_role if as_role in ('farmer', 'customer') else 'farmer' %}
+{% block title %}{{ 'নতুন অ্যাকাউন্ট — চাষীবন্ধু' }}{% endblock %}
 {% block body_class %}cb-auth-body{% endblock %}
 {% block content %}
-{# Farmer sign-up. Same form fields and server checks as before; only the look changed. #}
+{# One sign-up page for both roles (UI-2). The switch reloads with ?as=farmer|customer, so it works without JavaScript.
+   Each role posts to its own route with the same fields and server checks as before:
+   farmer -> POST /register   (needs name, phone, password; area, land, crops are optional)
+   customer -> POST /register/customer (needs name, phone, email, password; area, address are optional)
+   Help text sits under the whole row, so the two inputs of a row always line up. #}
 <div class="cb-auth-page">
   <div class="cb-auth2 is-wide">
-    {% with who='farmer', mode='join' %}{% include "auth/_brand.html" %}{% endwith %}
+    {% with who=as_role, mode='join' %}{% include "auth/_brand.html" %}{% endwith %}
     <section class="cb-formside">
-      <span class="cb-portal">{{ t('কৃষক নিবন্ধন', 'FARMER REGISTRATION') }}</span>
       <h1>{{ t('নতুন অ্যাকাউন্ট খুলুন', 'Create your account') }}</h1>
-      <p class="cb-sub">{{ t('শুধু নাম, মোবাইল নম্বর আর পাসওয়ার্ড লাগবে। বাকিটা পরে দিলেও চলবে।', 'Only name, mobile number and password are needed. The rest can be added later.') }}</p>
+      <p class="cb-sub">{{ t('আপনি কে? নিচে বেছে নিন।', 'Who are you? Choose below.') }}</p>
+      <nav class="cb-roletabs" aria-label="{{ 'অ্যাকাউন্টের ধরন / Account type' }}">
+        <a href="/register?as=farmer"{% if as_role == 'farmer' %} aria-current="true"{% endif %}><i class="fa-solid fa-tractor" aria-hidden="true"></i>{{ t('কৃষক', 'Farmer') }}</a>
+        <a href="/register?as=customer"{% if as_role == 'customer' %} aria-current="true"{% endif %}><i class="fa-solid fa-user" aria-hidden="true"></i>{{ t('ক্রেতা', 'Customer') }}</a>
+      </nav>
       {% if errors %}<div class="cb-errors" role="alert">{% for bn, en in errors %}<p>{{ t(bn, en) }}</p>{% endfor %}</div>{% endif %}
+
+      {% if as_role == 'farmer' %}
+      <p class="cb-lead-sm">{{ t('শুধু নাম, মোবাইল নম্বর আর পাসওয়ার্ড লাগবে। জমি ও ফসলের তথ্য পরে দিলেও চলবে।', 'Only name, mobile number and password are needed. Land and crops can be added later.') }}</p>
       <form class="cb-f2" method="post" action="/register">
         <input type="hidden" name="csrf" value="{{ csrf }}">
-        <div class="cb-row2">
+        <fieldset class="cb-fs">
+          <legend>{{ t('১. মূল তথ্য', '1. Basic information') }}</legend>
+          <div class="cb-row2">
+            <div class="cb-fl">
+              <label for="full_name">{{ t('আপনার নাম', 'Your name') }}</label>
+              <div class="cb-inwrap"><i class="fa-solid fa-user" aria-hidden="true"></i>
+                <input class="cb-input" id="full_name" name="full_name" required maxlength="100" autocomplete="name" value="{{ form.full_name or '' }}"></div>
+            </div>
+            <div class="cb-fl">
+              <label for="phone">{{ t('মোবাইল নম্বর', 'Mobile number') }}</label>
+              <div class="cb-inwrap"><i class="fa-solid fa-phone" aria-hidden="true"></i>
+                <input class="cb-input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" aria-describedby="phoneHint" value="{{ form.phone or '' }}" data-ph-bn="০১৭XXXXXXXX" data-ph-en="017XXXXXXXX"></div>
+            </div>
+          </div>
+          <p class="cb-hint" id="phoneHint">{{ t('এই মোবাইল নম্বর দিয়ে লগইন করবেন। প্রতিটি নম্বরে একটি কৃষক অ্যাকাউন্ট খোলা যায়।', 'You will use this mobile number to log in. One farmer account per number.') }}</p>
+          <div class="cb-row2">
+            {% with pid='password', pname='password', pauto='new-password', plabel_bn='পাসওয়ার্ড', plabel_en='Password', pmin=6, phint='pwHint' %}{% include "auth/_pw.html" %}{% endwith %}
+            {% with pid='password2', pname='password2', pauto='new-password', plabel_bn='আবার পাসওয়ার্ড', plabel_en='Password again', pmin=6, same='password', phint='pwHint' %}{% include "auth/_pw.html" %}{% endwith %}
+          </div>
+          <p class="cb-hint" id="pwHint">{{ t('অন্তত ৬ অক্ষর। দুই ঘরে একই পাসওয়ার্ড লিখুন। চোখের চিহ্নে চাপ দিলে লেখা দেখা যাবে।', 'At least 6 characters, the same in both boxes. Tap the eye to see what you typed.') }}</p>
+        </fieldset>
+
+        <fieldset class="cb-fs">
+          <legend>{{ t('২. এলাকা (ইচ্ছামতো)', '2. Your area (optional)') }}</legend>
+          {% with code=form.upazila_code, label=form.upazila_label %}{% include "_upazila_picker.html" %}{% endwith %}
+        </fieldset>
+
+        <details class="cb-fs cb-fs-more"{% if form.land or form.main_crops %} open{% endif %}>
+          <summary>{{ t('৩. চাষের তথ্য (ইচ্ছামতো — পরেও দেওয়া যাবে)', '3. Farming information (optional — you can add it later)') }}</summary>
+          <div class="cb-row2">
+            <div class="cb-fl">
+              <label for="land">{{ t('জমির পরিমাণ', 'Land size') }}</label>
+              <div class="cb-inwrap"><i class="fa-solid fa-ruler-combined" aria-hidden="true"></i>
+                <input class="cb-input" id="land" name="land" inputmode="decimal" aria-describedby="landHint" value="{{ form.land or '' }}"></div>
+            </div>
+            <div class="cb-fl">
+              <label for="land_unit">{{ t('একক', 'Unit') }}</label>
+              <select class="cb-select" id="land_unit" name="land_unit" aria-describedby="landHint">
+                <option value="decimal" {% if form.land_unit == 'decimal' %}selected{% endif %}>{{ 'শতাংশ / decimal' }}</option>
+                <option value="bigha" {% if form.land_unit == 'bigha' %}selected{% endif %}>{{ 'বিঘা / bigha' }}</option>
+                <option value="acre" {% if form.land_unit == 'acre' %}selected{% endif %}>{{ 'একর / acre' }}</option>
+              </select>
+            </div>
+          </div>
+          <p class="cb-hint" id="landHint">{{ t('হিসাবে ১ বিঘা = ৩৩ শতাংশ, ১ একর = ১০০ শতাংশ ধরা হয়েছে। আপনার এলাকায় বিঘা আলাদা হলে শতাংশে লিখুন।', 'We count 1 bigha = 33 decimal and 1 acre = 100 decimal. If your bigha is different, write the size in decimal.') }}</p>
           <div class="cb-fl">
-            <label for="full_name">{{ t('আপনার নাম', 'Your name') }}</label>
-            <div class="cb-inwrap"><i class="fa-solid fa-user" aria-hidden="true"></i>
-              <input class="cb-input" id="full_name" name="full_name" required maxlength="100" autocomplete="name" value="{{ form.full_name or '' }}"></div>
+            <span class="cb-label" id="cropsLabel">{{ t('কোন কোন ফসল চাষ করেন', 'Which crops do you grow') }}</span>
+            <div class="cb-checks" role="group" aria-labelledby="cropsLabel">
+              {% for c in crops %}
+              <label class="cb-check"><input type="checkbox" name="main_crops" value="{{ c.crop_id }}" {% if c.crop_id in (form.main_crops or []) %}checked{% endif %}><span>{{ t(c.name_bn, c.name_en) }}</span></label>
+              {% endfor %}
+            </div>
           </div>
-          <div class="cb-fl">
-            <label for="phone">{{ t('মোবাইল নম্বর', 'Mobile number') }}</label>
-            <div class="cb-inwrap"><i class="fa-solid fa-phone" aria-hidden="true"></i>
-              <input class="cb-input" id="phone" name="phone" type="tel" inputmode="tel" required value="{{ form.phone or '' }}" data-ph-bn="০১৭XXXXXXXX" data-ph-en="017XXXXXXXX"></div>
-            <p class="cb-hint">{{ t('এই নম্বর দিয়েই লগইন করবেন। একটি নম্বরে একটিই কৃষক অ্যাকাউন্ট।', 'You will log in with this number. One farmer account per number.') }}</p>
-          </div>
-        </div>
-        <div class="cb-row2">
-          {% with pid='password', pname='password', pauto='new-password', plabel_bn='পাসওয়ার্ড (অন্তত ৬ অক্ষর)', plabel_en='Password (at least 6 characters)', pmin=6 %}{% include "auth/_pw.html" %}{% endwith %}
-          {% with pid='password2', pname='password2', pauto='new-password', plabel_bn='আবার পাসওয়ার্ড', plabel_en='Password again', pmin=6, same='password' %}{% include "auth/_pw.html" %}{% endwith %}
-        </div>
-        {% with code=form.upazila_code, label=form.upazila_label %}{% include "_upazila_picker.html" %}{% endwith %}
-        <div class="cb-row2">
-          <div class="cb-fl">
-            <label for="land">{{ t('জমির পরিমাণ (ইচ্ছামতো)', 'Land size (optional)') }}</label>
-            <div class="cb-inwrap"><i class="fa-solid fa-ruler-combined" aria-hidden="true"></i>
-              <input class="cb-input" id="land" name="land" inputmode="decimal" value="{{ form.land or '' }}"></div>
-          </div>
-          <div class="cb-fl">
-            <label for="land_unit">{{ t('একক', 'Unit') }}</label>
-            <select class="cb-select" id="land_unit" name="land_unit">
-              <option value="decimal" {% if form.land_unit == 'decimal' %}selected{% endif %}>{{ 'শতাংশ / decimal' }}</option>
-              <option value="bigha" {% if form.land_unit == 'bigha' %}selected{% endif %}>{{ 'বিঘা / bigha' }}</option>
-              <option value="acre" {% if form.land_unit == 'acre' %}selected{% endif %}>{{ 'একর / acre' }}</option>
-            </select>
-          </div>
-        </div>
-        <p class="cb-hint" style="margin:-6px 0 0">{{ t('হিসাবে ১ বিঘা = ৩৩ শতাংশ, ১ একর = ১০০ শতাংশ ধরা হয়েছে। আপনার এলাকায় বিঘা আলাদা হলে শতাংশে লিখুন।', 'We count 1 bigha = 33 decimal and 1 acre = 100 decimal. If your bigha is different, write the size in decimal.') }}</p>
-        <div class="cb-fl">
-          <span class="cb-label">{{ t('কোন কোন ফসল চাষ করেন (ইচ্ছামতো)', 'Which crops do you grow (optional)') }}</span>
-          <div class="cb-checks">
-            {% for c in crops %}
-            <label class="cb-check"><input type="checkbox" name="main_crops" value="{{ c.crop_id }}" {% if c.crop_id in form.main_crops %}checked{% endif %}><span>{{ t(c.name_bn, c.name_en) }}</span></label>
-            {% endfor %}
-          </div>
-        </div>
-        <button class="cb-btn cb-btn-main cb-btn-block" type="submit"><i class="fa-solid fa-user-plus"></i>{{ t('অ্যাকাউন্ট খুলুন', 'Create account') }}</button>
+        </details>
+        <button class="cb-btn cb-btn-main cb-btn-block" type="submit"><i class="fa-solid fa-user-plus" aria-hidden="true"></i>{{ t('কৃষক অ্যাকাউন্ট খুলুন', 'Create farmer account') }}</button>
       </form>
-      <p class="cb-auth-alt">{{ t('আগেই অ্যাকাউন্ট আছে?', 'Already have an account?') }} <a href="/login?as=farmer" data-cb-fade>{{ t('লগইন করুন', 'Log in') }}</a></p>
-      <p class="cb-or">{{ t('অথবা', 'or') }}</p>
-      <div class="cb-switch"><a href="/register/customer" data-cb-fade><i class="fa-solid fa-user"></i>{{ t('ক্রেতা অ্যাকাউন্ট খুলুন', 'Create a customer account') }}</a></div>
+
+      {% else %}
+      <p class="cb-lead-sm">{{ t('কৃষকের কাছ থেকে সরাসরি কিনতে অ্যাকাউন্ট খুলুন।', 'Open an account to buy directly from farmers.') }}</p>
+      <form class="cb-f2" method="post" action="/register/customer">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <fieldset class="cb-fs">
+          <legend>{{ t('১. মূল তথ্য', '1. Basic information') }}</legend>
+          <div class="cb-row2">
+            <div class="cb-fl"><label for="full_name">{{ t('নাম', 'Full name') }}</label>
+              <div class="cb-inwrap"><i class="fa-solid fa-user" aria-hidden="true"></i><input class="cb-input" id="full_name" name="full_name" required maxlength="100" autocomplete="name" value="{{ form.full_name or '' }}"></div></div>
+            <div class="cb-fl"><label for="phone">{{ t('মোবাইল নম্বর', 'Mobile number') }}</label>
+              <div class="cb-inwrap"><i class="fa-solid fa-phone" aria-hidden="true"></i><input class="cb-input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" aria-describedby="phoneHint" value="{{ form.phone or '' }}" data-ph-bn="০১৭XXXXXXXX" data-ph-en="017XXXXXXXX"></div></div>
+          </div>
+          <p class="cb-hint" id="phoneHint">{{ t('ডেলিভারির জন্য দরকার। ০১৭… বা +৮৮০১৭… — যেভাবে খুশি লিখুন।', 'Needed for delivery. Write it as 017… or +88017… — both work.') }}</p>
+          <div class="cb-fl"><label for="email">{{ t('ইমেইল', 'Email') }}</label>
+            <div class="cb-inwrap"><i class="fa-solid fa-envelope" aria-hidden="true"></i><input class="cb-input" id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required maxlength="254" aria-describedby="emailHint" value="{{ form.email or '' }}" placeholder="name@gmail.com"></div>
+            <p class="cb-hint" id="emailHint">{{ t('এই ইমেইল দিয়েই লগইন করবেন। পাসওয়ার্ড ভুলে গেলে এখানে লিংক যাবে।', 'You log in with this email. Password reset links are sent here.') }}</p></div>
+          <div class="cb-row2">
+            {% with pid='password', pname='password', pauto='new-password', plabel_bn='পাসওয়ার্ড', plabel_en='Password', pmin=6, phint='pwHint' %}{% include "auth/_pw.html" %}{% endwith %}
+            {% with pid='password2', pname='password2', pauto='new-password', plabel_bn='আবার পাসওয়ার্ড', plabel_en='Confirm password', pmin=6, same='password', phint='pwHint' %}{% include "auth/_pw.html" %}{% endwith %}
+          </div>
+          <p class="cb-hint" id="pwHint">{{ t('অন্তত ৬ অক্ষর। দুই ঘরে একই পাসওয়ার্ড লিখুন।', 'At least 6 characters, the same in both boxes.') }}</p>
+        </fieldset>
+        <fieldset class="cb-fs">
+          <legend>{{ t('২. ডেলিভারির এলাকা (ইচ্ছামতো)', '2. Delivery area (optional)') }}</legend>
+          {% with code=form.upazila_code, label=form.upazila_label %}{% include "_upazila_picker.html" %}{% endwith %}
+          <div class="cb-fl"><label for="address">{{ t('ঠিকানা', 'Address') }}</label><textarea class="cb-textarea" id="address" name="address" maxlength="300" rows="2" autocomplete="street-address">{{ form.address or '' }}</textarea></div>
+        </fieldset>
+        <button class="cb-btn cb-btn-main cb-btn-block" type="submit"><i class="fa-solid fa-user-plus" aria-hidden="true"></i>{{ t('ক্রেতা অ্যাকাউন্ট খুলুন', 'Create customer account') }}</button>
+      </form>
+      {% endif %}
+
+      <p class="cb-auth-alt">{{ t('আগেই অ্যাকাউন্ট আছে?', 'Already have an account?') }} <a href="/login?as={{ as_role }}">{{ t('লগইন করুন', 'Log in') }}</a></p>
     </section>
   </div>
 </div>

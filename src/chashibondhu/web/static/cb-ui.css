@@ -166,3 +166,28 @@
 @media (max-width: 380px) { .cb-quick { grid-template-columns: 1fr; } }
 .cb-auth-body .cb-fab { display: none; }
 .cb-auth-body .cb-foot { margin-top: 0; }
+
+
+/* ===================== UI-2: one sign-in / sign-up page (2026-12). After the v7 rules on purpose. ===================== */
+.cb-lead-sm { margin: 0 0 14px; font-size: 17px; color: var(--cb-ink-2); }
+.cb-fs { margin: 0; padding: 14px 16px 16px; border: 1px solid var(--cb-line); border-radius: 14px; display: grid; gap: 12px; min-width: 0; }
+.cb-fs legend { padding: 0 6px; font-weight: 700; font-size: 18px; color: var(--cb-ink); }
+.cb-fs > .cb-hint { margin-top: -4px; }
+.cb-f2 .cb-row2 { align-items: start; }              /* labels and inputs of one row always line up */
+details.cb-fs-more { padding: 0 16px; }
+details.cb-fs-more[open] { padding-bottom: 16px; }
+details.cb-fs-more summary { min-height: 56px; display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none;
+  font-weight: 700; font-size: 17px; color: var(--cb-paddy-deep); }
+:root[data-theme="dark"] details.cb-fs-more summary { color: var(--cb-paddy); }
+details.cb-fs-more summary::-webkit-details-marker { display: none; }
+details.cb-fs-more summary::before { content: "+"; display: grid; place-items: center; flex: none; width: 30px; height: 30px;
+  border-radius: 8px; border: 2px solid currentColor; font-size: 20px; line-height: 1; }
+details.cb-fs-more[open] summary::before { content: "\2212"; }
+.cb-auth-new { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--cb-line); text-align: center; }
+.cb-auth-new p { margin: 0 0 10px; color: var(--cb-ink-2); }
+.cb-formside h1 { font-size: clamp(26px, 5vw, 30px); margin-top: 0; }
+@media (max-width: 860px) {
+  .cb-auth-page { padding: 16px 12px 28px; place-items: start center; }
+  .cb-auth2 .cb-brandside { display: none; }          /* phones: the form first, no tall green panel above it */
+  .cb-formside { padding: 20px 16px 24px; }
+}

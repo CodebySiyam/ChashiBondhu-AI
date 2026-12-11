@@ -12,7 +12,7 @@ from chashibondhu.web import repo, repo_auth
 from chashibondhu.web.deps import check_csrf, current_user, flash, login_session, render, require_any_role
 from chashibondhu.web.passwords import MIN_LENGTH, hash_password, verify_password
 from chashibondhu.web.identity import normalize_email, password_problem
-from chashibondhu.web.phone import normalize_phone
+from chashibondhu.web.phone import normalize_phone, phone_problem
 from chashibondhu.web.routes_farmer import COMPLAINT_CATEGORIES
 from chashibondhu.web.routes_public import area_codes, home_for
 
@@ -55,10 +55,9 @@ def register_submit(request: Request, full_name: Annotated[str, Form()], passwor
         errors.append(("ইমেইল দিতে হবে।", "Email address is required."))
     elif not mail:
         errors.append(("সঠিক ইমেইল দিন (যেমন name@gmail.com)।", "Enter a valid email (e.g. name@gmail.com)."))
-    if not phone.strip():
-        errors.append(("মোবাইল নম্বর দিতে হবে।", "Phone number is required."))
-    elif not norm:
-        errors.append(("সঠিক মোবাইল নম্বর দিন (যেমন ০১৭১২৩৪৫৬৭৮)।", "Enter a valid mobile number (e.g. 01712345678)."))
+    bad_phone = phone_problem(phone)                 # server-side check; any common format is accepted
+    if bad_phone:
+        errors.append(bad_phone)
     weak = password_problem(password, MIN_LENGTH, norm)
     if weak:
         errors.append(weak)

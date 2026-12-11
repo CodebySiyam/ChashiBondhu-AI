@@ -12,7 +12,7 @@ from chashibondhu.web import repo, repo_auth
 from chashibondhu.web.deps import (check_csrf, crop_ids, current_user, flash, login_session, render)
 from chashibondhu.web.passwords import MIN_LENGTH, hash_password, verify_password
 from chashibondhu.web.identity import normalize_email, password_problem
-from chashibondhu.web.phone import normalize_phone
+from chashibondhu.web.phone import normalize_phone, phone_problem
 
 router = APIRouter(include_in_schema=False)
 UPAZILA_RE = re.compile(r"^BD\d{8}$")
@@ -94,7 +94,7 @@ def login_page(request: Request, next: str = "", as_role: Annotated[str, Query(a
     if as_role == "admin":                     # admin sign-in lives only at /admin (not linked anywhere public)
         return RedirectResponse("/admin", status_code=303)
     role = as_role if as_role in ("customer", "farmer") else "farmer"
-    return render(request, "login.html", {"next": next if next.startswith("/") else "", "as_role": role})
+    return render(request, "login.html", {"next": next if next.startswith("/") else "", "as_role": role, "active": "login"})
 
 
 WRONG_LOGIN = {"customer": ("ইমেইল বা পাসওয়ার্ড ভুল।", "Wrong email or password."),
@@ -177,10 +177,12 @@ def logout(request: Request, csrf: Annotated[str, Form()] = ""):
 
 
 @router.get("/register")
-def register_page(request: Request):
+def register_page(request: Request, as_role: Annotated[str, Query(alias="as")] = "farmer"):
+    """One sign-up page with a farmer / customer switch (?as=customer). Each role keeps its own form and checks."""
     if current_user(request):
         return RedirectResponse(home_for(current_user(request)), status_code=303)
-    return render(request, "register.html", {"form": {}})
+    role = "customer" if as_role == "customer" else "farmer"
+    return render(request, "register.html", {"form": {}, "as_role": role, "active": "login"})
 
 
 @router.post("/register")
@@ -200,10 +202,9 @@ def register_submit(request: Request,
     norm = normalize_phone(phone)
     if not 2 <= len(name) <= 100:
         errors.append(("নাম লিখুন।", "Please write your name."))
-    if not phone.strip():
-        errors.append(("মোবাইল নম্বর দিতে হবে।", "Phone number is required."))
-    elif not norm:
-        errors.append(("সঠিক মোবাইল নম্বর দিন (যেমন ০১৭১২৩৪৫৬৭৮)।", "Enter a valid mobile number (e.g. 01712345678)."))
+    bad_phone = phone_problem(phone)                 # server-side check; any common format is accepted
+    if bad_phone:
+        errors.append(bad_phone)
     weak = password_problem(password, MIN_LENGTH, norm)
     if weak:
         errors.append(weak)
@@ -231,9 +232,10 @@ def register_submit(request: Request,
         if user_id is None:                         # lost a race to the same phone: the DB index said no
             errors.append(FARMER_PHONE_TAKEN)
     if errors:
-        return render(request, "register.html", {"form": form, "errors": errors}, status_code=400)
+        return render(request, "register.html", {"form": form, "errors": errors, "as_role": "farmer"}, status_code=400)
     login_session(request, {"id": user_id, "role": "farmer", "full_name": name, "session_version": 0})
-    flash(request, "ok", "অ্যাকাউন্ট তৈরি হয়েছে। চাষীবন্ধুতে স্বাগতম!", "Account created. Welcome to ChashiBondhu!")
+    flash(request, "ok", "অ্যাকাউন্ট তৈরি হয়েছে। চাষীবন্ধুতে স্বাগতম! জমি ও ফসলের তথ্য যেকোনো সময় যোগ করতে পারবেন।",
+          "Account created. Welcome to ChashiBondhu! You can add your land and crops any time.")
     return RedirectResponse("/farmer", status_code=303)
 
 
