@@ -18,7 +18,7 @@ from typing import Annotated
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 
-from chashibondhu.web import repo, repo_auth, repo_guest
+from chashibondhu.web import paging, repo, repo_auth, repo_guest
 from chashibondhu.web.deps import check_csrf, crop_ids, current_user, flash, render, require_any_role
 from chashibondhu.web.identity import new_link_token, rate_key, token_hash
 from chashibondhu.web.phone import normalize_phone
@@ -76,21 +76,29 @@ def market_filters(params: dict, districts: list[str]) -> dict:
 
 
 @router.get("/market")
-def market(request: Request, page: int = 1):
+def market(request: Request):
+    """Search and filters first, then pages of repo.PAGE_SIZE (16) in the database (LIMIT / OFFSET).
+    A new search or filter has no `page`, so it always starts at page 1."""
     try:
         districts = repo.market_districts()
     except Exception:  # noqa: BLE001 - page still opens if the database is down
         districts = []
     f = market_filters(dict(request.query_params), districts)
-    page = max(1, min(page, 500))
+    page = paging.parse_page(request.query_params.get("page"))
+    qs = {k: v for k, v in request.query_params.items() if k != "page"}
     try:
         rows, total = repo.market_search(f, set(crop_ids()), page)
         db_ok = True
     except Exception:  # noqa: BLE001
         rows, total, db_ok = [], 0, False
-    pages = max(1, (total + repo.PAGE_SIZE - 1) // repo.PAGE_SIZE)
-    qs = {k: v for k, v in request.query_params.items() if k != "page"}
-    return render(request, "market/market.html", {"rows": rows, "total": total, "f": f, "page": page, "pages": pages,
+    pages = paging.page_count(total, repo.PAGE_SIZE)
+    if db_ok and page > pages:                     # e.g. an old link after products were sold: go to the last page
+        return RedirectResponse(paging.page_url("/market", qs, pages, "products"), status_code=303)
+    pg = paging.pagination(total, page, repo.PAGE_SIZE, "/market", qs, anchor="products")
+    filtered = any(f[k] for k in ("q", "section", "category", "district", "avail", "organic")) or \
+        f["min"] is not None or f["max"] is not None
+    return render(request, "market/market.html", {"rows": rows, "total": total, "f": f, "page": pg["page"],
+                                                  "pages": pages, "pg": pg, "filtered": filtered,
                                                   "districts": districts, "categories": CATEGORIES, "qs": qs,
                                                   "db_ok": db_ok, "active": "market"})
 

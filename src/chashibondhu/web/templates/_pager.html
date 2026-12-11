@@ -1,0 +1,18 @@
+{# Page links for public lists. Expects `pg` from paging.pagination(). Usage: {% include "_pager.html" %}
+   Phones show  [‹ আগের]  পৃষ্ঠা ২ / ৫  [পরের ›]; wider screens also show the page numbers. #}
+{% if pg.pages > 1 %}
+<nav class="cb-pager" aria-label="পৃষ্ঠা / Pages">
+  {% if pg.prev %}<a class="cb-pg-btn" href="{{ pg.prev }}" rel="prev"><span class="cb-pg-arrow" aria-hidden="true">‹</span><span>{{ t('আগের', 'Previous') }}</span></a>
+  {% else %}<span class="cb-pg-btn" aria-disabled="true"><span class="cb-pg-arrow" aria-hidden="true">‹</span><span>{{ t('আগের', 'Previous') }}</span></span>{% endif %}
+  <ol class="cb-pg-nums">
+    {% for it in pg['items'] %}
+    {% if it.gap %}<li class="cb-pg-gap" aria-hidden="true">…</li>
+    {% elif it.current %}<li><a class="cb-pg-num" href="{{ it.url }}" aria-current="page"><span class="cb-sr">{{ t('পৃষ্ঠা', 'Page') }} </span>{{ num(it.n) }}</a></li>
+    {% else %}<li><a class="cb-pg-num" href="{{ it.url }}"><span class="cb-sr">{{ t('পৃষ্ঠা', 'Page') }} </span>{{ num(it.n) }}</a></li>{% endif %}
+    {% endfor %}
+  </ol>
+  <span class="cb-pg-mini" aria-hidden="true">{{ t('পৃষ্ঠা', 'Page') }} {{ num(pg.page) }} / {{ num(pg.pages) }}</span>
+  {% if pg.next %}<a class="cb-pg-btn" href="{{ pg.next }}" rel="next"><span>{{ t('পরের', 'Next') }}</span><span class="cb-pg-arrow" aria-hidden="true">›</span></a>
+  {% else %}<span class="cb-pg-btn" aria-disabled="true"><span>{{ t('পরের', 'Next') }}</span><span class="cb-pg-arrow" aria-hidden="true">›</span></span>{% endif %}
+</nav>
+{% endif %}

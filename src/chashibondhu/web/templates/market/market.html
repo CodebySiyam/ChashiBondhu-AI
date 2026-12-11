@@ -6,7 +6,7 @@
   <div class="cb-center-head">
     <p class="cb-pill">{{ t('বাজার', 'Marketplace') }}</p>
     <h1 class="cb-h2">{{ t('কৃষকের কাছ থেকে সরাসরি কিনুন', 'Buy directly from farmers') }}</h1>
-    <p class="cb-sub">{{ t('দেখতে লগইন লাগে না। কিনতে ক্রেতা হিসেবে লগইন করুন।', 'Browse without logging in. Log in as a customer to buy.') }}</p>
+    <p class="cb-sub">{{ t('দেখতে বা কিনতে অ্যাকাউন্ট লাগে না। অতিথির অর্ডার আমাদের টিম ফোন করে নিশ্চিত করে।', 'No account needed to browse or buy. Our team phones to confirm guest orders.') }}</p>
   </div>
 
   <nav class="cb-tabs-big" aria-label="section">
@@ -52,17 +52,14 @@
   {% if not db_ok %}
   <div class="cb-empty-box"><i class="fa-solid fa-triangle-exclamation"></i>{{ t('এখন বাজারের তথ্য আনা যাচ্ছে না। একটু পরে চেষ্টা করুন।', 'Market data is not available right now. Please try again soon.') }}</div>
   {% elif rows %}
-  <p class="cb-hint">{{ t('মোট', 'Total') }} {{ num(total) }} {{ t('টি পণ্য', 'products') }}</p>
-  <div class="cb-grid">{% for l in rows %}{% include "market/_card.html" %}{% endfor %}</div>
-  {% if pages > 1 %}
-  <nav class="cb-pages" aria-label="pages">
-    {% for p in range(1, pages + 1) %}{% if p == page or p == 1 or p == pages or (p - page)|abs <= 2 %}
-    <a href="/market?{% for k, v in qs|dictsort %}{{ k }}={{ v|urlencode }}&{% endfor %}page={{ p }}"{% if p == page %} aria-current="page"{% endif %}>{{ num(p) }}</a>
-    {% endif %}{% endfor %}
-  </nav>
-  {% endif %}
+  <section id="products" class="cb-results" aria-label="পণ্য / Products">
+    <p class="cb-result-sum"><span class="lang-bn">মোট <b>{{ num(pg.total) }}</b>টি পণ্যের মধ্যে <b>{{ num(pg.first) }}–{{ num(pg.last) }}</b> দেখানো হচ্ছে</span><span class="lang-en">Showing <b>{{ num(pg.first) }}–{{ num(pg.last) }}</b> of <b>{{ num(pg.total) }}</b> products</span></p>
+    <div class="cb-grid">{% for l in rows %}{% include "market/_card.html" %}{% endfor %}</div>
+    {% include "_pager.html" %}
+  </section>
   {% else %}
-  <div class="cb-empty-box"><i class="fa-solid fa-magnifying-glass"></i>{{ t('কোনো পণ্য পাওয়া যায়নি। অন্য নাম লিখুন বা ফিল্টার কমান।', 'No products found. Try another word or fewer filters.') }}</div>
+  <div class="cb-empty-box" id="products"><i class="fa-solid fa-magnifying-glass"></i>{{ t('কোনো পণ্য পাওয়া যায়নি।', 'No products found.') }}
+    {% if filtered %}<br>{{ t('অন্য নাম লিখুন বা ফিল্টার কমান।', 'Try another word or fewer filters.') }}<br><br><a class="cb-btn cb-btn-main" href="/market">{{ t('সব ফিল্টার মুছুন', 'Clear all filters') }}</a>{% endif %}</div>
   {% endif %}
 </div>
 {% endblock %}

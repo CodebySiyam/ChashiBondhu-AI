@@ -85,13 +85,16 @@ def state(c) -> str:
 
 
 # ---------------------------------------------------------------- hero + market section
-def test_guest_hero_has_three_buttons_and_the_question_box(demo):
+def test_guest_hero_buttons_and_the_question_box(demo):
+    """UI-4b: the hero's "বাজার দেখুন" button is gone (one market button, under the products)."""
     html = demo.get("/").text
     cta = html[html.index('class="cb-hero2-cta"'):html.index('id="ai-ask"')]
     links = re.findall(r'<a class="cb-btn [^"]+" href="([^"]+)"', cta)
-    assert links == ["/market", "/register?as=farmer", "#ai-ask"]
-    for text in ("বাজার দেখুন", "কৃষক হিসেবে যোগ দিন", "AI সহায়তা"):
+    assert links == ["/register?as=farmer", "#ai-ask"]
+    assert '<a class="cb-btn cb-btn-main" href="/register?as=farmer">' in cta
+    for text in ("কৃষক হিসেবে যোগ দিন", "AI সহায়তা"):
         assert text in cta
+    assert "বাজার দেখুন" not in cta
     assert 'id="heroQ"' in html and 'action="/assistant"' in html          # the input is kept
     assert ai_demo.NOTICE["default"][0] in html
     assert "/static/ai-demo.js?v=1" in html
@@ -101,16 +104,20 @@ def test_farmer_hero_and_no_demo(demo):
     register(demo)
     html = demo.get("/").text
     cta = html[html.index('class="cb-hero2-cta"'):html.index('id="ai-ask"')]
-    assert re.findall(r'href="([^"]+)"', cta) == ["/market", "/farmer", "/assistant"]
+    assert re.findall(r'href="([^"]+)"', cta) == ["/farmer", "/assistant"]
     assert "data-demo " not in html and "ai-demo.js" not in html and 'id="heroQ"' in html
 
 
 def test_market_section_has_green_full_market_button(demo):
     html = demo.get("/").text
+    whole = html[html.index('id="market"'):html.index("<!-- ai -->") if "<!-- ai -->" in html else None]
     sec = html[html.index('id="market"'):html.index('class="cb-cats cb-cats-center"')]
     assert "কৃষকের মাঠ থেকে" in sec and "দাম ঠিক করেন কৃষক নিজে।" in sec
-    assert re.search(r'<a class="cb-btn cb-btn-main cb-market-all" href="/market">', sec)
-    assert "পুরো বাজার দেখুন" in sec and "→" not in sec and 'style="color' not in sec     # the old inline link is gone
+    assert "→" not in sec and 'style="color' not in sec                             # the old inline link is gone
+    # UI-4b: the one green button sits under the products
+    assert whole.index('class="cb-market-more"') > whole.index('class="cb-cats cb-cats-center"')
+    assert re.search(r'<a class="cb-btn cb-btn-main cb-market-all" href="/market">', whole)
+    assert whole.count("পুরো বাজার দেখুন") == 1
     form = sec[sec.index("<form"):sec.index("</form>")]
     assert 'class="cb-filter cb-filter-xl"' in form and 'action="/#market"' in form
     assert set(re.findall(r'name="([a-z]+)"', form)) == {"q", "type"}               # same filter names as before

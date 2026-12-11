@@ -252,7 +252,7 @@ details.cb-fs-more[open] summary::before { content: "\2212"; }
 
 /* market section: one green "full market" button, bigger search for phones (same filter names as before) */
 .cb-market-head .cb-sub { margin-bottom: 14px; }
-.cb-market-all { min-height: 56px; padding: 0 26px; margin: 0 auto 22px; font-size: 18px; border-radius: 14px; }
+.cb-market-all { min-height: 56px; padding: 0 26px; font-size: 18px; border-radius: 14px; }
 .cb-filter-xl { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 12px; border-radius: 18px; }
 .cb-filter-xl .cb-search { grid-column: 1 / -1; min-height: 56px; padding: 0 16px; border-radius: 14px;
   border: 2px solid var(--cb-line-strong); }
@@ -292,3 +292,34 @@ details.cb-fs-more[open] summary::before { content: "\2212"; }
 .cb-gitems small { display: block; }
 .cb-verify { border: 2px solid var(--cb-action); }
 .cb-verify h2 { display: flex; gap: 10px; align-items: center; }
+
+
+/* ===================== UI-4b: home preview of 2 rows, market pages of 16 (2026-12) ===================== */
+/* home: render 8, show 2 rows at every width (grid is 2 / 3 / 4 columns in cb.css) */
+@media (max-width: 699px) { .cb-grid-2rows > :nth-child(n+5) { display: none; } }
+@media (min-width: 700px) and (max-width: 1039px) { .cb-grid-2rows > :nth-child(n+7) { display: none; } }
+.cb-market-more { display: flex; justify-content: center; margin-top: 24px; }
+
+/* market: result line + page links (Previous / numbers / Next; phones: Previous / "Page 2 / 5" / Next) */
+.cb-results { scroll-margin-top: calc(var(--cb-nav-h) + 12px); }
+#products.cb-empty-box { scroll-margin-top: calc(var(--cb-nav-h) + 12px); }
+.cb-result-sum { margin: 0 0 12px; font-size: 17px; color: var(--cb-ink-2); }
+.cb-result-sum b { color: var(--cb-ink); }
+.cb-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 26px 0 8px; }
+.cb-pg-btn, .cb-pg-num { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px;
+  border-radius: 12px; border: 2px solid var(--cb-line-strong); background: var(--cb-surface); color: var(--cb-ink);
+  font-weight: 700; font-size: 17px; text-decoration: none; }
+.cb-pg-btn { padding: 0 18px; }
+.cb-pg-num { min-width: 52px; padding: 0 10px; }
+.cb-pg-arrow { font-size: 22px; line-height: 1; }
+a.cb-pg-btn:hover, a.cb-pg-num:hover { border-color: var(--cb-action); color: var(--cb-paddy); }
+.cb-pg-num[aria-current="page"] { background: var(--cb-action); border-color: var(--cb-action); color: var(--cb-action-ink); }
+.cb-pg-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.cb-pg-btn:focus-visible, .cb-pg-num:focus-visible { outline: 3px solid var(--cb-focus); outline-offset: 2px; }
+.cb-pg-nums { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cb-pg-gap { min-width: 24px; display: inline-flex; align-items: center; justify-content: center; color: var(--cb-ink-2); }
+.cb-pg-mini { display: none; font-weight: 700; color: var(--cb-ink); padding: 0 6px; }
+@media (max-width: 599px) {
+  .cb-pg-nums { display: none; }
+  .cb-pg-mini { display: inline-block; }
+}

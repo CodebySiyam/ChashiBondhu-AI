@@ -65,16 +65,27 @@ def home(request: Request, q: str = "", crop: str = "",
     f = market_filters(q, crop, type)
     try:
         if f["q"] or f["crop"] or f["type"]:
-            listings = repo.market_listings(f["q"], f["crop"] or None, f["type"] or None, limit=24)
+            listings = repo.market_listings(f["q"], f["crop"] or None, f["type"] or None, limit=HOME_PREVIEW)
         else:
-            listings = repo.public_listings(12)
+            listings = repo.public_listings(HOME_PREVIEW)
         counts = repo.public_counts()
     except Exception:  # noqa: BLE001 - home page still opens if the database is down
         listings, counts = [], None
     from chashibondhu.web import ai_demo
     demo = None if current_user(request) else ai_demo.page_state(request)       # guest AI demo (UI-3)
-    return render(request, "home.html", {"listings": with_area_names(listings), "counts": counts, "f": f,
-                                         "demo": demo})
+    return render(request, "home.html", {"listings": with_area_names(listings[:HOME_PREVIEW]), "counts": counts,
+                                         "f": f, "demo": demo, "market_link": home_market_link(f)})
+
+
+HOME_PREVIEW = 8          # home page preview: 2 rows of 4 on a computer (the market itself shows everything)
+
+
+def home_market_link(f: dict) -> str:
+    """'See the full market' keeps a home search: the typed words and the type carry over to /market.
+    A crop chip does not: /market has no crop filter, and guessing one could show the wrong products."""
+    from chashibondhu.web import paging
+    params = {"q": f.get("q") or "", "avail": {"available": "now", "expected": "preorder"}.get(f.get("type") or "", "")}
+    return paging.page_url("/market", params, 1)
 
 
 def with_area_names(rows: list[dict]) -> list[dict]:

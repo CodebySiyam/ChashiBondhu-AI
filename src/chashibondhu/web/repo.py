@@ -192,7 +192,7 @@ def archive_listing(farmer_id: int, listing_id: int) -> int:
 def public_listings(limit: int = 8) -> list[dict]:
     """Newest active products for the home page. Same columns and rules as the bazar (MARKET_COLS / MARKET_FROM),
     so the home page and the bazar always show the same price, discount, stock and district."""
-    return fetch_all(f"SELECT {MARKET_COLS} {MARKET_FROM} ORDER BY l.created_at DESC LIMIT %s", (limit,))
+    return fetch_all(f"SELECT {MARKET_COLS} {MARKET_FROM} ORDER BY l.created_at DESC, l.id DESC LIMIT %s", (limit,))
 
 
 def market_listings(q: str, crop_id: str | None, listing_type: str | None, limit: int = 24) -> list[dict]:
@@ -209,7 +209,7 @@ def market_listings(q: str, crop_id: str | None, listing_type: str | None, limit
     if listing_type:
         sql += " AND l.listing_type = %s"
         params.append(listing_type)
-    sql += " ORDER BY l.created_at DESC LIMIT %s"
+    sql += " ORDER BY l.created_at DESC, l.id DESC LIMIT %s"
     params.append(int(limit))
     return fetch_all(sql, tuple(params))
 
@@ -795,7 +795,7 @@ MARKET_COLS = ("l.id, l.title, l.crop_id, l.category, l.unit, l.price_per_unit, 
                "l.created_at, u.full_name AS farmer_name, u.id AS farmer_id")
 MARKET_FROM = ("FROM listings l JOIN users u ON u.id = l.farmer_id "
                "WHERE l.status = 'active' AND u.status = 'active' AND u.role = 'farmer'")
-PAGE_SIZE = 24
+PAGE_SIZE = 16                # products per market page (4 rows of 4 on a computer)
 
 
 def _search_sql(q: str, known_crops: set[str]) -> tuple[str, list, str, list]:
@@ -857,10 +857,11 @@ def market_search(f: dict, known_crops: set[str], page: int = 1) -> tuple[list[d
         where += " AND l.listing_type = 'expected'"
     if f.get("organic"):
         where += " AND l.farming_method = 'organic'"
+    # every order ends with l.id, so two products with the same time or price never swap places between pages
     order = {"price_asc": f"{EFFECTIVE_PRICE} ASC, l.id DESC", "price_desc": f"{EFFECTIVE_PRICE} DESC, l.id DESC",
-             "new": "l.created_at DESC"}.get(f.get("sort") or "", None)
+             "new": "l.created_at DESC, l.id DESC"}.get(f.get("sort") or "", None)
     if order is None:
-        order = f"({rank}) DESC, l.created_at DESC" if f.get("q") else "l.created_at DESC"
+        order = f"({rank}) DESC, l.created_at DESC, l.id DESC" if f.get("q") else "l.created_at DESC, l.id DESC"
         order_params = rank_params if f.get("q") else []
     else:
         order_params = []

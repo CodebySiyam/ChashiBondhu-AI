@@ -12,18 +12,20 @@
     <p class="cb-hero2-lead">{{ t('চাষীবন্ধু কৃষককে সরাসরি ক্রেতার সাথে যুক্ত করে।', 'ChashiBondhu connects farmers directly with buyers.') }}<br>{{ t('টাটকা পণ্য, ন্যায্য দাম, মাঝে কোনো দালাল নেই।', 'Fresh products, fair prices, no middlemen.') }}</p>
 
     {% set ai_ok = (not user) or user.role in ('farmer', 'admin') %}
+    {# the market has one button, under the products below (and the Market link in the menu) #}
+    {% if not user or user.role == 'farmer' or ai_ok %}
     <div class="cb-hero2-cta">
-      <a class="cb-btn cb-btn-main" href="/market"><i class="fa-solid fa-basket-shopping"></i>{{ t('বাজার দেখুন', 'See the market') }}</a>
       {% if not user %}
-      <a class="cb-btn cb-btn-glass" href="/register?as=farmer"><i class="fa-solid fa-seedling"></i>{{ t('কৃষক হিসেবে যোগ দিন', 'Join as a farmer') }}</a>
+      <a class="cb-btn cb-btn-main" href="/register?as=farmer"><i class="fa-solid fa-seedling"></i>{{ t('কৃষক হিসেবে যোগ দিন', 'Join as a farmer') }}</a>
       {% elif user.role == 'farmer' %}
-      <a class="cb-btn cb-btn-glass" href="/farmer"><i class="fa-solid fa-gauge"></i>{{ t('আমার ড্যাশবোর্ড', 'My dashboard') }}</a>
+      <a class="cb-btn cb-btn-main" href="/farmer"><i class="fa-solid fa-gauge"></i>{{ t('আমার ড্যাশবোর্ড', 'My dashboard') }}</a>
       {% endif %}
       {% if ai_ok %}
       {# guests: go to the question box below (login or demo); farmers + admins: the full assistant #}
       <a class="cb-btn cb-btn-outline-w" href="{{ '#ai-ask' if not user else '/assistant' }}"{% if not user %} data-demo-goto{% endif %}><i class="fa-solid fa-wand-magic-sparkles"></i>{{ t('AI সহায়তা', 'AI help') }}</a>
       {% endif %}
     </div>
+    {% endif %}
 
     {% if ai_ok %}
     <div class="cb-hero2-ask" id="ai-ask">
@@ -54,7 +56,6 @@
       <p class="cb-pill">{{ t('টাটকা পণ্য', 'Fresh produce') }}</p>
       <h2 class="cb-h2">{{ t('কৃষকের মাঠ থেকে', "From farmers' fields") }}</h2>
       <p class="cb-sub">{{ t('দাম ঠিক করেন কৃষক নিজে।', 'Farmers set their own prices.') }}</p>
-      <a class="cb-btn cb-btn-main cb-market-all" href="/market"><i class="fa-solid fa-store" aria-hidden="true"></i>{{ t('পুরো বাজার দেখুন', 'See the full market') }}</a>
     </div>
 
     {# same GET names as before (q, type, crop): the home filters and /market links keep working #}
@@ -82,12 +83,16 @@
     </nav>
 
     {% if listings %}
-    <div class="cb-grid">{% for l in listings %}{% include "market/_card.html" %}{% endfor %}</div>
+    {# a preview: at most 2 rows (8 on a computer, 6 on a tablet, 4 on a phone; CSS hides the rest) #}
+    <div class="cb-grid cb-grid-2rows">{% for l in listings %}{% include "market/_card.html" %}{% endfor %}</div>
     {% elif f.q or f.type or f.crop %}
     <div class="cb-empty-box"><i class="fa-solid fa-magnifying-glass"></i>{{ t('এই খোঁজে কোনো পণ্য পাওয়া যায়নি। অন্য কিছু খুঁজুন বা "মুছুন" চাপুন।', 'No products match this search. Try something else or press "Reset".') }}</div>
     {% else %}
     <div class="cb-empty-box"><i class="fa-solid fa-basket-shopping"></i>{{ t('এখনো কোনো পণ্য নেই। কৃষকেরা যোগ দিলে এখানে দেখা যাবে।', 'No products yet. They will appear here when farmers list them.') }}</div>
     {% endif %}
+    <div class="cb-market-more">
+      <a class="cb-btn cb-btn-main cb-market-all" href="{{ market_link }}"><i class="fa-solid fa-store" aria-hidden="true"></i>{{ t('পুরো বাজার দেখুন', 'See the full market') }}</a>
+    </div>
   </div>
 </section>
 
