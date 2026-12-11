@@ -4,11 +4,10 @@ A climate-aware, demand-linked agricultural decision-support platform for farmer
 
 ChashiBondhu AI started as a direct marketplace that connects farmers, customers and vendors without middlemen. It now adds verified crop-suitability guidance, pre-harvest buyer matching, a dated and sourced price view, and Bangla farming assistants.
 
-> **Competition:** Cloud Camp BD AI Builders Congress. Domain: AgriSphere AI. Challenge: FarmMarket (fair-price market access and demand matching).
+> **Competition:** International AI Builders Congress. Domain: AgriSphere AI. Challenge: FarmMarket (fair-price market access and demand matching).
 >
 > **Live demo:** https://chashibondhu-ai-5y1e.onrender.com
-> 
-**Demo video:** https://youtu.be/gBoiKEE6Q7s?si=BwNOzzv6k2BC3EBj
+> **Demo video:** https://youtu.be/gBoiKEE6Q7s?si=BwNOzzv6k2BC3EBj
 
 ---
 
