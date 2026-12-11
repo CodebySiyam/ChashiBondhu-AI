@@ -36,6 +36,7 @@ Connect **what a farmer can grow** with **what buyers want**.
 ### Marketplace
 - Listings with images, categories, search and suggestions, cart and checkout, saved items, farmer follows, reviews, compare, price alerts and discount prices.
 - Orders, invoices and customer notifications.
+- Guest checkout (no account): the order waits until an admin phones the buyer and confirms it; only then does the farmer see it. The guest follows the order with a secret tracking link.
 - Farmer tools: dashboard, land plots and plantings, earnings, tips, complaints and profile.
 
 ### Pre-harvest matching
@@ -71,7 +72,7 @@ Phone and email accounts, password reset, hashed passwords, rate limiting, sessi
 | **Website pages (frontend)** | `src/chashibondhu/web/templates/` (server-rendered Jinja2 HTML) and `src/chashibondhu/web/static/` (CSS, JS, service worker, images). There is no separate JavaScript framework app |
 | **Backend entry point** | `src/chashibondhu/api/main.py` (FastAPI). It also mounts the website through `web/app.py` |
 | **Backend logic** | `src/chashibondhu/web/`: `routes_*.py` (pages and endpoints), `repo_*.py` (database queries), `db.py` (connection), auth and security helpers |
-| **Database schema** | `supabase/migrations/001_init.sql` to `012_ai_chat_history.sql` (PostgreSQL on Supabase, about 33 tables) |
+| **Database schema** | `supabase/migrations/001_init.sql` to `013_guest_checkout.sql` (PostgreSQL on Supabase, about 33 tables) |
 | **AI assistants** | `src/chashibondhu/assistant/` (LLM providers, retrieval, vision, guards) plus `web/drkrishi_tools.py` and `web/shop_assistant.py` |
 | **Crop suitability engine** | `src/chashibondhu/crop_planning/` |
 | **Verified reference knowledge** | `data/reference/*.csv` (in Git) |
@@ -166,7 +167,7 @@ src/chashibondhu/
   data_pipeline/     data builders
   common/ reference/ shared helpers and loaders
   marketplace/ surplus/ weather/   placeholders for upcoming modules
-supabase/migrations/ database schema (001 to 012)
+supabase/migrations/ database schema (001 to 013)
 models/              trained models (not in Git)
 tests/               automated tests
 ```
@@ -202,12 +203,13 @@ Copy `.env.example` to `.env` and fill in the values the code actually reads (th
 | `RAG_INDEX_DIR` | Location of the handbook index for Fosholi |
 | `FOSHOLI_REASONING`, `CHASHIBONDHU_ALLOW_DRAFT_PROBLEMS`, `CHASHIBONDHU_ROOT`, `CB_DELIVERY_FEE` | Optional tuning and paths |
 | `CB_DEMO_IP_DAILY`, `CB_DEMO_GLOBAL_DAILY` | Optional guest AI demo caps per 24 hours (defaults 10 answers per IP, 150 site-wide) |
+| `CB_GUEST_OPEN_MAX` | Optional: most guest orders waiting for a phone check at once (default 100) |
 
 Never commit `.env`.
 
 ### 3. Create the database
 
-Open the Supabase SQL editor and run the files in `supabase/migrations/` in numeric order (`001_init.sql` to `012_ai_chat_history.sql`). Then create an admin user:
+Open the Supabase SQL editor and run the files in `supabase/migrations/` in numeric order (`001_init.sql` to `013_guest_checkout.sql`). Then create an admin user:
 
 ```bash
 python scripts/create_admin.py

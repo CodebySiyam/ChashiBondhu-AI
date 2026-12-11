@@ -4,13 +4,25 @@
 {% block content %}
 <div class="cb-wrap" style="padding-top:20px">
   <h1>{{ t('অর্ডার নিশ্চিত করুন', 'Confirm your order') }}</h1>
+  {% if guest %}
+  <div class="cb-guest-box" role="note">
+    <p><b>{{ t('অ্যাকাউন্ট ছাড়াই অর্ডার', 'Ordering without an account') }}</b></p>
+    <ul>
+      <li>{{ t('অর্ডার দেওয়ার পর আমাদের টিম আপনাকে ফোন করে অর্ডার ও ঠিকানা নিশ্চিত করবে।', 'After you order, our team will call you to confirm the order and the address.') }}</li>
+      <li>{{ t('ফোনে নিশ্চিত হওয়ার আগে অর্ডার কৃষকের কাছে যাবে না।', 'The order goes to the farmer only after this phone call.') }}</li>
+      <li>{{ t('আপনার নাম, ফোন ও ঠিকানা শুধু এই অর্ডার ডেলিভারির জন্য ব্যবহার হবে।', 'Your name, phone and address are used only to deliver this order.') }}</li>
+    </ul>
+    <p class="cb-guest-links">{{ t('অ্যাকাউন্ট আছে?', 'Have an account?') }} <a href="/login?as=customer&amp;next=/checkout">{{ t('লগইন করুন', 'Log in') }}</a> {{ t('(কার্টের পণ্য থেকে যাবে)', '(your cart is kept)') }}</p>
+  </div>
+  {% endif %}
   <div class="cb-cols">
     <form class="cb-box cb-form" method="post" action="/checkout" data-once>
       <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="token" value="{{ token }}">
       <div class="cb-field"><label for="full_name">{{ t('নাম', 'Name') }}</label>
-        <input class="cb-input" id="full_name" name="full_name" required maxlength="100" value="{{ me.full_name or '' }}"></div>
+        <input class="cb-input" id="full_name" name="full_name" required minlength="2" maxlength="100" autocomplete="name" value="{{ me.full_name or '' }}"></div>
       <div class="cb-field"><label for="phone">{{ t('মোবাইল নম্বর', 'Mobile number') }}</label>
-        <input class="cb-input" id="phone" name="phone" type="tel" inputmode="tel" required value="{{ (me.phone or '')|replace('+880', '0') }}"></div>
+        <input class="cb-input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required value="{{ (me.phone or '')|replace('+880', '0') }}">
+        {% if guest %}<p class="cb-hint">{{ t('এই নম্বরে আমরা ফোন করে অর্ডার নিশ্চিত করব।', 'We will call this number to confirm the order.') }}</p>{% endif %}</div>
       <div class="cb-field"><label for="delivery_address">{{ t('ডেলিভারির ঠিকানা', 'Delivery location') }}</label>
         <textarea class="cb-textarea" id="delivery_address" name="delivery_address" required maxlength="300" data-ph-bn="যেমন: লটাখোলা, দোহার, ঢাকা" data-ph-en="e.g. Lotakhole, Dohar, Dhaka">{{ me.address or '' }}</textarea></div>
       <div class="cb-field"><label for="note">{{ t('কৃষকের জন্য নোট (ইচ্ছামতো)', 'Note for the farmer (optional)') }}</label>
@@ -18,7 +30,7 @@
       <div class="cb-field"><span class="cb-label">{{ t('টাকা দেওয়ার উপায়', 'Payment method') }}</span>
         <label class="cb-check"><input type="radio" name="payment" value="cod" checked><span><i class="fa-solid fa-money-bill"></i>{{ t('ক্যাশ অন ডেলিভারি (পণ্য হাতে পেয়ে টাকা)', 'Cash on delivery (pay when you receive)') }}</span></label>
         <p class="cb-hint">{{ t('বিকাশ, নগদ, রকেট পেমেন্ট এখনো যুক্ত হয়নি, তাই দেখানো হচ্ছে না।', 'bKash, Nagad and Rocket are not connected yet, so they are not shown.') }}</p></div>
-      <button class="cb-btn cb-btn-main" type="submit"><i class="fa-solid fa-check"></i>{{ t('অর্ডার দিন', 'Place order') }} — ৳{{ num(total) }}</button>
+      <button class="cb-btn cb-btn-main" type="submit"><i class="fa-solid fa-check"></i>{% if guest %}{{ t('অর্ডার পাঠান', 'Send order') }}{% else %}{{ t('অর্ডার দিন', 'Place order') }}{% endif %} — ৳{{ num(total) }}</button>
     </form>
     <aside class="cb-box cb-sum">
       <h2>{{ t('অর্ডারের হিসাব', 'Order summary') }}</h2>

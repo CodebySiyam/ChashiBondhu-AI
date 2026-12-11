@@ -25,7 +25,7 @@
             <input class="cb-input" id="q{{ ln.id }}" name="qty" inputmode="decimal" value="{{ ln.want|float|round(2) }}" style="max-width:110px;min-height:42px">
             <button class="cb-mini">{{ t('বদলান', 'Update') }}</button></form>
           <form method="post" action="/cart/remove"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="listing_id" value="{{ ln.id }}"><button class="cb-mini danger"><i class="fa-solid fa-trash"></i>{{ t('সরান', 'Remove') }}</button></form>
-          <form method="post" action="/cart/later"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="listing_id" value="{{ ln.id }}"><button class="cb-mini"><i class="fa-regular fa-heart"></i>{{ t('পরে কিনব', 'Save for later') }}</button></form>
+          {% if not guest %}<form method="post" action="/cart/later"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="listing_id" value="{{ ln.id }}"><button class="cb-mini"><i class="fa-regular fa-heart"></i>{{ t('পরে কিনব', 'Save for later') }}</button></form>{% endif %}
         </div>
       </div>
       {% endfor %}
@@ -41,10 +41,16 @@
       {% if farmers > 1 %}<p class="cb-hint">{{ t('এই অর্ডারে', 'This order has products from') }} {{ num(farmers) }} {{ t('জন কৃষকের পণ্য আছে। প্রত্যেক কৃষক শুধু নিজের অংশ দেখবেন।', 'farmers. Each farmer sees only their own items.') }}</p>{% endif %}
       {% if blocked %}<p class="cb-bad-text">{{ t('লাল চিহ্নের সমস্যাগুলো ঠিক করুন।', 'Fix the items marked in red first.') }}</p>
       {% else %}<a class="cb-btn cb-btn-main" href="/checkout" style="width:100%"><i class="fa-solid fa-lock"></i>{{ t('অর্ডার করতে এগিয়ে যান', 'Go to checkout') }}</a>{% endif %}
+      {% if guest %}<p class="cb-hint">{{ t('অ্যাকাউন্ট ছাড়াই অর্ডার দেওয়া যাবে। অর্ডারের পর আমাদের টিম ফোন করে নিশ্চিত করবে।', 'You can order without an account. Our team will call you to confirm the order.') }}</p>{% endif %}
     </aside>
   </div>
   {% else %}
   <div class="cb-empty-box"><i class="fa-solid fa-cart-shopping"></i>{{ t('কার্ট খালি।', 'Your cart is empty.') }}<br><br><a class="cb-btn cb-btn-main" href="/market">{{ t('বাজারে যান', 'Go to market') }}</a></div>
+  {% endif %}
+  {% if guest and my_guest_orders %}
+  <section class="cb-box" style="margin-top:20px"><h2>{{ t('এই ফোন থেকে দেওয়া অর্ডার', 'Orders placed from this phone') }}</h2>
+    <ul class="cb-list">{% for g in my_guest_orders %}<li class="cb-row"><div><a href="{{ g.link }}"><b>{{ g.number }}</b></a><small>{{ t('অর্ডারের অবস্থা দেখুন', 'See the order status') }}</small></div></li>{% endfor %}</ul>
+  </section>
   {% endif %}
 </div>
 {% endblock %}

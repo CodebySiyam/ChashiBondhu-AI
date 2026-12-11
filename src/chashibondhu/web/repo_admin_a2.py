@@ -1,7 +1,9 @@
 """SQL for Admin A2: orders + disputes, finance (COD paid / refunded -> existing ledger trigger), complaints.
 
 Rules kept from the existing system:
-- Order flow: pending -> confirmed -> shipped -> delivered; cancel only before delivery. No new statuses.
+- Order flow: pending -> confirmed -> shipped -> delivered; cancel only before delivery.
+  UI-4: a guest order starts as 'pending_confirmation' (no farmer can see it) until an admin phones the buyer
+  and verifies it (repo_guest.verify_order), or cancels it.
 - Admin never edits prices, quantities or stock directly. Cancelling restores stock only for items the farmer
   had confirmed but not yet handed over (stock_deducted = true), so nothing is oversold.
 - Money: the farmer ledger is written ONLY by the existing database trigger (delivered AND paid -> credit,
@@ -28,7 +30,7 @@ def _like(q: str) -> str:
 def order_list(f: dict, page: int = 1) -> tuple[list[dict], int]:
     where, params = " WHERE true", []
     if f.get("q"):
-        where += " AND (o.order_number ILIKE %s OR c.full_name ILIKE %s OR o.phone LIKE %s)"
+        where += " AND (o.order_number ILIKE %s OR COALESCE(c.full_name, o.guest_name) ILIKE %s OR o.phone LIKE %s)"
         params += [_like(f["q"])] * 3
     for k, col in (("status", "o.status"), ("payment", "o.payment_status")):
         if f.get(k):
@@ -46,10 +48,11 @@ def order_list(f: dict, page: int = 1) -> tuple[list[dict], int]:
     if f.get("to"):
         where += " AND (o.created_at AT TIME ZONE 'Asia/Dhaka')::date <= %s"
         params.append(f["to"])
-    base = f"FROM orders o JOIN users c ON c.id = o.customer_id{where}"
+    base = f"FROM orders o LEFT JOIN users c ON c.id = o.customer_id{where}"         # guest orders have no account
     n = fetch_one(f"SELECT count(*) AS n {base}", tuple(params))["n"]
     rows = fetch_all(f"SELECT o.id, o.order_number, o.status, o.payment_status, o.payment_method, o.total, o.created_at, "
-                     f"c.id AS customer_id, c.full_name AS customer_name, "
+                     f"o.customer_id, COALESCE(c.full_name, o.guest_name) AS customer_name, "
+                     f"(o.customer_id IS NULL) AS guest, "
                      f"(SELECT count(DISTINCT i.farmer_id) FROM order_items i WHERE i.order_id = o.id) AS farmers, "
                      f"(SELECT count(*) FROM order_items i WHERE i.order_id = o.id) AS items {base} "
                      f"ORDER BY o.id DESC LIMIT %s OFFSET %s", tuple(params + [PAGE, (max(page, 1) - 1) * PAGE]))
@@ -57,8 +60,10 @@ def order_list(f: dict, page: int = 1) -> tuple[list[dict], int]:
 
 
 def order_detail(order_number: str) -> dict | None:
-    o = fetch_one("SELECT o.*, c.full_name AS customer_name, c.email AS customer_email, c.phone AS customer_account_phone "
-                  "FROM orders o JOIN users c ON c.id = o.customer_id WHERE o.order_number = %s", (order_number,))
+    o = fetch_one("SELECT o.*, COALESCE(c.full_name, o.guest_name) AS customer_name, c.email AS customer_email, "
+                  "c.phone AS customer_account_phone, (o.customer_id IS NULL) AS guest, v.full_name AS verified_by_name "
+                  "FROM orders o LEFT JOIN users c ON c.id = o.customer_id LEFT JOIN users v ON v.id = o.verified_by "
+                  "WHERE o.order_number = %s", (order_number,))
     if not o:
         return None
     o["order_items"] = fetch_all(
@@ -72,11 +77,16 @@ def order_detail(order_number: str) -> dict | None:
                                 "WHERE subject ILIKE %s OR description ILIKE %s ORDER BY id DESC LIMIT 20",
                                 (_like(order_number), _like(order_number)))
     o["next"] = allowed_steps(o)
+    if o["status"] == "pending_confirmation":            # what the admin checks while on the phone
+        from chashibondhu.web.repo_guest import line_checks
+        o["guest_check"] = line_checks(None, o.get("guest_lines") or [])
     return o
 
 
 def allowed_steps(o: dict) -> list[str]:
     """What an admin may do now, from the real item states (never skips the farmers' own steps)."""
+    if o["status"] == "pending_confirmation":            # guest order: phone check first, nothing else
+        return ["verify", "cancel"]
     items = o.get("order_items") or []
     live = [i for i in items if i["farmer_status"] != "rejected"]
     steps = []
@@ -106,7 +116,7 @@ def order_step(actor_id: int, order_id: int, step: str, reason: str | None) -> s
             return "not_found"
         o["order_items"] = conn.execute("SELECT * FROM order_items WHERE order_id = %s FOR UPDATE",
                                         (order_id,)).fetchall()
-        if step not in allowed_steps(o) or step in ("paid", "refund"):
+        if step not in allowed_steps(o) or step in ("paid", "refund", "verify"):
             return "not_allowed"
         if step == "cancel":
             restored = []
@@ -207,9 +217,9 @@ def export_csv(kind: str) -> tuple[str, int]:
     if kind == "payments":
         head = ["order_number", "created_at", "customer", "status", "payment_method", "payment_status", "subtotal",
                 "delivery_fee", "total"]
-        rows = fetch_all("SELECT o.order_number, o.created_at, c.full_name AS customer, o.status, o.payment_method, "
-                         "o.payment_status, o.subtotal, o.delivery_fee, o.total FROM orders o "
-                         "JOIN users c ON c.id = o.customer_id ORDER BY o.id")
+        rows = fetch_all("SELECT o.order_number, o.created_at, COALESCE(c.full_name, o.guest_name) AS customer, o.status, "
+                         "o.payment_method, o.payment_status, o.subtotal, o.delivery_fee, o.total FROM orders o "
+                         "LEFT JOIN users c ON c.id = o.customer_id ORDER BY o.id")
     elif kind == "ledger":
         head = ["id", "created_at", "farmer_id", "farmer", "order_number", "item", "entry_type", "amount"]
         rows = fetch_all("SELECT l.id, l.created_at, u.id AS farmer_id, u.full_name AS farmer, o.order_number, "

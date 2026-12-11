@@ -115,7 +115,9 @@ def test_public_market_and_product(app):
 def test_cart_and_checkout_customers_only(app):
     f, tok = login(app, "01711111111", "secret1")
     assert f.get("/cart").status_code == 403 and f.get("/checkout").status_code == 403
-    assert TestClient(app).get("/cart", follow_redirects=False).status_code == 303
+    guest = TestClient(app)          # UI-4: guests have a session cart (an empty cart page, no login wall)
+    assert guest.get("/cart", follow_redirects=False).status_code == 200
+    assert guest.get("/checkout", follow_redirects=False).headers["location"] == "/cart"     # nothing to order
 
 
 def test_checkout_token_blocks_double_order(app, monkeypatch):

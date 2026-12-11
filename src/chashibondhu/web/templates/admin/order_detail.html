@@ -6,8 +6,9 @@
 <section class="cb-box">
   <dl class="cb-pv">
     <dt>{{ t('তারিখ', 'Date') }}</dt><dd>{{ o.created_at.strftime('%Y-%m-%d %H:%M') }}</dd>
-    <dt>{{ t('ক্রেতা', 'Customer') }}</dt><dd><a href="/admin/consumers/{{ o.customer_id }}">{{ o.customer_name }}</a>{% if o.customer_email %} · {{ o.customer_email }}{% endif %}</dd>
-    <dt>{{ t('ডেলিভারি ফোন', 'Delivery phone') }}</dt><dd>{{ o.phone }}</dd>
+    <dt>{{ t('ক্রেতা', 'Customer') }}</dt><dd>{% if o.guest %}{{ o.customer_name }} <span class="cb-pill">{{ t('অতিথি (অ্যাকাউন্ট নেই)', 'Guest (no account)') }}</span>{% else %}<a href="/admin/consumers/{{ o.customer_id }}">{{ o.customer_name }}</a>{% if o.customer_email %} · {{ o.customer_email }}{% endif %}{% endif %}</dd>
+    <dt>{{ t('ডেলিভারি ফোন', 'Delivery phone') }}</dt><dd><a href="tel:{{ o.phone }}"><i class="fa-solid fa-phone" aria-hidden="true"></i> {{ o.phone }}</a></dd>
+    {% if o.verified_at %}<dt>{{ t('ফোনে নিশ্চিত', 'Phone check') }}</dt><dd>{{ o.verified_by_name or '—' }} · {{ o.verified_at.strftime('%Y-%m-%d %H:%M') }}{% if o.verify_note %} · {{ o.verify_note }}{% endif %}</dd>{% endif %}
     <dt>{{ t('ঠিকানা', 'Address') }}</dt><dd style="white-space:pre-line">{{ o.delivery_address }}</dd>
     {% if o.note %}<dt>{{ t('নোট', 'Note') }}</dt><dd>{{ o.note }}</dd>{% endif %}
     <dt>{{ t('টাকা', 'Money') }}</dt><dd>৳{{ num(o.subtotal) }} + ৳{{ num(o.delivery_fee) }} {{ t('ডেলিভারি', 'delivery') }} = <b>৳{{ num(o.total) }}</b></dd>
@@ -16,8 +17,28 @@
   </dl>
 </section>
 
+{% if o.status == 'pending_confirmation' %}
+<section class="cb-box cb-verify">
+  <h2><i class="fa-solid fa-phone" aria-hidden="true"></i> {{ t('অতিথি অর্ডার: ফোনে নিশ্চিত করুন', 'Guest order: confirm by phone') }}</h2>
+  <p>{{ t('এই অর্ডার এখনো কোনো কৃষক দেখছেন না। ক্রেতাকে ফোন করুন, পণ্য, পরিমাণ, দাম ও ঠিকানা মিলিয়ে নিন। তিনি নিশ্চিত করলে তবেই নিচে টিক দিয়ে নিশ্চিত করুন।', 'No farmer can see this order yet. Phone the buyer and check the products, quantities, prices and address. Confirm below only if they confirm.') }}</p>
+  <ul class="cb-list">{% for c in o.guest_check %}
+    <li class="cb-row"><div><b>{{ c.title }}</b> · {{ num(c.quantity) }} {{ c.unit }} × ৳{{ num(c.unit_price) }} = ৳{{ num(c.line_total) }}
+      <small>{% if c.problem %}<span class="cb-bad-text"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ t(line_problems[c.problem][0], line_problems[c.problem][1]) }}{% if c.problem == 'price_changed' %} (৳{{ num(c.price_today) }}){% endif %}{% if c.problem == 'no_stock' %} ({{ t('আছে', 'in stock') }} {{ num(c.stock_now) }}){% endif %}</span>{% else %}<i class="fa-solid fa-check" aria-hidden="true"></i> {{ t('এখনো পাওয়া যায়, একই দাম', 'Still available, same price') }}{% endif %}</small></div></li>{% endfor %}</ul>
+  {% if 'orders' in admin.perms and 'verify' in o.next %}
+  <form class="cb-form" method="post" action="/admin-orders/{{ o.order_number }}/step" style="margin-top:12px">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="step" value="verify">
+    <label class="cb-check"><input type="checkbox" name="called" value="1" required><span>{{ t('আমি ক্রেতাকে ফোন করেছি; তিনি অর্ডার ও ঠিকানা নিশ্চিত করেছেন।', 'I phoned the buyer and they confirmed the order and the address.') }}</span></label>
+    <div class="cb-field"><label for="vnote">{{ t('নোট (ইচ্ছামতো, যেমন কখন ফোন করা হয়েছে)', 'Note (optional, e.g. when you called)') }}</label>
+      <input class="cb-input" id="vnote" name="reason" maxlength="300"></div>
+    <button class="cb-btn cb-btn-main" type="submit"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{ t('নিশ্চিত করে কৃষকের কাছে পাঠান', 'Confirm and send to the farmers') }}</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
 <section class="cb-box"><h2>{{ t('কৃষক অনুযায়ী আইটেম', 'Items by farmer') }}</h2>
   <p class="cb-hint">{{ t('কৃষকের ধাপ: pending → accepted (নিশ্চিত) → packed (ডেলিভারির জন্য প্রস্তুত) → handed_over (পাঠানো)। এগুলো কৃষক নিজে দেন।', "Farmer steps: pending → accepted (confirmed) → packed (ready for delivery) → handed_over (out for delivery). Farmers set these themselves.") }}</p>
+  {% if not o.order_items and o.status == 'pending_confirmation' %}<p class="cb-hint">{{ t('ফোনে নিশ্চিত হওয়ার পর আইটেমগুলো কৃষকের কাছে যাবে।', 'The items go to the farmers after the phone check.') }}</p>{% endif %}
   <ul class="cb-list">{% for i in o.order_items %}
     <li class="cb-row"><div><b>{{ i.title }}</b> · {{ num(i.quantity) }} {{ i.unit }} × ৳{{ num(i.unit_price) }} = ৳{{ num(i.line_total) }}
       <small><a href="/admin/farmers/{{ i.farmer_id }}">{{ i.farmer_name }}</a> · {{ i.farmer_phone }} · <b>{{ i.farmer_status }}</b>{% if i.stock_deducted %} · {{ t('স্টক থেকে কাটা', 'stock taken') }}{% endif %}{% if i.ledger_net %} · {{ t('কৃষকের হিসাবে', 'farmer ledger') }} ৳{{ num(i.ledger_net) }}{% endif %}</small></div></li>{% endfor %}</ul>

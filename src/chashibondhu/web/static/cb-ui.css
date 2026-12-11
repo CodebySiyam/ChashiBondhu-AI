@@ -268,3 +268,27 @@ details.cb-fs-more[open] summary::before { content: "\2212"; }
 }
 .cb-cats-center .cb-cat { min-height: 52px; padding: 0 18px; font-size: 17px; }
 @media (min-width: 760px) { .cb-demo-chips { flex-direction: row; flex-wrap: wrap; } }
+
+
+/* ===================== UI-4: guest checkout, tracking link, admin phone check (2026-12) ===================== */
+.cb-guest-note { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 6px; padding: 12px 14px; border-radius: 12px;
+  background: var(--cb-soft); color: var(--cb-ink); font-size: 17px; line-height: 1.5; }
+.cb-guest-note > i { margin-top: 4px; color: var(--cb-paddy); }
+.cb-guest-links { margin: 6px 0 0; font-size: 16px; color: var(--cb-ink-2); }
+.cb-guest-links a { color: var(--cb-paddy); font-weight: 700; }
+.cb-guest-box { margin: 0 0 18px; padding: 14px 16px; border-radius: 14px; background: var(--cb-surface);
+  border: 2px solid var(--cb-action); color: var(--cb-ink); }
+.cb-guest-box p { margin: 0 0 8px; }
+.cb-guest-box ul { margin: 0 0 8px; padding-left: 22px; }
+.cb-guest-box li { margin-bottom: 4px; }
+.cb-guest-box .cb-input { font-size: 16px; }
+.cb-track-status { display: flex; gap: 14px; align-items: flex-start; margin: 14px 0 18px; padding: 16px 18px; border-radius: 14px;
+  background: var(--cb-soft); border: 2px solid var(--cb-action); color: var(--cb-ink); }
+.cb-track-status > i { font-size: 26px; margin-top: 2px; color: var(--cb-paddy); }
+.cb-track-status b { font-size: 20px; }
+.cb-track-status p { margin: 4px 0 0; color: var(--cb-ink-2); }
+.cb-track-status.st-cancelled { background: var(--cb-bad-bg); border-color: var(--cb-bad); }
+.cb-track-status.st-cancelled > i { color: var(--cb-bad); }
+.cb-gitems small { display: block; }
+.cb-verify { border: 2px solid var(--cb-action); }
+.cb-verify h2 { display: flex; gap: 10px; align-items: center; }

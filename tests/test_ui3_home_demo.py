@@ -336,7 +336,9 @@ def test_demo_is_not_behind_the_api_key_paths():
 
 
 def test_cache_versions_bumped():
+    """UI-3 changed cb-ui.css: its version (and the offline cache name) went up and stay in step (later phases bump more)."""
     base = (WEB / "templates" / "base.html").read_text(encoding="utf-8")
     sw = (WEB / "static" / "sw.js").read_text(encoding="utf-8")
-    assert "/static/cb-ui.css?v=4" in base and "/static/cb-ui.css?v=4" in sw
-    assert 'const SHELL = "cb-shell-v4";' in sw
+    v = int(re.search(r"/static/cb-ui\.css\?v=(\d+)", base).group(1))
+    assert v >= 4 and f"/static/cb-ui.css?v={v}" in sw
+    assert int(re.search(r'const SHELL = "cb-shell-v(\d+)";', sw).group(1)) >= 4

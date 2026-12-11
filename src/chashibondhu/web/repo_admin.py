@@ -274,6 +274,7 @@ def dashboard_numbers() -> dict:
                (SELECT count(*) FROM listings WHERE moderated_at IS NOT NULL) AS moderated,
                (SELECT count(*) FROM orders) AS orders,
                (SELECT count(*) FROM orders WHERE status IN ('pending', 'confirmed', 'shipped')) AS orders_open,
+               (SELECT count(*) FROM orders WHERE status = 'pending_confirmation') AS orders_awaiting,
                (SELECT count(*) FROM orders WHERE status = 'delivered') AS orders_done,
                (SELECT count(*) FROM orders WHERE status = 'cancelled') AS orders_cancelled,
                (SELECT COALESCE(sum(total), 0) FROM orders WHERE status = 'delivered') AS sales_delivered,

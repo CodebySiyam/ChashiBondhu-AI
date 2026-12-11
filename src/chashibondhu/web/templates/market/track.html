@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% import "farmer/_labels.html" as L %}
+{% block title %}{{ o.order_number }} — চাষীবন্ধু{% endblock %}
+{% block head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% set ST = {
+  'pending_confirmation': ('fa-hourglass-half', 'ফোনে নিশ্চিতের অপেক্ষায়', 'Waiting for our phone call', 'আমাদের টিম আপনাকে ফোন করে অর্ডার ও ঠিকানা নিশ্চিত করবে। নিশ্চিত হওয়ার আগে অর্ডার কৃষকের কাছে যায় না।', 'Our team will call you to confirm the order and the address. The order goes to the farmer only after that call.'),
+  'pending': ('fa-circle-check', 'ফোনে নিশ্চিত হয়েছে', 'Confirmed by phone', 'অর্ডার কৃষকের কাছে পাঠানো হয়েছে। কৃষক নিশ্চিত করলে এখানে দেখা যাবে।', 'The order has been sent to the farmer. You will see here when the farmer confirms it.'),
+  'confirmed': ('fa-circle-check', 'কৃষক নিশ্চিত করেছেন', 'Confirmed by the farmer', 'পণ্য প্রস্তুত হচ্ছে।', 'Your products are being prepared.'),
+  'shipped': ('fa-truck-fast', 'পাঠানো হয়েছে', 'On the way', 'পণ্য হাতে পেয়ে টাকা দিন (ক্যাশ অন ডেলিভারি)।', 'Pay when you receive the products (cash on delivery).'),
+  'delivered': ('fa-circle-check', 'ডেলিভারি সম্পন্ন', 'Delivered', 'চাষীবন্ধু থেকে কেনার জন্য ধন্যবাদ।', 'Thank you for buying on ChashiBondhu.'),
+  'cancelled': ('fa-ban', 'অর্ডার বাতিল হয়েছে', 'Order cancelled', 'এই অর্ডারে আর কিছু হবে না। চাইলে নতুন করে অর্ডার দিতে পারেন।', 'Nothing more will happen with this order. You can place a new order any time.')} %}
+{% set IS = {'pending': ('কৃষকের নিশ্চয়তার অপেক্ষা', 'Waiting for the farmer'), 'accepted': ('কৃষক নিশ্চিত করেছেন', 'Confirmed by the farmer'), 'packed': ('ডেলিভারির জন্য প্রস্তুত', 'Ready for delivery'), 'handed_over': ('পাঠানো হয়েছে', 'Out for delivery'), 'rejected': ('কৃষক দিতে পারছেন না', 'The farmer cannot supply this')} %}
+{% set S = ST.get(o.status, ST['pending']) %}
+{% block content %}
+<div class="cb-wrap" style="padding-top:20px">
+  <p class="cb-hint" style="margin:0">{{ t('অতিথি অর্ডার', 'Guest order') }}</p>
+  <h1 style="margin-top:4px">{{ t('অর্ডার', 'Order') }} {{ o.order_number }}</h1>
+
+  <section class="cb-track-status st-{{ o.status }}" aria-live="polite">
+    <i class="fa-solid {{ S[0] }}" aria-hidden="true"></i>
+    <div><b>{{ t(S[1], S[2]) }}</b><p>{{ t(S[3], S[4]) }}</p></div>
+  </section>
+
+  <section class="cb-guest-box">
+    <p><b><i class="fa-solid fa-link" aria-hidden="true"></i> {{ t('এই লিংকটি সংরক্ষণ করুন', 'Save this link') }}</b></p>
+    <p>{{ t('অ্যাকাউন্ট ছাড়া এই লিংকেই অর্ডারের অবস্থা দেখা যায়। লিংকটি অন্য কাউকে দেবেন না।', 'Without an account, this link is the only way to see your order. Do not share it.') }}</p>
+    <label class="cb-sr" for="trackLink">{{ t('অর্ডারের লিংক', 'Order link') }}</label>
+    <input class="cb-input" id="trackLink" readonly value="{{ request.url }}" onfocus="this.select()">
+  </section>
+
+  <div class="cb-cols">
+    <section class="cb-box">
+      <h2>{{ t('পণ্য', 'Products') }}</h2>
+      <ul class="cb-list cb-gitems">{% for i in o['items'] %}{% set U = L.UN.get(i.unit, (i.unit, i.unit)) %}
+        <li class="cb-row"><div><b>{{ i.title }}</b>
+          <small>{{ num(i.quantity) }} {{ t(U[0], U[1]) }} × ৳{{ num(i.unit_price) }}</small>
+          {% if i.farmer_status %}<small>{{ t(IS[i.farmer_status][0], IS[i.farmer_status][1]) }}</small>{% endif %}</div>
+          <b>৳{{ num(i.line_total) }}</b></li>{% endfor %}</ul>
+      <dl class="cb-pv" style="margin-top:12px">
+        <dt>{{ t('পণ্যের দাম', 'Subtotal') }}</dt><dd>৳{{ num(o.subtotal) }}</dd>
+        <dt>{{ t('ডেলিভারি চার্জ', 'Delivery charge') }}</dt><dd>৳{{ num(o.delivery_fee) }}</dd>
+        <dt><b>{{ t('মোট', 'Total') }}</b></dt><dd><b>৳{{ num(o.total) }}</b></dd>
+        <dt>{{ t('টাকা দেওয়া', 'Payment') }}</dt><dd>{{ t('ক্যাশ অন ডেলিভারি', 'Cash on delivery') }}</dd>
+      </dl>
+    </section>
+    <aside class="cb-box">
+      <h2>{{ t('ডেলিভারি', 'Delivery') }}</h2>
+      <dl class="cb-pv">
+        <dt>{{ t('নাম', 'Name') }}</dt><dd>{{ o.guest_name }}</dd>
+        <dt>{{ t('মোবাইল', 'Mobile') }}</dt><dd>{{ phone_masked }}</dd>
+        <dt>{{ t('ঠিকানা', 'Address') }}</dt><dd style="white-space:pre-line">{{ o.delivery_address }}</dd>
+        {% if o.note %}<dt>{{ t('নোট', 'Note') }}</dt><dd>{{ o.note }}</dd>{% endif %}
+        <dt>{{ t('অর্ডারের সময়', 'Ordered at') }}</dt><dd>{{ (o.created_at|string)[:16] }}</dd>
+      </dl>
+      {% if o.status == 'pending_confirmation' %}
+      <form method="post" action="/order/track/{{ secret }}/cancel" style="margin-top:14px" data-confirm-bn="অর্ডারটি বাতিল করবেন?" data-confirm-en="Cancel this order?">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="cb-btn cb-btn-line" type="submit"><i class="fa-solid fa-ban" aria-hidden="true"></i>{{ t('অর্ডার বাতিল করুন', 'Cancel the order') }}</button>
+      </form>
+      {% endif %}
+    </aside>
+  </div>
+  <p class="cb-guest-links" style="margin-top:18px"><a href="/market">{{ t('বাজারে ফিরে যান', 'Back to the market') }}</a> · <a href="/register?as=customer">{{ t('ক্রেতা অ্যাকাউন্ট খুলুন', 'Create a customer account') }}</a></p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/farmer.js?v=2"></script>{% endblock %}

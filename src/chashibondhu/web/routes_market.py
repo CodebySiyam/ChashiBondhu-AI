@@ -1,13 +1,16 @@
-"""Marketplace (public browsing) + cart + checkout (customers only).
+"""Marketplace (public browsing) + cart + checkout.
 
 /market                 search, filters, two sections (fresh products / tools & equipment)
 /market/suggest         autocomplete JSON (only words that match real active listings)
 /market/{id}            product details + related products
-/cart, /checkout        customers; prices and stock are always re-checked on the server
+/cart, /checkout        customers (cart in the database) and guests (UI-4: cart in the signed session, order waits
+                        for an admin's phone check, see repo_guest.py); farmers and admins cannot buy.
+                        Prices and stock are always re-checked on the server.
 """
 from __future__ import annotations
 
 import os
+import re
 import secrets
 from decimal import Decimal
 from typing import Annotated
@@ -15,8 +18,9 @@ from typing import Annotated
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 
-from chashibondhu.web import repo
+from chashibondhu.web import repo, repo_auth, repo_guest
 from chashibondhu.web.deps import check_csrf, crop_ids, current_user, flash, render, require_any_role
+from chashibondhu.web.identity import new_link_token, rate_key, token_hash
 from chashibondhu.web.phone import normalize_phone
 from chashibondhu.web.routes_farmer import CATEGORIES
 from chashibondhu.web.routes_public import parse_decimal
@@ -32,7 +36,12 @@ PROBLEM_MSG = {
     "no_stock": ("এত পরিমাণ নেই", "not enough stock"),
     "own": ("নিজের পণ্য কেনা যায় না", "you cannot buy your own product"),
     "empty": ("কার্ট খালি", "the cart is empty"),
+    "full": ("কার্টে সর্বোচ্চ ২০টি পণ্য রাখা যায়", "a cart can hold up to 20 products"),
+    "price_changed": ("দাম বদলেছে", "the price has changed"),
 }
+GUEST_CART, GUEST_ORDERS = "gcart", "guest_orders"       # session keys (the session cookie is signed)
+GUEST_CART_MAX = 20
+GUEST_ORDERS_PER_IP_DAY = 10                             # guest orders one IP address may place in 24 hours
 
 
 def delivery_fee() -> Decimal:
@@ -109,17 +118,62 @@ def product_page(request: Request, listing_id: int):
     return render(request, "market/product.html", {
         "item": item, "related": repo.related_listings(item), "x": extras,
         "in_compare": item["id"] in (request.session.get("compare") or []),
-        "can_buy": is_customer, "active": "market"})
+        "can_buy": is_customer, "guest_buy": user is None, "active": "market"})
 
 
 # ================================================================ cart
+def _buyer(request: Request) -> tuple[str, dict | None]:
+    """("customer", user) or ("guest", None). Farmers and admins get 403, as before."""
+    if current_user(request) is None:
+        return "guest", None
+    return "customer", require_any_role(request, BUYER)
+
+
+def guest_cart(request: Request) -> dict[int, Decimal]:
+    """The guest cart from the session: {listing_id: quantity}. Anything broken is dropped, never trusted."""
+    raw = request.session.get(GUEST_CART)
+    out: dict[int, Decimal] = {}
+    if isinstance(raw, dict):
+        for k, v in list(raw.items())[:GUEST_CART_MAX]:
+            try:
+                lid, q = int(k), Decimal(str(v))
+                if lid > 0 and q > 0:
+                    out[lid] = q
+            except (ValueError, ArithmeticError):
+                continue
+    return out
+
+
+def _save_guest_cart(request: Request, cart: dict[int, Decimal]) -> None:
+    if cart:
+        request.session[GUEST_CART] = {str(k): str(v) for k, v in cart.items()}
+    else:
+        request.session.pop(GUEST_CART, None)
+
+
+def _guest_set(request: Request, listing_id: int, qty: Decimal, add: bool = False) -> str:
+    cart = guest_cart(request)
+    if listing_id not in cart and len(cart) >= GUEST_CART_MAX:
+        return "full"
+    want = qty + cart.get(listing_id, Decimal("0")) if add else qty
+    res = repo_guest.check_line(listing_id, want)
+    if res == "ok":
+        cart[listing_id] = want
+        _save_guest_cart(request, cart)
+    return res
+
+
 @router.post("/cart/add")
 def cart_add(request: Request, listing_id: Annotated[int, Form()], qty: Annotated[str, Form()],
              csrf: Annotated[str, Form()] = ""):
-    user = require_any_role(request, BUYER)
+    kind, user = _buyer(request)
     check_csrf(request, csrf)
     q = _num(qty)
-    res = repo.cart_set(user["id"], listing_id, q, add=True) if q and q > 0 else "below_min"
+    if not (q and q > 0):
+        res = "below_min"
+    else:
+        res = repo.cart_set(user["id"], listing_id, q, add=True) if kind == "customer" else \
+            _guest_set(request, listing_id, q, add=True)
     if res == "ok":
         flash(request, "ok", "কার্টে যোগ হয়েছে।", "Added to cart.")
         return RedirectResponse("/cart", status_code=303)
@@ -130,10 +184,15 @@ def cart_add(request: Request, listing_id: Annotated[int, Form()], qty: Annotate
 @router.post("/cart/update")
 def cart_update(request: Request, listing_id: Annotated[int, Form()], qty: Annotated[str, Form()],
                 csrf: Annotated[str, Form()] = ""):
-    user = require_any_role(request, BUYER)
+    kind, user = _buyer(request)
     check_csrf(request, csrf)
     q = _num(qty)
-    res = repo.cart_set(user["id"], listing_id, q) if q and q > 0 else "below_min"
+    if not (q and q > 0):
+        res = "below_min"
+    elif kind == "customer":
+        res = repo.cart_set(user["id"], listing_id, q)
+    else:
+        res = _guest_set(request, listing_id, q) if listing_id in guest_cart(request) else "unavailable"
     if res != "ok":
         flash(request, "bad", *PROBLEM_MSG.get(res, PROBLEM_MSG["unavailable"]))
     return RedirectResponse("/cart", status_code=303)
@@ -141,14 +200,18 @@ def cart_update(request: Request, listing_id: Annotated[int, Form()], qty: Annot
 
 @router.post("/cart/remove")
 def cart_remove(request: Request, listing_id: Annotated[int, Form()], csrf: Annotated[str, Form()] = ""):
-    user = require_any_role(request, BUYER)
+    kind, user = _buyer(request)
     check_csrf(request, csrf)
-    repo.cart_remove(user["id"], listing_id)
+    if kind == "customer":
+        repo.cart_remove(user["id"], listing_id)
+    else:
+        cart = guest_cart(request)
+        cart.pop(listing_id, None)
+        _save_guest_cart(request, cart)
     return RedirectResponse("/cart", status_code=303)
 
 
-def _cart_view(user_id: int) -> dict:
-    lines = repo.cart(user_id)
+def _view(lines: list[dict]) -> dict:
     for ln in lines:
         ln["problem"] = repo.line_problem(ln, ln["want"])
         ln["line_total"] = (ln["price_now"] * ln["want"]).quantize(Decimal("0.01"))
@@ -160,21 +223,44 @@ def _cart_view(user_id: int) -> dict:
             "blocked": any(ln["problem"] for ln in lines), "farmers": len({ln["farmer_id"] for ln in lines})}
 
 
+def _cart_view(user_id: int) -> dict:
+    return _view(repo.cart(user_id))
+
+
+def _guest_view(request: Request) -> dict:
+    cart = guest_cart(request)
+    lines = repo_guest.cart_lines(cart)
+    if len(lines) < len(cart):                       # a product was deleted: drop it from the session cart
+        _save_guest_cart(request, {ln["id"]: cart[ln["id"]] for ln in lines})
+    return {**_view(lines), "guest": True, "my_guest_orders": guest_orders(request)}
+
+
+def guest_orders(request: Request) -> list[dict]:
+    """This browser's recent guest orders (number + secret link), newest first."""
+    raw = request.session.get(GUEST_ORDERS)
+    out = []
+    for x in raw if isinstance(raw, list) else []:
+        if isinstance(x, list) and len(x) == 2 and all(isinstance(v, str) for v in x) and TRACK_RE.fullmatch(x[1]):
+            out.append({"number": x[0][:20], "link": f"/order/track/{x[1]}"})
+    return out[:5]
+
+
 @router.get("/cart")
 def cart_page(request: Request):
-    user = require_any_role(request, BUYER)
-    return render(request, "market/cart.html", {**_cart_view(user["id"]), "active": "cart"})
+    kind, user = _buyer(request)
+    view = _cart_view(user["id"]) if kind == "customer" else _guest_view(request)
+    return render(request, "market/cart.html", {**view, "active": "cart"})
 
 
 @router.get("/checkout")
 def checkout_page(request: Request):
-    user = require_any_role(request, BUYER)
-    view = _cart_view(user["id"])
+    kind, user = _buyer(request)
+    view = _cart_view(user["id"]) if kind == "customer" else _guest_view(request)
     if not view["lines"]:
         return RedirectResponse("/cart", status_code=303)
     token = secrets.token_urlsafe(16)
     request.session["checkout_token"] = token          # one order per checkout page (double click safe)
-    me = repo.get_customer(user["id"]) or {}
+    me = (repo.get_customer(user["id"]) or {}) if kind == "customer" else {}
     return render(request, "market/checkout.html", {**view, "me": me, "token": token, "active": "cart"})
 
 
@@ -183,26 +269,30 @@ def checkout_submit(request: Request, delivery_address: Annotated[str, Form()], 
                     full_name: Annotated[str, Form()] = "", note: Annotated[str, Form()] = "",
                     payment: Annotated[str, Form()] = "cod", token: Annotated[str, Form()] = "",
                     csrf: Annotated[str, Form()] = ""):
-    user = require_any_role(request, BUYER)
+    kind, user = _buyer(request)
     check_csrf(request, csrf)
     if not token or token != request.session.get("checkout_token"):
         flash(request, "bad", "এই অর্ডারটি আগেই জমা হয়েছে বা পাতাটি পুরনো। আমার অর্ডার দেখুন।",
               "This order was already sent or the page is old. Check My orders.")
-        return RedirectResponse("/customer/orders", status_code=303)
+        return RedirectResponse("/customer/orders" if kind == "customer" else "/cart", status_code=303)
     address = " ".join(delivery_address.split())[:300]
     norm = normalize_phone(phone)
+    name = " ".join(full_name.split())[:100]
     errors = []
+    if kind == "guest" and len(name) < 2:
+        errors.append(("আপনার নাম লিখুন।", "Write your name."))
     if len(address) < 5:
         errors.append(("ডেলিভারির ঠিকানা লিখুন (যেমন: লটাখোলা, দোহার, ঢাকা)।", "Write the delivery location (e.g. Lotakhole, Dohar, Dhaka)."))
     if not norm:
         errors.append(("সঠিক মোবাইল নম্বর দিন।", "Enter a valid mobile number."))
     if payment != "cod":                                 # only Cash on Delivery is live
         errors.append(("এখন শুধু ক্যাশ অন ডেলিভারি চালু আছে।", "Only Cash on Delivery is available now."))
-    name = " ".join(full_name.split())[:100]
     if errors:
         for e in errors:
             flash(request, "bad", *e)
         return RedirectResponse("/checkout", status_code=303)
+    if kind == "guest":
+        return _guest_checkout(request, name, address, norm, note.strip()[:500] or None)
     if 2 <= len(name) and name != user.get("name"):
         me = repo.get_customer(user["id"]) or {}
         repo.update_customer(user["id"], name, me.get("district_code"), me.get("upazila_code"), me.get("address"))
@@ -216,6 +306,45 @@ def checkout_submit(request: Request, delivery_address: Annotated[str, Form()], 
     request.session.pop("checkout_token", None)
     flash(request, "ok", f"অর্ডার হয়েছে! নম্বর: {result['order_number']}", f"Order placed! Number: {result['order_number']}")
     return RedirectResponse(f"/customer/orders/{result['order_number']}", status_code=303)
+
+
+TRACK_RE = re.compile(r"[A-Za-z0-9_-]{43}")
+
+
+def _client_ip(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
+def _guest_checkout(request: Request, name: str, address: str, phone: str, note: str | None):
+    """Guest order: waits for an admin's phone check before any farmer sees it (repo_guest.place_guest_order)."""
+    if not repo_auth.rate_hit(rate_key("guest_order_ip", _client_ip(request)), GUEST_ORDERS_PER_IP_DAY, 24 * 60):
+        flash(request, "bad", "আজ এই সংযোগ থেকে অনেক অর্ডার হয়েছে। কাল আবার চেষ্টা করুন বা ক্রেতা অ্যাকাউন্ট খুলুন।",
+              "Too many orders from this connection today. Try tomorrow or create a customer account.")
+        return RedirectResponse("/cart", status_code=303)
+    secret = new_link_token()
+    result = repo_guest.place_guest_order(guest_cart(request), name, phone, address, note, delivery_fee(),
+                                          token_hash(secret))
+    if not result["ok"]:
+        if result.get("duplicate"):
+            flash(request, "bad", f"এই অর্ডারটি আগেই জমা হয়েছে (নম্বর {result['duplicate']})। আমরা শীঘ্রই ফোন করব।",
+                  f"This order was already placed (number {result['duplicate']}). We will call you soon.")
+        elif result.get("limit") == "phone":
+            flash(request, "bad", "এই নম্বরে এখনো নিশ্চিত না হওয়া ৩টি অর্ডার আছে। আমরা ফোন করার পর আবার অর্ডার দিন।",
+                  "This number already has 3 orders waiting for our call. Please order again after we call.")
+        elif result.get("limit") == "busy":
+            flash(request, "bad", "এখন অনেক অর্ডার নিশ্চিতের অপেক্ষায় আছে। একটু পরে চেষ্টা করুন বা ক্রেতা অ্যাকাউন্ট খুলুন।",
+                  "Many orders are waiting for confirmation now. Try later or create a customer account.")
+        for title, why in result.get("problems") or []:
+            bn, en = PROBLEM_MSG.get(why, PROBLEM_MSG["unavailable"])
+            flash(request, "bad", f"{title}: {bn}" if title else bn, f"{title}: {en}" if title else en)
+        return RedirectResponse("/cart", status_code=303)
+    request.session.pop("checkout_token", None)
+    request.session.pop(GUEST_CART, None)
+    older = [x for x in (request.session.get(GUEST_ORDERS) or []) if isinstance(x, list)]
+    request.session[GUEST_ORDERS] = ([[result["order_number"], secret]] + older)[:5]
+    flash(request, "ok", f"অর্ডার জমা হয়েছে! নম্বর: {result['order_number']}। আমাদের টিম ফোন করে নিশ্চিত করবে।",
+          f"Order received! Number: {result['order_number']}. Our team will call you to confirm it.")
+    return RedirectResponse(f"/order/track/{secret}", status_code=303)
 
 
 # Phase B1 (saved items, favourite farmers, alerts, reviews, farmer page) lives in routes_market_b1.py
@@ -232,3 +361,8 @@ router.include_router(_b2_router)
 from chashibondhu.web.routes_shop_ai import router as _shop_ai_router  # noqa: E402
 
 router.include_router(_shop_ai_router)
+
+# UI-4: guest order tracking link lives in routes_guest.py
+from chashibondhu.web.routes_guest import router as _guest_router  # noqa: E402
+
+router.include_router(_guest_router)

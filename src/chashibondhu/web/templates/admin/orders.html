@@ -5,7 +5,7 @@
 <form class="cb-form" method="get" style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end">
   <div class="cb-field"><label for="q">{{ t('অর্ডার নম্বর / ক্রেতা / ফোন', 'Order no. / customer / phone') }}</label><input class="cb-input" id="q" name="q" value="{{ f.q }}"></div>
   <div class="cb-field"><label for="status">{{ t('অবস্থা', 'Status') }}</label><select class="cb-select" id="status" name="status"><option value="" data-en="{{ 'All' }}">{{ 'সব' }}</option>
-    {% for s in ('pending', 'confirmed', 'shipped', 'delivered', 'cancelled') %}<option value="{{ s }}"{% if f.status == s %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    {% for s in statuses %}<option value="{{ s }}"{% if f.status == s %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
   <div class="cb-field"><label for="payment">{{ t('পেমেন্ট', 'Payment') }}</label><select class="cb-select" id="payment" name="payment"><option value="" data-en="{{ 'All' }}">{{ 'সব' }}</option>
     {% for s in ('unpaid', 'paid', 'refunded') %}<option value="{{ s }}"{% if f.payment == s %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
   <div class="cb-field"><label for="from">{{ t('থেকে', 'From') }}</label><input class="cb-input" type="date" id="from" name="from" value="{{ f['from'] }}"></div>
@@ -18,8 +18,8 @@
   <thead><tr><th scope="col">{{ t('অর্ডার', 'Order') }}</th><th scope="col">{{ t('তারিখ', 'Date') }}</th><th scope="col">{{ t('ক্রেতা', 'Customer') }}</th><th scope="col">{{ t('কৃষক / আইটেম', 'Farmers / items') }}</th><th scope="col">{{ t('মোট', 'Total') }}</th><th scope="col">{{ t('অবস্থা', 'Status') }}</th><th scope="col">{{ t('পেমেন্ট', 'Payment') }}</th></tr></thead>
   <tbody>{% for o in rows %}
     <tr><td><a href="/admin-orders/{{ o.order_number }}">{{ o.order_number }}</a></td><td>{{ o.created_at.strftime('%Y-%m-%d') }}</td>
-      <td><a href="/admin/consumers/{{ o.customer_id }}">{{ o.customer_name }}</a></td><td>{{ num(o.farmers) }} / {{ num(o.items) }}</td>
-      <td>৳{{ num(o.total) }}</td><td>{{ o.status }}</td><td>{{ o.payment_method|upper }} · {{ o.payment_status }}</td></tr>
+      <td>{% if o.guest %}{{ o.customer_name }} <span class="cb-pill">{{ t('অতিথি', 'Guest') }}</span>{% else %}<a href="/admin/consumers/{{ o.customer_id }}">{{ o.customer_name }}</a>{% endif %}</td><td>{{ num(o.farmers) }} / {{ num(o.items) }}</td>
+      <td>৳{{ num(o.total) }}</td><td>{% if o.status == 'pending_confirmation' %}<b>{{ t('ফোনে নিশ্চিত বাকি', 'Needs phone check') }}</b>{% else %}{{ o.status }}{% endif %}</td><td>{{ o.payment_method|upper }} · {{ o.payment_status }}</td></tr>
   {% else %}<tr><td colspan="7" class="cb-hint">{{ t('কোনো অর্ডার নেই।', 'No orders.') }}</td></tr>{% endfor %}</tbody>
 </table></div>
 {% include "admin/_pager.html" %}

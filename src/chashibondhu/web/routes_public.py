@@ -147,7 +147,10 @@ def login_submit(request: Request, password: Annotated[str, Form()], phone: Anno
         return render(request, page, {"error": error, "phone": phone, "email": email, "next": next,
                                       "as_role": role}, status_code=400)
     repo.record_login(user["id"], ok=True)
+    guest_cart = request.session.get("gcart") if role == "customer" else None    # UI-4: keep what a guest added
     login_session(request, user)
+    if guest_cart:
+        _merge_guest_cart(int(user["id"]), guest_cart)
     if role == "admin":
         _admin_audit(user["id"], "admin.login", user["id"])
     if legacy:
@@ -158,6 +161,18 @@ def login_submit(request: Request, password: Annotated[str, Form()], phone: Anno
     flash(request, "ok", f"স্বাগতম, {user['full_name']}!", f"Welcome, {user['full_name']}!")
     target = next if next.startswith("/") and not next.startswith("//") else home_for(user)
     return RedirectResponse(target, status_code=303)
+
+
+def _merge_guest_cart(customer_id: int, raw) -> None:
+    """After a customer logs in, the products they added as a guest go into their account cart (checked again).
+    A product that cannot be added any more is skipped; the login itself never fails because of the cart."""
+    if not isinstance(raw, dict):
+        return
+    for k, v in list(raw.items())[:20]:
+        try:
+            repo.cart_set(customer_id, int(k), Decimal(str(v)), add=True)
+        except Exception:  # noqa: BLE001
+            continue
 
 
 def _admin_audit(actor_id, action: str, target_id, result: str = "ok") -> None:

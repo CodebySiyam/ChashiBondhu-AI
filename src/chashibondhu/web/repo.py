@@ -226,13 +226,14 @@ ORDER_PERIODS = {"today": "1 day", "week": "7 days", "month": "30 days"}
 
 
 def farmer_order_items(farmer_id: int, period: str = "all") -> list[dict]:
-    """Only THIS farmer's items. Customer phone/address are shown only after the farmer confirms."""
+    """Only THIS farmer's items. Customer phone/address are shown only after the farmer confirms.
+    Guest orders (UI-4) have order_items only after an admin verified them by phone, so they appear only then."""
     sql = ("SELECT oi.*, o.order_number, o.status AS order_status, o.payment_status, o.payment_method, "
-           "o.created_at, u.full_name AS customer_name, "
+           "o.created_at, COALESCE(u.full_name, o.guest_name) AS customer_name, "
            "CASE WHEN oi.farmer_status IN ('accepted', 'packed', 'handed_over') THEN o.delivery_address END "
            "AS delivery_address, "
            "CASE WHEN oi.farmer_status IN ('accepted', 'packed', 'handed_over') THEN o.phone END AS customer_phone "
-           "FROM order_items oi JOIN orders o ON o.id = oi.order_id JOIN users u ON u.id = o.customer_id "
+           "FROM order_items oi JOIN orders o ON o.id = oi.order_id LEFT JOIN users u ON u.id = o.customer_id "
            "WHERE oi.farmer_id = %s")
     params: list = [farmer_id]
     if period in ORDER_PERIODS:

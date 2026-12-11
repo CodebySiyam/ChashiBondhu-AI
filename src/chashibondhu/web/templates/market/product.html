@@ -32,7 +32,7 @@
           <span>{{ t('ক্রেতা অ্যাকাউন্ট থেকে "আমার চাহিদা"-তে আগাম চাহিদা দিতে পারেন।', 'Customers can add an advance request in "My buying requests".') }}</span></div></div>
         {% elif item.quantity <= 0 %}
         <div class="cb-empty-box" style="padding:16px">{{ t('স্টক শেষ।', 'Out of stock.') }}</div>
-        {% elif can_buy %}
+        {% elif can_buy or guest_buy %}
         <form class="cb-buy" method="post" action="/cart/add">
           <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="listing_id" value="{{ item.id }}">
           <label for="qty">{{ t('পরিমাণ', 'Quantity') }} ({{ t(U[0], U[1]) }})</label>
@@ -60,8 +60,9 @@
         {% elif user %}
         <p class="cb-hint">{{ t('কিনতে ক্রেতা অ্যাকাউন্ট লাগবে।', 'Buying needs a customer account.') }}</p>
         {% else %}
-        <a class="cb-btn cb-btn-main" href="/login?as=customer&next=/market/{{ item.id }}"><i class="fa-solid fa-right-to-bracket"></i>{{ t('কিনতে লগইন করুন', 'Log in to buy') }}</a>
-        <a class="cb-btn cb-btn-line" href="/register/customer">{{ t('নতুন ক্রেতা অ্যাকাউন্ট', 'New customer account') }}</a>
+        {# UI-4: a guest can order without an account; our team phones to confirm before any farmer sees it #}
+        <p class="cb-guest-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>{{ t('অ্যাকাউন্ট ছাড়াই অর্ডার দিতে পারবেন। অর্ডারের পর আমাদের টিম ফোন করে নিশ্চিত করবে।', 'You can order without an account. After you order, our team will call you to confirm it.') }}</span></p>
+        <p class="cb-guest-links"><a href="/login?as=customer&next=/market/{{ item.id }}">{{ t('ক্রেতা অ্যাকাউন্টে লগইন', 'Log in to a customer account') }}</a> · <a href="/register?as=customer">{{ t('নতুন ক্রেতা অ্যাকাউন্ট', 'New customer account') }}</a></p>
         {% endif %}
       </div>
     </div>

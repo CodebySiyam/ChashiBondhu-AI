@@ -9,18 +9,29 @@ from typing import Annotated
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse, Response
 
-from chashibondhu.web import repo_admin as ra, repo_admin_a2 as r2
+from chashibondhu.web import repo_admin as ra, repo_admin_a2 as r2, repo_guest
 from chashibondhu.web.deps import check_csrf, flash, render
 from chashibondhu.web.routes_admin import _ctx, _int, _page, _reason, _say, require_perm
 
 router = APIRouter(include_in_schema=False)
 MSG = {"not_allowed": ("এই অবস্থায় এটা করা যায় না। পাতাটি আবার খুলে দেখুন।",
-                       "This cannot be done in the current state. Reload the page and check.")}
+                       "This cannot be done in the current state. Reload the page and check."),
+       "not_called": ("আগে ক্রেতাকে ফোন করে নিশ্চিত হোন, তারপর টিক দিন।",
+                      "First phone the buyer and confirm, then tick the box."),
+       "verified": ("ফোনে নিশ্চিত হয়েছে। অর্ডার এখন কৃষকের কাছে গেছে।",
+                    "Confirmed by phone. The order has now gone to the farmers.")}
+ORDER_STATUSES = ("pending_confirmation", "pending", "confirmed", "shipped", "delivered", "cancelled")
+LINE_PROBLEMS = {"unavailable": ("পণ্যটি আর বিক্রি হচ্ছে না", "no longer for sale"),
+                 "preorder": ("আগাম ফসল, এখন বিক্রি হয় না", "pre-harvest, not for sale now"),
+                 "below_min": ("সর্বনিম্ন অর্ডারের চেয়ে কম", "below the minimum order"),
+                 "no_stock": ("এত পরিমাণ স্টকে নেই", "not enough stock"),
+                 "price_changed": ("কৃষক দাম বদলেছেন", "the farmer changed the price"),
+                 "empty": ("অর্ডারে কোনো পণ্য নেই", "the order has no products")}
 
 
 def _say2(request: Request, code: str) -> None:
     if code in MSG:
-        flash(request, "bad", *MSG[code])
+        flash(request, "ok" if code == "verified" else "bad", *MSG[code])
     else:
         _say(request, code)
 
@@ -38,13 +49,13 @@ def orders_page(request: Request, page: str = "1"):
     admin = require_perm(request, "orders")
     p = request.query_params
     f = {"q": " ".join(str(p.get("q") or "").split())[:40],
-         "status": p.get("status") if p.get("status") in ("pending", "confirmed", "shipped", "delivered", "cancelled") else "",
+         "status": p.get("status") if p.get("status") in ORDER_STATUSES else "",
          "payment": p.get("payment") if p.get("payment") in ("unpaid", "paid", "refunded") else "",
          "farmer": _int(p.get("farmer")), "customer": _int(p.get("customer")),
          "from": _date(p.get("from")), "to": _date(p.get("to"))}
     rows, total = r2.order_list(f, _page(page))
     return render(request, "admin/orders.html", _ctx(admin, "orders", rows=rows, total=total, f=f, page=_page(page),
-                                                     page_size=ra.PAGE))
+                                                     page_size=ra.PAGE, statuses=ORDER_STATUSES))
 
 
 @router.get("/admin-orders/{order_number}")
@@ -53,13 +64,14 @@ def order_page(request: Request, order_number: str):
     o = r2.order_detail(order_number)
     if not o:
         raise HTTPException(status_code=404)
-    return render(request, "admin/order_detail.html", _ctx(admin, "orders", o=o))
+    return render(request, "admin/order_detail.html", _ctx(admin, "orders", o=o, line_problems=LINE_PROBLEMS))
 
 
 @router.post("/admin-orders/{order_number}/step")
 def order_step(request: Request, order_number: str, step: Annotated[str, Form()],
-               reason: Annotated[str, Form()] = "", csrf: Annotated[str, Form()] = ""):
-    if step not in ("confirm", "ship", "deliver", "cancel", "paid", "refund"):
+               reason: Annotated[str, Form()] = "", csrf: Annotated[str, Form()] = "",
+               called: Annotated[str, Form()] = ""):
+    if step not in ("verify", "confirm", "ship", "deliver", "cancel", "paid", "refund"):
         raise HTTPException(status_code=400)
     admin = require_perm(request, "finance" if step in ("paid", "refund") else "orders")
     check_csrf(request, csrf)
@@ -67,13 +79,33 @@ def order_step(request: Request, order_number: str, step: Annotated[str, Form()]
     if not o:
         raise HTTPException(status_code=404)
     why = _reason(reason)
-    if step in ("cancel", "refund") and not why:
+    if step == "verify":
+        _verify(request, admin, o, called == "1", why)
+    elif step in ("cancel", "refund") and not why:
         _say(request, "reason")
     elif step in ("paid", "refund"):
         _say2(request, r2.payment_step(admin["id"], o["id"], step, why))
     else:
         _say2(request, r2.order_step(admin["id"], o["id"], step, why))
     return RedirectResponse(f"/admin-orders/{order_number}", status_code=303)
+
+
+def _verify(request: Request, admin: dict, o: dict, called: bool, note: str | None) -> None:
+    """UI-4: a guest order goes to the farmers only after an admin phoned the buyer and ticked the box."""
+    if not called:
+        _say2(request, "not_called")
+        return
+    res = repo_guest.verify_order(admin["id"], o["id"], note)
+    if res["ok"]:
+        _say2(request, "verified")
+    elif res.get("code") == "problems":
+        for title, why in res["problems"]:
+            bn, en = LINE_PROBLEMS.get(why, LINE_PROBLEMS["unavailable"])
+            flash(request, "bad", f"{title}: {bn}" if title else bn, f"{title}: {en}" if title else en)
+        flash(request, "bad", "এই অবস্থায় নিশ্চিত করা যায় না। ক্রেতাকে জানিয়ে বাতিল করুন, তিনি নতুন করে অর্ডার দিতে পারবেন।",
+              "It cannot be confirmed like this. Tell the buyer, cancel it, and they can order again.")
+    else:
+        _say2(request, "not_allowed")
 
 
 # ================================================================ finance

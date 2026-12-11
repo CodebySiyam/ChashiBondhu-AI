@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="/static/fonts/fonts.css?v=1">
 <link rel="stylesheet" href="/static/icons/icons.css?v=1">
 <link rel="stylesheet" href="/static/cb.css?v=8">
-<link rel="stylesheet" href="/static/cb-ui.css?v=4">
+<link rel="stylesheet" href="/static/cb-ui.css?v=5">
 <link rel="icon" type="image/png" href="/static/img/favicon.png">
 {% if user %}<meta name="csrf-token" content="{{ csrf }}"><meta name="cb-user" content="{{ user.id }}" data-role="{{ user.role }}">{% endif %}
 {% block head %}{% endblock %}
@@ -23,6 +23,7 @@
 <body class="cb-page cb-has-bottom {% block body_class %}{% endblock %}">
 {% set role = user.role if user else None %}
 {% set ai_ok = (not user) or role in ('farmer', 'admin') %}{# the farm assistant is for farmers + admins (server checks too) #}
+{% set gcart_n = ((request.session.get('gcart') or {})|length) if not user else 0 %}{# UI-4: guest cart in the session #}
 <a class="cb-skip" href="#main">{{ t('মূল অংশে যান', 'Skip to main content') }}</a>
 <header class="cb-nav" data-cb-nav>
   <div class="cb-nav-in">
@@ -31,7 +32,7 @@
       <li><a href="/"{% if active == 'home' %} aria-current="page"{% endif %}>{{ t('হোম', 'Home') }}</a></li>
       <li><a href="/market"{% if active == 'market' %} aria-current="page"{% endif %}>{{ t('বাজার', 'Market') }}</a></li>
       <li><a href="/articles"{% if active == 'articles' %} aria-current="page"{% endif %}>{{ t('কৃষি খবর', 'News') }}</a></li>
-      {% if role == 'customer' %}<li><a href="/cart"{% if active == 'cart' %} aria-current="page"{% endif %}><i class="fa-solid fa-cart-shopping"></i>{{ t('কার্ট', 'Cart') }}</a></li>{% endif %}
+      {% if role == 'customer' or gcart_n %}<li><a href="/cart"{% if active == 'cart' %} aria-current="page"{% endif %}><i class="fa-solid fa-cart-shopping"></i>{{ t('কার্ট', 'Cart') }}{% if gcart_n %} ({{ num(gcart_n) }}){% endif %}</a></li>{% endif %}
       {% if ai_ok %}<li><a class="cb-ai-link" href="/assistant"{% if active == 'ai' %} aria-current="page"{% endif %}><i class="fa-solid fa-wand-magic-sparkles"></i>{{ t('AI সহায়তা', 'AI help') }}</a></li>{% endif %}
       {% if role == 'farmer' %}
       <li><a href="/farmer"{% if active in ('dash','add','farm','listings','orders','earnings','prices','tips','complaints','profile','forecasts','drafts') %} aria-current="page"{% endif %}>{{ t('আমার খামার', 'My farm') }}</a></li>
@@ -78,6 +79,7 @@
   </div>
   <a href="/"><i class="fa-solid fa-house"></i>{{ t('হোম', 'Home') }}</a>
   <a href="/market"><i class="fa-solid fa-basket-shopping"></i>{{ t('বাজার', 'Market') }}</a>
+  {% if gcart_n %}<a href="/cart"><i class="fa-solid fa-cart-shopping"></i>{{ t('কার্ট', 'Cart') }} ({{ num(gcart_n) }})</a>{% endif %}
   <a href="/articles"><i class="fa-solid fa-newspaper"></i>{{ t('কৃষি লেখা ও খবর', 'Articles & news') }}</a>
   {% if ai_ok %}
   <a href="/assistant"><i class="fa-solid fa-wand-magic-sparkles"></i>{{ t('AI সহায়তা', 'AI help') }}</a>

@@ -11,6 +11,7 @@
 </section>
 <section class="cb-stats">
   <div class="cb-stat"><i class="fa-solid fa-receipt"></i><b>{{ num(n.orders) }}</b><span>{{ t('মোট অর্ডার', 'All orders') }}</span></div>
+  <a class="cb-stat warn" href="/admin-orders?status=pending_confirmation"><i class="fa-solid fa-phone"></i><b>{{ num(n.orders_awaiting or 0) }}</b><span>{{ t('অতিথি অর্ডার: ফোনে নিশ্চিত বাকি', 'Guest orders: phone check needed') }}</span></a>
   <a class="cb-stat warn" href="/admin-orders?status=pending"><i class="fa-solid fa-hourglass-half"></i><b>{{ num(n.orders_open) }}</b><span>{{ t('চলমান', 'Open') }}</span></a>
   <div class="cb-stat"><i class="fa-solid fa-circle-check"></i><b>{{ num(n.orders_done) }}</b><span>{{ t('ডেলিভারি হয়েছে', 'Delivered') }}</span></div>
   <div class="cb-stat"><i class="fa-solid fa-ban"></i><b>{{ num(n.orders_cancelled) }}</b><span>{{ t('বাতিল', 'Cancelled') }}</span></div>
