@@ -71,7 +71,10 @@ def home(request: Request, q: str = "", crop: str = "",
         counts = repo.public_counts()
     except Exception:  # noqa: BLE001 - home page still opens if the database is down
         listings, counts = [], None
-    return render(request, "home.html", {"listings": with_area_names(listings), "counts": counts, "f": f})
+    from chashibondhu.web import ai_demo
+    demo = None if current_user(request) else ai_demo.page_state(request)       # guest AI demo (UI-3)
+    return render(request, "home.html", {"listings": with_area_names(listings), "counts": counts, "f": f,
+                                         "demo": demo})
 
 
 def with_area_names(rows: list[dict]) -> list[dict]:

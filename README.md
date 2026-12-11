@@ -52,6 +52,7 @@ Connect **what a farmer can grow** with **what buyers want**.
 | **Dr. Krishi** | Chooses tools per question: photo diagnosis, live weather (Open-Meteo), climate history, seasonal risk, general advice. | Blocks invented numbers and product names. Points farmers to Fosholi or the local agriculture office for doses and treatments. |
 | **Photo diagnosis** | A vision model picks from a closed list of known problems. Code rules set the status. | No treatment, doses or products. EXIF and GPS data are removed from photos. |
 | **Shop assistant** | Picks and explains products from database results. | Never orders anything, and falls back to a plain sorted list if the AI is unavailable. |
+| **Guest AI demo** (home page) | A visitor without an account can ask Fosholi 3 text questions. | Counted on the server (signed session + database), only real answers count, per-IP and site-wide daily caps, no photos, nothing saved. |
 
 LLM calls go through a provider chain (Groq by default, Gemini or Gemma as automatic fallback), and the model that answered is recorded.
 
@@ -200,6 +201,7 @@ Copy `.env.example` to `.env` and fill in the values the code actually reads (th
 | `CHASHIBONDHU_API_KEY` | Optional key protecting the AI endpoints |
 | `RAG_INDEX_DIR` | Location of the handbook index for Fosholi |
 | `FOSHOLI_REASONING`, `CHASHIBONDHU_ALLOW_DRAFT_PROBLEMS`, `CHASHIBONDHU_ROOT`, `CB_DELIVERY_FEE` | Optional tuning and paths |
+| `CB_DEMO_IP_DAILY`, `CB_DEMO_GLOBAL_DAILY` | Optional guest AI demo caps per 24 hours (defaults 10 answers per IP, 150 site-wide) |
 
 Never commit `.env`.
 

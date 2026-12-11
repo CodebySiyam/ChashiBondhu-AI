@@ -11,23 +11,30 @@
     <h1>{{ t('কৃষকের হাত থেকে', 'From the farmer') }}<span class="cb-hero2-accent">{{ t('সরাসরি আপনার কাছে!', 'straight to you!') }}</span></h1>
     <p class="cb-hero2-lead">{{ t('চাষীবন্ধু কৃষককে সরাসরি ক্রেতার সাথে যুক্ত করে।', 'ChashiBondhu connects farmers directly with buyers.') }}<br>{{ t('টাটকা পণ্য, ন্যায্য দাম, মাঝে কোনো দালাল নেই।', 'Fresh products, fair prices, no middlemen.') }}</p>
 
+    {% set ai_ok = (not user) or user.role in ('farmer', 'admin') %}
     <div class="cb-hero2-cta">
       <a class="cb-btn cb-btn-main" href="/market"><i class="fa-solid fa-basket-shopping"></i>{{ t('বাজার দেখুন', 'See the market') }}</a>
       {% if not user %}
-      <a class="cb-btn cb-btn-glass" href="/register"><i class="fa-solid fa-seedling"></i>{{ t('কৃষক হিসেবে যোগ দিন', 'Join as a farmer') }}</a>
+      <a class="cb-btn cb-btn-glass" href="/register?as=farmer"><i class="fa-solid fa-seedling"></i>{{ t('কৃষক হিসেবে যোগ দিন', 'Join as a farmer') }}</a>
       {% elif user.role == 'farmer' %}
       <a class="cb-btn cb-btn-glass" href="/farmer"><i class="fa-solid fa-gauge"></i>{{ t('আমার ড্যাশবোর্ড', 'My dashboard') }}</a>
       {% endif %}
+      {% if ai_ok %}
+      {# guests: go to the question box below (login or demo); farmers + admins: the full assistant #}
+      <a class="cb-btn cb-btn-outline-w" href="{{ '#ai-ask' if not user else '/assistant' }}"{% if not user %} data-demo-goto{% endif %}><i class="fa-solid fa-wand-magic-sparkles"></i>{{ t('AI সহায়তা', 'AI help') }}</a>
+      {% endif %}
     </div>
 
-    {% if not user or user.role in ('farmer', 'admin') %}
-    <form class="cb-ask cb-hero2-ask" action="/assistant" method="get" role="search">
-      <a class="cb-round soft" href="/assistant?photo=1" aria-label="ছবি পাঠান / Send a photo"><i class="fa-solid fa-camera"></i></a>
-      <label class="cb-sr" for="heroQ">{{ t('প্রশ্ন', 'Question') }}</label>
-      <input id="heroQ" name="q" maxlength="500" autocomplete="off" data-ph-bn="চাষের প্রশ্ন করুন, যেমন: আলুর পাতা হলুদ কেন?" data-ph-en="Ask a farming question, e.g. why are potato leaves yellow?">
-      <button class="cb-round gold" type="submit" aria-label="জিজ্ঞেস করুন / Ask"><i class="fa-solid fa-arrow-up"></i></button>
-    </form>
-    {% if not user %}<p class="cb-hero2-note">{{ t('কৃষি সহকারী ব্যবহারের জন্য কৃষক হিসেবে লগইন করতে হবে (বিনা খরচে)।', 'The farm assistant needs a free farmer login.') }}</p>{% endif %}
+    {% if ai_ok %}
+    <div class="cb-hero2-ask" id="ai-ask">
+      <form class="cb-ask" action="/assistant" method="get" role="search" data-demo-form>
+        <a class="cb-round soft" href="/assistant?photo=1" aria-label="ছবি পাঠান / Send a photo" data-demo-photo><i class="fa-solid fa-camera"></i></a>
+        <label class="cb-sr" for="heroQ">{{ t('প্রশ্ন', 'Question') }}</label>
+        <input id="heroQ" name="q" maxlength="500" autocomplete="off" data-ph-bn="চাষের প্রশ্ন করুন, যেমন: আলুর পাতা হলুদ কেন?" data-ph-en="Ask a farming question, e.g. why are potato leaves yellow?">
+        <button class="cb-round gold" type="submit" aria-label="জিজ্ঞেস করুন / Ask" data-demo-send><i class="fa-solid fa-arrow-up"></i></button>
+      </form>
+      {% if demo %}{% include "_ai_demo.html" %}{% endif %}
+    </div>
     {% endif %}
 
     {% if counts %}
@@ -43,26 +50,28 @@
 {# ---------- market: real listings from the database ---------- #}
 <section class="cb-sec" id="market">
   <div class="cb-wrap">
-    <div class="cb-center-head">
+    <div class="cb-center-head cb-market-head">
       <p class="cb-pill">{{ t('টাটকা পণ্য', 'Fresh produce') }}</p>
       <h2 class="cb-h2">{{ t('কৃষকের মাঠ থেকে', "From farmers' fields") }}</h2>
-      <p class="cb-sub">{{ t('দাম ঠিক করেন কৃষক নিজে।', 'Farmers set their own prices.') }} <a href="/market" style="color:var(--cb-paddy);font-weight:700">{{ t('পুরো বাজার দেখুন →', 'See the full market →') }}</a></p>
+      <p class="cb-sub">{{ t('দাম ঠিক করেন কৃষক নিজে।', 'Farmers set their own prices.') }}</p>
+      <a class="cb-btn cb-btn-main cb-market-all" href="/market"><i class="fa-solid fa-store" aria-hidden="true"></i>{{ t('পুরো বাজার দেখুন', 'See the full market') }}</a>
     </div>
 
-    <form class="cb-filter" method="get" action="/#market" role="search">
+    {# same GET names as before (q, type, crop): the home filters and /market links keep working #}
+    <form class="cb-filter cb-filter-xl" method="get" action="/#market" role="search">
       <label class="cb-search">
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-        <span class="cb-sr">{{ t('খুঁজুন', 'Search') }}</span>
-        <input name="q" maxlength="60" value="{{ f.q }}" data-ph-bn="পণ্য খুঁজুন, যেমন: আলু" data-ph-en="Search products, e.g. potato">
+        <span class="cb-sr">{{ t('পণ্য খুঁজুন', 'Search products') }}</span>
+        <input type="search" name="q" maxlength="60" value="{{ f.q }}" enterkeyhint="search" data-ph-bn="পণ্য খুঁজুন, যেমন: আলু" data-ph-en="Search products, e.g. potato">
       </label>
-      <select class="cb-select" name="type" aria-label="ধরন / Type">
-        <option value=""{% if not f.type %} selected{% endif %}>সব ধরন / All</option>
-        <option value="available"{% if f.type == 'available' %} selected{% endif %}>এখন পাওয়া যায় / Available now</option>
-        <option value="expected"{% if f.type == 'expected' %} selected{% endif %}>আগাম ফসল / Pre-order</option>
+      <select class="cb-select" name="type" aria-label="পণ্যের ধরন / Product type">
+        <option value="" data-en="All types"{% if not f.type %} selected{% endif %}>সব ধরন</option>
+        <option value="available" data-en="Available now"{% if f.type == 'available' %} selected{% endif %}>এখন পাওয়া যায়</option>
+        <option value="expected" data-en="Pre-order"{% if f.type == 'expected' %} selected{% endif %}>আগাম ফসল</option>
       </select>
       {% if f.crop %}<input type="hidden" name="crop" value="{{ f.crop }}">{% endif %}
-      <button class="cb-btn cb-btn-main" type="submit">{{ t('খুঁজুন', 'Search') }}</button>
-      {% if f.q or f.type or f.crop %}<a class="cb-btn cb-btn-line" href="/#market">{{ t('মুছুন', 'Reset') }}</a>{% endif %}
+      <button class="cb-btn cb-btn-main" type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>{{ t('খুঁজুন', 'Search') }}</button>
+      {% if f.q or f.type or f.crop %}<a class="cb-btn cb-btn-line cb-filter-reset" href="/#market">{{ t('মুছুন', 'Reset') }}</a>{% endif %}
     </form>
 
     <nav class="cb-cats cb-cats-center" aria-label="ফসল / Crops">
@@ -137,3 +146,4 @@
 </section>
 {% endif %}
 {% endblock %}
+{% block scripts %}{% if demo %}<script src="/static/ai-demo.js?v=1" defer></script>{% endif %}{% endblock %}

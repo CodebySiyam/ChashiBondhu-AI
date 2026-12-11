@@ -191,3 +191,80 @@ details.cb-fs-more[open] summary::before { content: "\2212"; }
   .cb-auth2 .cb-brandside { display: none; }          /* phones: the form first, no tall green panel above it */
   .cb-formside { padding: 20px 16px 24px; }
 }
+
+
+/* ===================== UI-3: home hero buttons, market search, guest AI demo (2026-12) ===================== */
+/* hero: three clear buttons; on phones one full-width column (easy to tap with a thumb) */
+.cb-btn-outline-w { background: rgba(8, 26, 14, .6); color: #fff; border: 2px solid #fff; }
+.cb-btn-outline-w:hover { background: rgba(8, 26, 14, .85); color: #fff; }
+@media (max-width: 559px) {
+  .cb-hero2-cta { flex-direction: column; align-items: stretch; max-width: 360px; margin-left: auto; margin-right: auto; }
+  .cb-hero2-cta .cb-btn { width: 100%; }
+}
+
+/* question box + guest demo (text on the photo always sits on a dark panel: white text stays readable) */
+.cb-hero2-ask { scroll-margin-top: calc(var(--cb-nav-h) + 16px); }
+.cb-hero2-ask .cb-ask:focus-within { outline: 3px solid #fff; outline-offset: 3px; }   /* one clear ring on the photo */
+.cb-hero2-ask .cb-ask input:focus-visible { outline: none; }
+.cb-demo { margin-top: 12px; text-align: left; }
+.cb-demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 14px; border-radius: 14px;
+  background: rgba(8, 26, 14, .82); border: 1px solid rgba(255, 255, 255, .35); }
+.cb-demo-note { flex: 1 1 240px; margin: 0; display: flex; gap: 10px; align-items: flex-start; color: #fff;
+  font-size: 17px; line-height: 1.55; }
+.cb-demo-note > i { margin-top: 4px; color: #C8EBCC; }
+.cb-demo-acts { display: flex; flex-wrap: wrap; gap: 8px; flex: 0 0 auto; }
+.cb-btn-demo { min-height: 52px; padding: 0 18px; font-size: 17px; border-radius: 12px;
+  background: transparent; color: #fff; border: 2px solid #fff; }
+.cb-btn-demo:hover { background: rgba(255, 255, 255, .15); color: #fff; }
+.cb-btn-demo-login { min-height: 52px; padding: 0 18px; font-size: 17px; border-radius: 12px; }
+.cb-demo .cb-btn:focus-visible, .cb-demo-chip:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.cb-demo .cb-btn[disabled], .cb-demo-chip[disabled], [data-demo-form] .cb-round[disabled] { opacity: .6; cursor: progress; }
+@media (max-width: 559px) { .cb-demo-acts, .cb-demo-acts .cb-btn { width: 100%; } }
+
+.cb-demo-ex { margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: rgba(8, 26, 14, .82);
+  border: 1px solid rgba(255, 255, 255, .35); }
+.cb-demo-ex-h { margin: 0 0 8px; color: #fff; font-size: 16px; font-weight: 700; }
+.cb-demo-chips { display: flex; flex-direction: column; gap: 8px; }
+.cb-demo-chip { min-height: 52px; padding: 8px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .6);
+  background: rgba(255, 255, 255, .08); color: #fff; font: inherit; font-size: 17px; line-height: 1.45; text-align: left; cursor: pointer; }
+.cb-demo-chip:hover { background: rgba(255, 255, 255, .18); }
+
+/* the answer: a normal light / dark card (theme colours), never called a verified diagnosis */
+.cb-demo-out { margin-top: 12px; }
+.cb-demo-card { background: var(--cb-surface); color: var(--cb-ink); border: 1px solid var(--cb-line); border-radius: 16px;
+  padding: 16px 18px; box-shadow: var(--cb-shadow); text-align: left; }
+.cb-demo-q { margin: 0 0 10px; display: flex; gap: 10px; font-weight: 700; font-size: 18px; line-height: 1.5; }
+.cb-demo-q > i { margin-top: 5px; color: var(--cb-paddy); }
+.cb-demo-a { font-size: 18px; line-height: 1.65; }
+.cb-demo-a p { margin: 0 0 10px; }
+.cb-demo-a ul, .cb-demo-a ol { margin: 0 0 10px; padding-left: 24px; }
+.cb-demo-a li { margin-bottom: 4px; }
+.cb-demo-a .cb-demo-h { font-weight: 700; }
+.cb-demo-a .cb-demo-safety { font-weight: 600; }
+.cb-demo-src { margin: 0 0 10px; display: flex; gap: 8px; color: var(--cb-ink-2); font-size: 16px; }
+.cb-demo-src > i { margin-top: 4px; color: var(--cb-paddy); }
+.cb-demo-msg { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; font-size: 16px; color: var(--cb-ink);
+  background: var(--cb-surface-2); border-left: 4px solid var(--cb-action); }
+.cb-demo-msg.bad { color: var(--cb-bad); background: var(--cb-bad-bg); border-left-color: var(--cb-bad); }
+.cb-demo-warn { margin: 0; padding-top: 10px; border-top: 1px solid var(--cb-line); display: flex; gap: 8px;
+  color: var(--cb-ink-2); font-size: 16px; line-height: 1.5; }
+.cb-demo-warn > i { margin-top: 4px; color: var(--cb-ink-2); }
+
+/* market section: one green "full market" button, bigger search for phones (same filter names as before) */
+.cb-market-head .cb-sub { margin-bottom: 14px; }
+.cb-market-all { min-height: 56px; padding: 0 26px; margin: 0 auto 22px; font-size: 18px; border-radius: 14px; }
+.cb-filter-xl { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 12px; border-radius: 18px; }
+.cb-filter-xl .cb-search { grid-column: 1 / -1; min-height: 56px; padding: 0 16px; border-radius: 14px;
+  border: 2px solid var(--cb-line-strong); }
+.cb-filter-xl .cb-search:focus-within { border-color: var(--cb-action); outline: 3px solid var(--cb-focus); outline-offset: 2px; }
+.cb-filter-xl .cb-search i { font-size: 20px; color: var(--cb-ink-2); }
+.cb-filter-xl .cb-search input { min-height: 52px; font-size: 18px; -webkit-appearance: none; appearance: none; }
+.cb-filter-xl .cb-select { min-height: 56px; font-size: 18px; border-width: 2px; border-radius: 14px; }
+.cb-filter-xl .cb-btn { min-height: 56px; font-size: 18px; border-radius: 14px; padding: 0 22px; }
+.cb-filter-xl .cb-filter-reset { grid-column: 1 / -1; }
+@media (min-width: 760px) {
+  .cb-filter-xl { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto auto; }
+  .cb-filter-xl .cb-search, .cb-filter-xl .cb-filter-reset { grid-column: auto; }
+}
+.cb-cats-center .cb-cat { min-height: 52px; padding: 0 18px; font-size: 17px; }
+@media (min-width: 760px) { .cb-demo-chips { flex-direction: row; flex-wrap: wrap; } }

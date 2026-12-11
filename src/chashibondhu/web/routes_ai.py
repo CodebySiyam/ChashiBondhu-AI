@@ -212,3 +212,8 @@ async def feedback(request: Request):
 from chashibondhu.web.routes_ai_hub import router as _hub_router  # noqa: E402
 
 router.include_router(_hub_router)
+
+# Guest AI demo on the home page (UI-3): 3 text questions, server-side limits. See ai_demo.py.
+from chashibondhu.web.ai_demo import router as _demo_router  # noqa: E402
+
+router.include_router(_demo_router)

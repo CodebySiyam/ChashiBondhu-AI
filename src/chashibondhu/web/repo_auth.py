@@ -9,7 +9,7 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Callable
 
-from chashibondhu.web.db import connect, execute, fetch_one
+from chashibondhu.web.db import connect, execute, fetch_all, fetch_one
 
 CODE_MAX_ATTEMPTS = 5
 
@@ -103,6 +103,24 @@ def rate_hit(key_hash: str, limit: int, window_minutes: int) -> bool:
                          "AND created_at > now() - make_interval(mins => %s)", (key_hash, window_minutes)).fetchone()
         conn.execute("INSERT INTO auth_rate_events (key_hash) VALUES (%s)", (key_hash,))
         return int(n["n"]) < limit
+
+
+def rate_counts(key_hashes: list[str], window_minutes: int) -> dict[str, int]:
+    """Events per key in the window, WITHOUT logging a new one (the guest AI demo counts only real answers).
+    One query for all keys. The table keeps one day, so the window must be 1440 minutes or less."""
+    rows = fetch_all("SELECT key_hash, count(*) AS n FROM auth_rate_events WHERE key_hash = ANY(%s) "
+                     "AND created_at > now() - make_interval(mins => %s) GROUP BY key_hash",
+                     (list(key_hashes), window_minutes))
+    out = {k: 0 for k in key_hashes}
+    out.update({r["key_hash"]: int(r["n"]) for r in rows})
+    return out
+
+
+def rate_add(*key_hashes: str) -> None:
+    """Log one event for each key (in one transaction)."""
+    with connect() as conn:
+        for k in key_hashes:
+            conn.execute("INSERT INTO auth_rate_events (key_hash) VALUES (%s)", (k,))
 
 
 # ---------------------------------------------------------------- resets

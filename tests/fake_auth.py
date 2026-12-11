@@ -16,7 +16,7 @@ def _no_db(*_a, **_k):
 def install(monkeypatch, users=lambda: ()):
     """users: optional function returning fake user dicts (only needed for email lookups)."""
     m = monkeypatch.setattr
-    for name in ("fetch_one", "execute", "connect"):
+    for name in ("fetch_one", "fetch_all", "execute", "connect"):
         m(repo_auth, name, _no_db)
 
     def by_phone(phone, role):
@@ -43,6 +43,8 @@ def install(monkeypatch, users=lambda: ()):
         and u.get("id") != except_user_id for u in users()))
     m(repo_auth, "session_version", lambda uid: 0)
     m(repo_auth, "rate_hit", lambda key, limit, minutes: True)
+    m(repo_auth, "rate_counts", lambda keys, minutes: {k: 0 for k in keys})     # guest AI demo (UI-3)
+    m(repo_auth, "rate_add", lambda *keys: None)
     m(repo_auth, "create_farmer", lambda *a: repo.create_farmer(*a))       # whatever the test faked
     m(repo_auth, "create_customer", lambda *a: repo.create_customer(*a))
 

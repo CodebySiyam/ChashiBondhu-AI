@@ -1,0 +1,44 @@
+{# Guest AI demo (UI-3), inside the home page question box. Expects: demo (ai_demo.page_state), csrf.
+   Every text is rendered here in both languages; ai-demo.js only shows / hides parts and fills the answer.
+   The server checks every rule again (ai_demo.py): 3 counted answers, daily caps, text only, no history. #}
+{% set s = demo.state %}
+{% set demo_live = s in ('on', 'left2', 'left1') %}
+<div class="cb-demo" data-demo data-state="{{ s }}" data-csrf="{{ csrf }}">
+  <div class="cb-demo-bar">
+    <p class="cb-demo-note" data-demo-note aria-live="polite">
+      <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+      {% for key in ('default', 'on', 'left2', 'left1', 'done', 'after', 'limit') %}
+      <span data-notice="{{ key }}"{% if key != s %} hidden{% endif %}>{{ t(*demo.notice[key]) }}</span>
+      {% endfor %}
+    </p>
+    <div class="cb-demo-acts">
+      {# hidden until ai-demo.js runs: without JavaScript there is no dead button #}
+      <button class="cb-btn cb-btn-demo" type="button" data-demo-start hidden><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>{{ t('AI ডেমো', 'AI demo') }}</button>
+      <a class="cb-btn cb-btn-main cb-btn-demo-login" href="/login?as=farmer&amp;next=/assistant" data-demo-login{% if s not in ('done', 'after', 'limit') %} hidden{% endif %}><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>{{ t('লগইন', 'Log in') }}</a>
+    </div>
+  </div>
+
+  <div class="cb-demo-out" data-demo-out hidden>
+    <article class="cb-demo-card" aria-live="polite" aria-busy="false" data-demo-card>
+      <p class="cb-demo-q"><i class="fa-solid fa-circle-question" aria-hidden="true"></i><span data-demo-out-q></span></p>
+      <div class="cb-demo-a" data-demo-out-a></div>
+      <p class="cb-demo-src" data-demo-out-src hidden><i class="fa-solid fa-book-open" aria-hidden="true"></i><span data-demo-out-src-text></span></p>
+      <p class="cb-demo-msg" data-demo-out-msg role="status" hidden></p>
+      <p class="cb-demo-warn"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>{{ t(*demo.message.disclaimer) }}</span></p>
+    </article>
+  </div>
+
+  <div class="cb-demo-ex" data-demo-ex{% if not demo_live %} hidden{% endif %}>
+    <p class="cb-demo-ex-h">{{ t('উদাহরণ প্রশ্ন (চাপ দিলেই জিজ্ঞেস করা হবে):', 'Example questions (tap to ask):') }}</p>
+    <div class="cb-demo-chips">
+      {% for ex in demo.examples %}<button class="cb-demo-chip" type="button" data-demo-q="{{ ex }}">{{ ex }}</button>{% endfor %}
+    </div>
+  </div>
+
+  {# message texts for ai-demo.js (both languages, so the language switch works without a reload) #}
+  <div hidden>
+    {% for key in ('wait', 'error', 'unclear', 'short', 'busy') %}<span data-demo-msg="{{ key }}">{{ t(*demo.message[key]) }}</span>{% endfor %}
+    <span data-demo-msg="source">{{ t('সূত্র:', 'Source:') }}</span>
+    <span data-demo-msg="page">{{ t('পৃষ্ঠা', 'page') }}</span>
+  </div>
+</div>
