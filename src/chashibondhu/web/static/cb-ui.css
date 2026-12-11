@@ -372,7 +372,7 @@ a.cb-pg-btn:hover, a.cb-pg-num:not([aria-current]):hover { border-color: var(--c
 @media (max-width: 359px) { :root[data-lang="en"] .cb-tools:has(.cb-net:not([hidden])) > [data-cb-lang] { display: none; } }
 
 /* keyboard focus: a white ring on the dark-green header and footer (the dark-green ring did not show there) */
-.cb-nav :focus-visible, .cb-foot-green :focus-visible { outline-color: #fff; }\
+.cb-nav :focus-visible, .cb-foot-green :focus-visible { outline-color: #fff; }
 
 /* ===== Product grid: every card the same size ===== */
 .cb-grid { align-items: stretch; grid-auto-rows: 1fr; }          /* all rows equal height */
@@ -388,3 +388,63 @@ a.cb-pg-btn:hover, a.cb-pg-num:not([aria-current]):hover { border-color: var(--c
 .cb-card-body .cb-price { min-height: 3.2em; align-content: flex-start; }   /* room for the "Save ৳…" line */
 .cb-card-body .cb-who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cb-card-cta { margin-top: auto; }
+
+/* ===== Product page: full photo + organised layout ===== */
+
+/* one main column; "Related products" goes below the details */
+.cb-wrap.cb-pdp { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+
+/* photo: whole image visible, never cropped, stays in view while you read on desktop */
+.cb-pdp-img { aspect-ratio: 1 / 1; max-height: 560px; width: 100%; background: #fff;
+  border: 1px solid var(--cb-line); border-radius: 20px; padding: 12px; }
+.cb-pdp-img img { width: 100%; height: 100%; object-fit: contain; }
+@media (min-width: 760px) {
+  .cb-pdp-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: start; }
+  .cb-pdp-img { position: sticky; top: calc(var(--cb-nav-h) + 16px); }
+}
+
+/* details column: a bit more breathing room, bigger quantity controls */
+.cb-pdp h1 { line-height: 1.25; }
+.cb-facts-list { padding: 14px 0; border-top: 1px solid var(--cb-line); border-bottom: 1px solid var(--cb-line); }
+.cb-buy { max-width: 420px; }
+.cb-qty .cb-round { width: 52px; height: 52px; flex: none; font-size: 24px; border-radius: 14px; }
+.cb-qty .cb-input { min-height: 52px; flex: 1; min-width: 0; }
+.cb-buy .cb-btn-main { min-height: 56px; }
+
+/* related products: a proper grid of equal cards under the details */
+.cb-pdp-side { border-top: 1px solid var(--cb-line); padding-top: 28px; }
+.cb-pdp-side h2 { font-size: clamp(22px, 3vw, 28px); margin: 0 0 18px; }
+.cb-side-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; grid-auto-rows: 1fr; }
+.cb-side-list > :nth-child(n+5) { display: none; }          /* phones: 4 items */
+@media (min-width: 700px)  { .cb-side-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+                             .cb-side-list > :nth-child(n+5) { display: flex; } .cb-side-list > :nth-child(n+7) { display: none; } }
+@media (min-width: 1040px) { .cb-side-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+                             .cb-side-list > :nth-child(n+5) { display: none; } }   /* desktop: one row of 4 */
+
+                             /* ===== Comfortable light theme: soft green-tinted background instead of pure white ===== */
+:root:not([data-theme="dark"]) {
+  --cb-bg: #F2F6F1;           /* page: soft sage white */
+  --cb-surface: #FBFDFA;      /* cards, filter box, inputs: a touch lighter than the page */
+  --cb-surface-2: #E7EFE6;    /* tinted rows, hovers, chips */
+  --cb-soft: #DCEBDC;         /* selected / soft green areas */
+  --cb-line: #D3DDD1;         /* card borders: gentle, not grey */
+}
+
+/* product photos keep a clean white panel so white-background pictures blend in */
+:root:not([data-theme="dark"]) .cb-card-img,
+:root:not([data-theme="dark"]) .cb-pdp-img { background: #FFFFFF; }
+
+/* ===== Product page: highlighted "Back to market" link ===== */
+.cb-pdp-main > a.cb-hint {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 46px; padding: 0 18px; border-radius: 999px;
+  background: var(--cb-soft); color: var(--cb-paddy-deep);
+  border: 2px solid var(--cb-action);
+  font-size: 17px; font-weight: 700; text-decoration: none;
+  transition: background .15s ease, color .15s ease;
+}
+.cb-pdp-main > a.cb-hint i { font-size: 16px; }
+.cb-pdp-main > a.cb-hint:hover { background: var(--cb-action); color: var(--cb-action-ink); }
+.cb-pdp-main > a.cb-hint:focus-visible { outline: 3px solid var(--cb-focus); outline-offset: 3px; }
+:root[data-theme="dark"] .cb-pdp-main > a.cb-hint { color: var(--cb-paddy); border-color: var(--cb-paddy); }
+:root[data-theme="dark"] .cb-pdp-main > a.cb-hint:hover { background: var(--cb-action); color: #fff; border-color: var(--cb-action); }
