@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ 'অ্যাডমিন লগইন — চাষীবন্ধু' }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/cb-admin.css?v=1">{% endblock %}
 {% block body_class %}cb-auth-body{% endblock %}
 {% block content %}
 {# Shown only at /admin (direct URL) when nobody is logged in. Posts to the same /login as before (as_role=admin);
@@ -7,29 +8,40 @@
 <div class="cb-auth-page">
   <div class="cb-auth2">
     {% with who='admin', mode='login' %}{% include "auth/_brand.html" %}{% endwith %}
-    <section class="cb-formside">
-      <span class="cb-portal admin"><i class="fa-solid fa-shield-halved"></i>{{ t('সুরক্ষিত এলাকা', 'RESTRICTED AREA') }}</span>
-      <h1>{{ t('অ্যাডমিন সাইন ইন', 'Admin Sign In') }}</h1>
+    <section class="cb-formside cb-adm-login">
+      <div class="cb-adm-lhead">
+        <span class="cb-adm-lock" aria-hidden="true"><i class="fa-solid fa-user-shield"></i></span>
+        <div>
+          <span class="cb-portal admin"><i class="fa-solid fa-shield-halved"></i>{{ t('সুরক্ষিত এলাকা', 'RESTRICTED AREA') }}</span>
+          <h1>{{ t('অ্যাডমিন সাইন ইন', 'Admin Sign In') }}</h1>
+        </div>
+      </div>
       <p class="cb-sub">{{ t('অনুমোদিত কর্মীদের জন্য। অ্যাডমিন অ্যাকাউন্ট শুধু প্রধান অ্যাডমিন তৈরি করেন।', 'Authorized personnel only. Admin accounts are created by the main admin.') }}</p>
-      {% if error %}<div class="cb-errors" role="alert"><p>{{ t(error[0], error[1]) }}</p></div>{% endif %}
-      <form class="cb-f2" method="post" action="/login">
+      {% if error %}<div class="cb-errors is-shake" role="alert"><p>{{ t(error[0], error[1]) }}</p></div>{% endif %}
+      <form class="cb-f2" method="post" action="/login" data-adm-login novalidate>
         <input type="hidden" name="csrf" value="{{ csrf }}">
         <input type="hidden" name="next" value="{{ next or '' }}">
         <input type="hidden" name="as_role" value="admin">
         <div class="cb-fl">
           <label for="phone">{{ t('মোবাইল নম্বর', 'Mobile number') }}</label>
-          <div class="cb-inwrap"><i class="fa-solid fa-user-shield" aria-hidden="true"></i>
-            <input class="cb-input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="username" required value="{{ phone or '' }}" data-ph-bn="০১৭XXXXXXXX" data-ph-en="017XXXXXXXX"></div>
+          <div class="cb-inwrap"><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i>
+            <input class="cb-input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="username" required value="{{ phone or '' }}" data-ph-bn="০১৭XXXXXXXX" data-ph-en="017XXXXXXXX" aria-describedby="phoneHint"></div>
+          <p class="cb-fhint" id="phoneHint" data-adm-phone-hint aria-live="polite"></p>
         </div>
         {% with pid='password', pname='password', pauto='current-password', plabel_bn='পাসওয়ার্ড', plabel_en='Password' %}{% include "auth/_pw.html" %}{% endwith %}
-        <button class="cb-btn cb-btn-main cb-btn-block" type="submit" style="background:#145A2C;color:#fff"><i class="fa-solid fa-shield-halved"></i>{{ t('অ্যাডমিন হিসেবে লগইন', 'Log in as admin') }}</button>
+        <p class="cb-caps" data-adm-caps hidden role="status"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i>{{ t('Caps Lock চালু আছে', 'Caps Lock is on') }}</p>
+        <label class="cb-check"><input type="checkbox" data-adm-remember><span>{{ t('এই ডিভাইসে আমার নম্বর মনে রাখুন', 'Remember my number on this device') }}</span></label>
+        <button class="cb-btn cb-btn-main cb-btn-block" type="submit" data-adm-submit><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span data-adm-submit-txt>{{ t('অ্যাডমিন হিসেবে লগইন', 'Log in as admin') }}</span></button>
       </form>
+      <p class="cb-secure"><i class="fa-solid fa-lock" aria-hidden="true"></i><span>{{ t('পাসওয়ার্ড ভুলে গেলে প্রধান অ্যাডমিনের সাথে যোগাযোগ করুন। প্রতিটি লগইন অডিট লগে রাখা হয়।', 'Forgot your password? Ask the main admin to reset it. Every sign-in is recorded in the audit log.') }}</span></p>
       <p class="cb-or">{{ t('অ্যাডমিন নন?', 'Not an admin?') }}</p>
       <div class="cb-switch">
         <a href="/login?as=farmer"><i class="fa-solid fa-tractor"></i>{{ t('কৃষক লগইন', 'Farmer login') }}</a>
         <a href="/login?as=customer"><i class="fa-solid fa-user"></i>{{ t('ক্রেতা লগইন', 'Customer login') }}</a>
       </div>
+      <a class="cb-adm-back" href="/"><i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i>{{ t('ওয়েবসাইটে ফিরে যান', 'Back to the website') }}</a>
     </section>
   </div>
 </div>
 {% endblock %}
+{% block scripts %}<script src="/static/admin-login.js?v=1" defer></script>{% endblock %}

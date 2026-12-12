@@ -1,34 +1,74 @@
+{# Admin shell: grouped sidebar (search, badges, collapsible), top bar with "Jump to…" palette (Ctrl+K). Child pages fill `page`. #}
 {% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="/static/cb-admin.css?v=1">{% endblock %}
 {% block content %}
-{% set MENU = [
-  ('dash', '/admin', 'fa-gauge', 'dashboard', 'কমান্ড সেন্টার', 'Command center'),
-  ('farmers', '/admin/farmers', 'fa-tractor', 'farmers', 'কৃষক', 'Farmers'),
-  ('consumers', '/admin/consumers', 'fa-users', 'consumers', 'ক্রেতা', 'Consumers'),
-  ('products', '/admin-products', 'fa-boxes-stacked', 'products', 'পণ্য', 'Products'),
-  ('reviews', '/admin-reviews', 'fa-star', 'reviews', 'রিভিউ', 'Reviews'),
-  ('orders', '/admin-orders', 'fa-receipt', 'orders', 'অর্ডার', 'Orders'),
-  ('finance', '/admin-finance', 'fa-bangladeshi-taka-sign', 'finance', 'হিসাব ও পেমেন্ট', 'Finance & payments'),
-  ('complaints', '/admin-complaints', 'fa-comment-dots', 'complaints', 'অভিযোগ', 'Complaints'),
-  ('harvest', '/admin-harvest', 'fa-seedling', 'products', 'আগাম ফসল ও মিল', 'Pre-harvest matching'),
-  ('announcements', '/admin-announcements', 'fa-bullhorn', 'notifications', 'ঘোষণা', 'Announcements'),
-  ('content', '/admin-content', 'fa-newspaper', 'content', 'লেখা ও খবর', 'Articles & news'),
-  ('analytics', '/admin-analytics', 'fa-chart-column', 'analytics', 'বিশ্লেষণ ও এক্সপোর্ট', 'Analytics & export'),
-  ('reset', '/admin/reset-code', 'fa-key', 'farmers', 'কৃষকের রিসেট কোড', 'Farmer reset code'),
-  ('staff', '/admin-staff', 'fa-user-shield', 'staff', 'স্টাফ ও অনুমতি', 'Staff & permissions'),
-  ('audit', '/admin-audit', 'fa-clipboard-list', 'audit', 'অডিট লগ', 'Audit log'),
-  ('sync', '/admin-sync', 'fa-rotate', 'audit', 'অফলাইন সিঙ্ক লগ', 'Offline sync log'),
+{% set GROUPS = [
+  ('overview', 'ওভারভিউ', 'Overview', [
+    ('dash', '/admin', 'fa-gauge', 'dashboard', 'কমান্ড সেন্টার', 'Command center'),
+    ('analytics', '/admin-analytics', 'fa-chart-column', 'analytics', 'বিশ্লেষণ ও এক্সপোর্ট', 'Analytics & export')]),
+  ('people', 'মানুষ', 'People', [
+    ('farmers', '/admin/farmers', 'fa-tractor', 'farmers', 'কৃষক', 'Farmers'),
+    ('consumers', '/admin/consumers', 'fa-users', 'consumers', 'ক্রেতা', 'Consumers'),
+    ('reset', '/admin/reset-code', 'fa-key', 'farmers', 'কৃষকের রিসেট কোড', 'Farmer reset code'),
+    ('staff', '/admin-staff', 'fa-user-shield', 'staff', 'স্টাফ ও অনুমতি', 'Staff & permissions')]),
+  ('market', 'বাজার', 'Marketplace', [
+    ('products', '/admin-products', 'fa-boxes-stacked', 'products', 'পণ্য', 'Products'),
+    ('harvest', '/admin-harvest', 'fa-seedling', 'products', 'আগাম ফসল ও মিল', 'Pre-harvest matching'),
+    ('orders', '/admin-orders', 'fa-receipt', 'orders', 'অর্ডার', 'Orders'),
+    ('reviews', '/admin-reviews', 'fa-star', 'reviews', 'রিভিউ', 'Reviews'),
+    ('complaints', '/admin-complaints', 'fa-comment-dots', 'complaints', 'অভিযোগ', 'Complaints')]),
+  ('money', 'টাকা', 'Money', [
+    ('finance', '/admin-finance', 'fa-bangladeshi-taka-sign', 'finance', 'হিসাব ও পেমেন্ট', 'Finance & payments')]),
+  ('content', 'কনটেন্ট', 'Content', [
+    ('announcements', '/admin-announcements', 'fa-bullhorn', 'notifications', 'ঘোষণা', 'Announcements'),
+    ('content', '/admin-content', 'fa-newspaper', 'content', 'লেখা ও খবর', 'Articles & news')]),
+  ('system', 'সিস্টেম', 'System', [
+    ('audit', '/admin-audit', 'fa-clipboard-list', 'audit', 'অডিট লগ', 'Audit log'),
+    ('sync', '/admin-sync', 'fa-rotate', 'audit', 'অফলাইন সিঙ্ক লগ', 'Offline sync log')]),
 ] %}
-<div class="cb-wrap cb-fdash">
-  <nav class="cb-side" aria-label="admin menu"><ul>
-    {% for key, href, icon, perm, bn, en in MENU %}{% if perm in admin.perms %}
-    <li><a href="{{ href }}"{% if active == key %} aria-current="page"{% endif %}><i class="fa-solid {{ icon }}"></i>{{ t(bn, en) }}</a></li>
-    {% endif %}{% endfor %}
-    <li class="cb-side-out"><form class="cb-logout" method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit"><i class="fa-solid fa-right-from-bracket"></i>{{ t('লগআউট', 'Log out') }}</button></form></li>
-  </ul></nav>
+<div class="cb-wrap cb-fdash cb-adm">
+  <nav class="cb-side cb-adm-side" aria-label="admin menu">
+    <div class="cb-adm-me">
+      <span class="cb-adm-av" aria-hidden="true">{{ (admin.name or 'A')[:1]|upper }}</span>
+      <div><b>{{ admin.name }}</b><small>{{ t('সুপার অ্যাডমিন', 'Super Admin') if admin.is_super else t('স্টাফ', 'Staff') }}</small></div>
+    </div>
+    <div class="cb-adm-find"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <input type="search" data-adm-filter autocomplete="off" aria-label="Find a page" data-ph-bn="পেজ খুঁজুন…" data-ph-en="Find a page…"><kbd>/</kbd></div>
+    <div class="cb-adm-nav">
+      {% for gkey, gbn, gen, items in GROUPS %}
+      {% set vis = items|selectattr(3, 'in', admin.perms)|list %}
+      {% if vis %}
+      <div class="cb-adm-group" data-adm-group="{{ gkey }}">
+        <button class="cb-adm-gh" type="button" aria-expanded="true"><span>{{ t(gbn, gen) }}</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+        <div class="cb-adm-items">
+          {% for key, href, icon, perm, bn, en in vis %}
+          <a class="cb-adm-link" href="{{ href }}"{% if active == key %} aria-current="page"{% endif %}><i class="fa-solid {{ icon }}" aria-hidden="true"></i><span class="cb-adm-lbl">{{ t(bn, en) }}</span>{% if key in ('orders', 'complaints', 'products') %}<span class="cb-adm-badge" data-badge="{{ key }}" hidden></span>{% endif %}</a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      {% endfor %}
+      <p class="cb-adm-nomatch" data-adm-nomatch>{{ t('কিছু পাওয়া যায়নি।', 'No page found.') }}</p>
+      <form class="cb-logout cb-adm-logout" method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="cb-adm-link" type="submit"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i><span class="cb-adm-lbl">{{ t('লগআউট', 'Log out') }}</span></button></form>
+    </div>
+  </nav>
   <div class="cb-fmain">
-    <p class="cb-hint" style="margin:0 0 6px"><i class="fa-solid fa-user-shield"></i> {{ admin.name }} · {{ t('সুপার অ্যাডমিন', 'Super Admin') if admin.is_super else t('স্টাফ', 'Staff') }}</p>
+    <div class="cb-adm-top">
+      <p class="cb-adm-crumb"><i class="fa-solid fa-user-shield" aria-hidden="true"></i><span>{{ admin.name }}</span><span class="cb-adm-role">{{ t('সুপার অ্যাডমিন', 'Super Admin') if admin.is_super else t('স্টাফ', 'Staff') }}</span></p>
+      <div class="cb-adm-tools">
+        <button class="cb-adm-jump" type="button" data-adm-open-pal><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>{{ t('যেকোনো পেজে যান', 'Jump to…') }} <kbd class="cb-kbd">Ctrl K</kbd></button>
+        <a class="cb-adm-jump" href="/"><i class="fa-solid fa-globe" aria-hidden="true"></i>{{ t('ওয়েবসাইট', 'Website') }}</a>
+      </div>
+    </div>
     {% block page %}{% endblock %}
   </div>
 </div>
+<dialog class="cb-pal" data-adm-pal aria-label="Jump to a page">
+  <div class="cb-pal-in"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+    <input type="search" autocomplete="off" data-ph-bn="কোন পেজে যাবেন?" data-ph-en="Where do you want to go?" aria-label="Search pages"><kbd class="cb-kbd">Esc</kbd></div>
+  <ul class="cb-pal-list" role="listbox" data-adm-pal-list></ul>
+  <p class="cb-pal-empty" data-adm-pal-empty hidden>{{ t('কিছু পাওয়া যায়নি।', 'No page found.') }}</p>
+  <div class="cb-pal-foot"><span><kbd class="cb-kbd">↑</kbd> <kbd class="cb-kbd">↓</kbd> {{ t('বাছুন', 'choose') }}</span><span><kbd class="cb-kbd">Enter</kbd> {{ t('খুলুন', 'open') }}</span><span><kbd class="cb-kbd">/</kbd> {{ t('যেকোনো সময় খুলুন', 'opens this anywhere') }}</span></div>
+</dialog>
 {% endblock %}
-{% block scripts %}<script src="/static/farmer.js?v=2"></script>{% endblock %}
+{% block scripts %}<script src="/static/farmer.js?v=2"></script><script src="/static/admin.js?v=1" defer></script>{% endblock %}
