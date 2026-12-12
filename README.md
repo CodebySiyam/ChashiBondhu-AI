@@ -7,6 +7,7 @@ ChashiBondhu AI started as a direct marketplace that connects farmers, customers
 > **Competition:** International AI Builders Congress. Domain: AgriSphere AI. Challenge: FarmMarket (fair-price market access and demand matching).
 >
 > **Live demo:** https://chashibondhu-ai-5y1e.onrender.com
+>
 > **Demo video:** https://youtu.be/gBoiKEE6Q7s?si=BwNOzzv6k2BC3EBj
 
 ---

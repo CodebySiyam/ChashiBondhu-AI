@@ -2,21 +2,28 @@
 {% block title %}{{ 'লগইন — চাষীবন্ধু' }}{% endblock %}
 {% block body_class %}cb-auth-body{% endblock %}
 {% block content %}
-{# One sign-in page (UI-2): farmer (phone) or customer (email), switched by the two tabs. Admin has its own page at /admin. #}
+{# One sign-in page (UI-2): farmer (phone) or customer (email), switched by the two tabs. Admin has its own page at
+/admin. #}
 {% set as_role = as_role if as_role in ('customer', 'farmer') else 'farmer' %}
 {% set q_next = ('&next=' ~ (next|urlencode)) if next else '' %}
 <div class="cb-auth-page">
-  <div class="cb-auth2{% if as_role == 'customer' %} form-first{% endif %}">
+  <div class="cb-auth2">
     {% with who=as_role, mode='login' %}{% include "auth/_brand.html" %}{% endwith %}
     <section class="cb-formside">
       <h1>{{ t('লগইন করুন', 'Log in') }}</h1>
       <p class="cb-sub">{{ t('আপনি কে? নিচে বেছে নিন।', 'Who are you? Choose below.') }}</p>
       <nav class="cb-roletabs" aria-label="{{ 'আপনি কে? / Who are you?' }}">
-        <a href="/login?as=farmer{{ q_next }}"{% if as_role == 'farmer' %} aria-current="true"{% endif %}><i class="fa-solid fa-tractor" aria-hidden="true"></i>{{ t('কৃষক', 'Farmer') }}</a>
-        <a href="/login?as=customer{{ q_next }}"{% if as_role == 'customer' %} aria-current="true"{% endif %}><i class="fa-solid fa-user" aria-hidden="true"></i>{{ t('ক্রেতা', 'Customer') }}</a>
+        <a href="/login?as=farmer{{ q_next }}" {% if as_role=='farmer' %} aria-current="true" {% endif %}><i
+            class="fa-solid fa-tractor" aria-hidden="true"></i>{{ t('কৃষক', 'Farmer') }}</a>
+        <a href="/login?as=customer{{ q_next }}" {% if as_role=='customer' %} aria-current="true" {% endif %}><i
+            class="fa-solid fa-user" aria-hidden="true"></i>{{ t('ক্রেতা', 'Customer') }}</a>
       </nav>
-      <p class="cb-lead-sm">{% if as_role == 'customer' %}{{ t('ইমেইল আর পাসওয়ার্ড দিন।', 'Enter your email and password.') }}{% else %}{{ t('আপনার মোবাইল নম্বর আর পাসওয়ার্ড দিন।', 'Enter your mobile number and password.') }}{% endif %}</p>
-      {% if error %}<div class="cb-errors" role="alert"><p>{{ t(error[0], error[1]) }}</p></div>{% endif %}
+      <p class="cb-lead-sm">{% if as_role == 'customer' %}{{ t('ইমেইল আর পাসওয়ার্ড দিন।', 'Enter your email and
+        password.') }}{% else %}{{ t('আপনার মোবাইল নম্বর আর পাসওয়ার্ড দিন।', 'Enter your mobile number and password.')
+        }}{% endif %}</p>
+      {% if error %}<div class="cb-errors" role="alert">
+        <p>{{ t(error[0], error[1]) }}</p>
+      </div>{% endif %}
       <form class="cb-f2" method="post" action="/login">
         <input type="hidden" name="csrf" value="{{ csrf }}">
         <input type="hidden" name="next" value="{{ next or '' }}">
@@ -25,24 +32,36 @@
         <div class="cb-fl">
           <label for="email">{{ t('ইমেইল', 'Email') }}</label>
           <div class="cb-inwrap"><i class="fa-solid fa-envelope" aria-hidden="true"></i>
-            <input class="cb-input" id="email" name="email" type="text" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" required value="{{ email or '' }}" placeholder="name@gmail.com"></div>
-          <p class="cb-hint">{{ t('পুরনো অ্যাকাউন্টে ইমেইল না থাকলে মোবাইল নম্বর লিখুন।', 'Old account without an email? Write your mobile number.') }}</p>
+            <input class="cb-input" id="email" name="email" type="text" inputmode="email" autocomplete="username"
+              autocapitalize="off" spellcheck="false" required value="{{ email or '' }}" placeholder="name@gmail.com">
+          </div>
+          <p class="cb-hint">{{ t('পুরনো অ্যাকাউন্টে ইমেইল না থাকলে মোবাইল নম্বর লিখুন।', 'Old account without an email?
+            Write your mobile number.') }}</p>
         </div>
         {% else %}
         <div class="cb-fl">
           <label for="phone">{{ t('মোবাইল নম্বর', 'Mobile number') }}</label>
           <div class="cb-inwrap"><i class="fa-solid fa-phone" aria-hidden="true"></i>
-            <input class="cb-input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" aria-describedby="phoneHint" value="{{ phone or '' }}" data-ph-bn="০১৭XXXXXXXX" data-ph-en="017XXXXXXXX"></div>
-          <p class="cb-hint" id="phoneHint">{{ t('০১৭… বা +৮৮০১৭… — যেভাবে খুশি লিখুন।', 'Write it as 017… or +88017… — both work.') }}</p>
+            <input class="cb-input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required
+              maxlength="20" aria-describedby="phoneHint" value="{{ phone or '' }}" data-ph-bn="০১৭XXXXXXXX"
+              data-ph-en="017XXXXXXXX">
+          </div>
+          <p class="cb-hint" id="phoneHint">{{ t('০১৭… বা +৮৮০১৭… — যেভাবে খুশি লিখুন।', 'Write it as 017… or +88017… —
+            both work.') }}</p>
         </div>
         {% endif %}
-        {% with pid='password', pname='password', pauto='current-password', plabel_bn='পাসওয়ার্ড', plabel_en='Password' %}{% include "auth/_pw.html" %}{% endwith %}
-        <div class="cb-auth-row"><a href="/forgot/{{ as_role }}"><i class="fa-solid fa-key"></i> {{ t('পাসওয়ার্ড ভুলে গেছেন?', 'Forgot password?') }}</a></div>
-        <button class="cb-btn cb-btn-main cb-btn-block" type="submit"><i class="fa-solid fa-right-to-bracket"></i>{% if as_role == 'customer' %}{{ t('ক্রেতা হিসেবে লগইন', 'Log in as customer') }}{% else %}{{ t('কৃষক হিসেবে লগইন', 'Log in as farmer') }}{% endif %}</button>
+        {% with pid='password', pname='password', pauto='current-password', plabel_bn='পাসওয়ার্ড', plabel_en='Password'
+        %}{% include "auth/_pw.html" %}{% endwith %}
+        <div class="cb-auth-row"><a href="/forgot/{{ as_role }}"><i class="fa-solid fa-key"></i> {{ t('পাসওয়ার্ড ভুলে
+            গেছেন?', 'Forgot password?') }}</a></div>
+        <button class="cb-btn cb-btn-main cb-btn-block" type="submit"><i class="fa-solid fa-right-to-bracket"></i>{% if
+          as_role == 'customer' %}{{ t('ক্রেতা হিসেবে লগইন', 'Log in as customer') }}{% else %}{{ t('কৃষক হিসেবে লগইন',
+          'Log in as farmer') }}{% endif %}</button>
       </form>
       <div class="cb-auth-new">
         <p>{{ t('অ্যাকাউন্ট নেই?', "Don't have an account?") }}</p>
-        <a class="cb-btn cb-btn-line cb-btn-block" href="/register?as={{ as_role }}"><i class="fa-solid fa-user-plus" aria-hidden="true"></i>{{ t('নতুন অ্যাকাউন্ট খুলুন', 'Create an account') }}</a>
+        <a class="cb-btn cb-btn-line cb-btn-block" href="/register?as={{ as_role }}"><i class="fa-solid fa-user-plus"
+            aria-hidden="true"></i>{{ t('নতুন অ্যাকাউন্ট খুলুন', 'Create an account') }}</a>
       </div>
     </section>
   </div>
