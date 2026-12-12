@@ -22,3 +22,40 @@
     p2.addEventListener("input", check); if (p1) p1.addEventListener("input", check);
   });
 })();
+
+/* ===== interactive footer: copy buttons, collapsible columns on phones, back to top ===== */
+(function () {
+  "use strict";
+  var isEn = function () { return window.cbLang ? window.cbLang() === "en" : false; };
+
+  /* copy phone / email */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-cb-copy]"); if (!b) return;
+    var text = b.getAttribute("data-cb-copy");
+    var done = function () {
+      b.classList.add("is-done");
+      var i = b.querySelector("i"); if (i) i.className = "fa-solid fa-check";
+      if (window.cbToast) window.cbToast(isEn() ? "Copied" : "কপি হয়েছে");
+      setTimeout(function () { b.classList.remove("is-done"); if (i) i.className = "fa-solid fa-copy"; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () {});
+    else { var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
+           try { document.execCommand("copy"); done(); } catch (x) {} t.remove(); }
+  });
+
+  /* footer columns: closed on phones, open on desktop (they stay open if JS is off) */
+  var cols = document.querySelectorAll(".cb-foot-col");
+  var mq = window.matchMedia("(min-width: 900px)");
+  var sync = function () { cols.forEach(function (d) { d.open = mq.matches; }); };
+  sync();
+  if (mq.addEventListener) mq.addEventListener("change", sync);
+
+  /* back to top */
+  document.querySelectorAll("[data-cb-top]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+    });
+  });
+})();

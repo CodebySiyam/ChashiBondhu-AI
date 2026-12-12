@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="/static/fonts/fonts.css?v=1">
 <link rel="stylesheet" href="/static/icons/icons.css?v=1">
 <link rel="stylesheet" href="/static/cb.css?v=9">
-<link rel="stylesheet" href="/static/cb-ui.css?v=12">
+<link rel="stylesheet" href="/static/cb-ui.css?v=13">
 <link rel="icon" type="image/png" href="/static/img/favicon.png">
 {% if user %}<meta name="csrf-token" content="{{ csrf }}"><meta name="cb-user" content="{{ user.id }}" data-role="{{ user.role }}">{% endif %}
 {% block head %}{% endblock %}
@@ -124,45 +124,8 @@
   {% block content %}{% endblock %}
 </main>
 
-<footer class="cb-foot cb-foot-green">
-  <div class="cb-wrap cb-foot-grid">
-    <div id="about">
-      <a class="cb-logo" href="/"><span class="cb-logo-img"><img src="/static/img/logo-mark.png" alt="" width="32" height="32"></span>ChashiBondhu</a>
-      <p style="margin-top:12px">A direct bridge between farmers and buyers. From farming advice to direct sales — beside the farmers of Bangladesh.</p>
-    </div>
-    <div>
-      <h3>Quick links</h3>
-      <ul>
-        <li><a href="/">Home</a></li>
-        <li><a href="/market">Market</a></li>
-        <li><a href="/articles">Articles & news</a></li>
-        <li><a href="/#about">About us</a></li>
-        <li><a href="/#contact">Contact</a></li>
-        {% if ai_ok %}<li><a href="/assistant">AI help</a></li>
-        {% endif %}
-      </ul>
-    </div>
-    <div>
-      <h3>For users</h3>
-      <ul>
-        <li><a href="/login">Login</a></li>
-        <li><a href="/register?as=farmer">Join as a farmer</a></li>
-        <li><a href="/register?as=customer">Join as a customer</a></li>
-      </ul>
-    </div>
-    <div id="contact">
-      <h3>Contact us</h3>
-      <ul>
-        <li><i class="fa-solid fa-location-dot"></i>Dhaka, Bangladesh</li>
-        <li><a href="tel:+8801835314263"><i class="fa-solid fa-phone"></i> +880 1835-314263</a></li>
-        <li><a href="mailto:hello@chashibondhu.com"><i class="fa-solid fa-envelope"></i> hello@chashibondhu.com</a></li>
-      </ul>
-    </div>
-  </div>
-  <div class="cb-wrap">
-    <p class="cb-foot-note">© ChashiBondhu. AI answers can be wrong. Ask your local agriculture office before using any pesticide or fertilizer.</p>
-  </div>
-</footer>
+{% include "_footer.html" %}
+
 {% if active != 'ai' and ai_ok %}
 <a class="cb-fab" href="/assistant" aria-label="কৃষি সহকারী / Farm assistant">
   <span class="cb-fab-ic"><i class="fa-solid fa-seedling"></i></span>
@@ -171,7 +134,7 @@
 {% endif %}
 {% include "_bottom_nav.html" %}
 <script src="/static/cb.js?v=5"></script>
-<script src="/static/cb-ui.js?v=2" defer></script>
+<script src="/static/cb-ui.js?v=3" defer></script>
 {% if role == 'farmer' %}<script src="/static/offline.js?v=1"></script>
 {% else %}<script>/* not a farmer session: remove saved farmer pages from this device (drafts stay, per account) */
 if (window.caches) { caches.keys().then(function (k) { k.forEach(function (n) { if (n.indexOf("cb-pages-") === 0) caches.delete(n); }); }); }

@@ -1,0 +1,57 @@
+{# Interactive footer. Used from base.html with: {% include "_footer.html" %} #}
+<footer class="cb-foot cb-foot-green cb-foot2">
+  <div class="cb-wrap">
+
+    <div class="cb-foot-grid">
+      <div class="cb-foot-brand">
+        <a class="cb-logo" href="/"><span class="cb-logo-img"><img src="/static/img/logo-mark.png" alt="" width="32" height="32"></span>ChashiBondhu</a><br>
+        <p class="cb-foot-blurb">A direct bridge between farmers and buyers. From farming advice to direct sales, beside the farmers of Bangladesh.</p>
+        <div class="cb-foot-tools">
+          <button class="cb-foot-chip" type="button" data-cb-lang><i class="fa-solid fa-language" aria-hidden="true"></i><span class="lang-bn">English</span><span class="lang-en">বাংলা</span></button>
+          <button class="cb-foot-chip" type="button" data-cb-theme aria-pressed="false"><i class="fa-solid fa-moon" data-cb-theme-icon aria-hidden="true"></i><span data-cb-theme-txt>{{ t('অন্ধকার রং', 'Dark colours') }}</span></button>
+        </div>
+      </div>
+
+      <details class="cb-foot-col" open>
+        <summary><h3>Quick links</h3><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/market">Market</a></li>
+          <li><a href="/articles">Articles & news</a></li>
+          {% if ai_ok %}<li><a href="/assistant">AI help</a></li>{% endif %}
+        </ul>
+      </details>
+
+      <details class="cb-foot-col" open>
+        <summary><h3>Account</h3><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+        <ul>
+          {% if user %}
+          <li><a href="{{ '/farmer' if role == 'farmer' else ('/customer' if role == 'customer' else '/admin') }}">My dashboard</a></li>
+          {% else %}
+          <li><a href="/login">Login</a></li>
+          <li><a href="/register?as=farmer">Join as a farmer</a></li>
+          <li><a href="/register?as=customer">Join as a buyer</a></li>
+          {% endif %}
+        </ul>
+      </details>
+
+      <details class="cb-foot-col" open>
+        <summary><h3>Contact us</h3><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+        <ul class="cb-foot-contact">
+          <li>
+            <a class="cb-foot-row" href="tel:+8801835314263"><i class="fa-solid fa-phone" aria-hidden="true"></i><span>+880 1835-314263</span></a>
+          </li>
+          <li>
+            <a class="cb-foot-row" href="mailto:hello@chashibondhu.com"><i class="fa-solid fa-envelope" aria-hidden="true"></i><span>hello@chashibondhu.com</span></a>
+          </li>
+          <li><span class="cb-foot-row"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>Dhaka, Bangladesh</span></span></li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="cb-foot-bar">
+      <p class="cb-foot-note">© ChashiBondhu. AI answers can be wrong. Ask your local agriculture office before using any pesticide or fertilizer.</p>
+      <a class="cb-totop" href="#top" data-cb-top><i class="fa-solid fa-arrow-up" aria-hidden="true"></i>Back to top</a>
+    </div>
+  </div>
+</footer>
