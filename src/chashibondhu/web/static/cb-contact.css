@@ -1,0 +1,46 @@
+/* ChashiBondhu: Contact page. Uses the site's colour tokens, so light and dark both work. Solid colours, big text and buttons. */
+.pg-hero { background: var(--cb-surface-2); padding: clamp(24px, 4vw, 44px) 0; }
+.pg-crumb { margin: 0 0 14px; font-size: 16px; color: var(--cb-ink-2); }
+.pg-crumb a { color: var(--cb-paddy-deep); font-weight: 700; text-decoration: none; }
+:root[data-theme="dark"] .pg-crumb a { color: var(--cb-paddy); }
+.pg-crumb a:hover { text-decoration: underline; }
+.pg-hero h1 { font-family: var(--cb-head); font-weight: 700; font-size: clamp(28px, 4.4vw, 42px); line-height: 1.22; margin: 0; letter-spacing: -.5px; color: var(--cb-paddy-deep); }
+:root[data-theme="dark"] .pg-hero h1 { color: var(--cb-paddy); }
+.pg-lead { margin: 14px 0 0; max-width: 34em; font-size: clamp(18px, 2.2vw, 21px); color: var(--cb-ink-2); }
+.pg-sec { padding: clamp(28px, 4vw, 48px) 0 clamp(44px, 6vw, 80px); }
+.pg-h2 { font-family: var(--cb-head); font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); line-height: 1.28; margin: 34px 0 14px; }
+.pg-ic { flex: none; width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; font-size: 22px; background: var(--cb-soft); color: var(--cb-paddy-deep); }
+:root[data-theme="dark"] .pg-ic { color: var(--cb-paddy); }
+.pg-ic-lg { width: 64px; height: 64px; font-size: 28px; border-radius: 18px; }
+.pg-btn { min-height: 56px; padding: 0 24px; border-radius: 14px; font-size: 18px; }
+.pg-btn-block { width: 100%; }
+
+.pg-contact { display: grid; gap: 30px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.pg-rows { display: grid; gap: 12px; }
+.pg-row { display: flex; gap: 14px; align-items: center; min-height: 76px; padding: 14px 18px; border-radius: 18px; text-decoration: none; color: var(--cb-ink);
+  background: var(--cb-surface); border: 1px solid var(--cb-line); box-shadow: var(--cb-shadow); }
+a.pg-row:hover { border-color: var(--cb-action); }
+.pg-row small { display: block; font-size: 15px; color: var(--cb-ink-2); line-height: 1.3; }
+.pg-row b { font-size: 19px; overflow-wrap: anywhere; }
+.pg-faq { display: grid; gap: 10px; }
+.pg-faq details { background: var(--cb-surface); border: 1px solid var(--cb-line); border-radius: 16px; padding: 0 18px; }
+.pg-faq summary { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; font-weight: 700; font-size: 18px; }
+.pg-faq summary::-webkit-details-marker { display: none; }
+.pg-faq summary::after { content: "+"; flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px;
+  border: 2px solid var(--cb-paddy); color: var(--cb-paddy); font-size: 20px; line-height: 1; }
+.pg-faq details[open] summary::after { content: "\2212"; }
+.pg-faq p { margin: 0 0 16px; color: var(--cb-ink-2); font-size: 17px; line-height: 1.6; }
+.pg-form, .pg-done { background: var(--cb-surface); border: 1px solid var(--cb-line); border-radius: 24px; padding: clamp(22px, 3.4vw, 34px); box-shadow: var(--cb-shadow); display: grid; gap: 16px; }
+.pg-form h2, .pg-done h2 { margin: 0; font-size: 26px; line-height: 1.3; }
+.pg-done { justify-items: start; }
+.pg-done p { margin: 0; font-size: 18px; color: var(--cb-ink-2); }
+.pg-field { display: grid; gap: 6px; }
+.pg-field label { font-weight: 700; font-size: 18px; }
+.pg-field input, .pg-field textarea { width: 100%; font: inherit; font-size: 19px; color: var(--cb-ink); background: var(--cb-bg); border: 2px solid var(--cb-line-strong);
+  border-radius: 14px; padding: 12px 14px; min-height: 58px; }
+.pg-field textarea { min-height: 140px; resize: vertical; line-height: 1.5; }
+.pg-field input:focus, .pg-field textarea:focus { outline: none; border-color: var(--cb-action); box-shadow: 0 0 0 4px rgba(21, 128, 61, .22); }
+:root[data-theme="dark"] .pg-field input:focus, :root[data-theme="dark"] .pg-field textarea:focus { box-shadow: 0 0 0 4px rgba(143, 214, 160, .25); }
+.pg-hint { margin: 0; font-size: 16px; color: var(--cb-ink-2); }
+.pg-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+@media (min-width: 960px) { .pg-contact { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 44px; } .pg-contact-right { position: sticky; top: calc(var(--cb-nav-h) + 16px); } }

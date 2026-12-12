@@ -296,3 +296,7 @@ router.include_router(_auth_router)
 from chashibondhu.web.routes_geo import router as _geo_router  # noqa: E402
 
 router.include_router(_geo_router)
+
+from chashibondhu.web.routes_contact import router as _contact_router  # noqa: E402  (Contact page)
+
+router.include_router(_contact_router)

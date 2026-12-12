@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ 'যোগাযোগ — চাষীবন্ধু' }}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="/static/cb-contact.css?v=1">
+
+<section class="pg-hero">
+  <div class="cb-wrap">
+    <p class="pg-crumb"><a href="/">{{ t('হোম', 'Home') }}</a> / {{ t('যোগাযোগ', 'Contact') }}</p>
+    <h1>{{ t('আমাদের সাথে যোগাযোগ করুন', 'Get in touch') }}</h1>
+    <p class="pg-lead">{{ t('প্রশ্ন, পরামর্শ বা কোনো সমস্যা থাকলে জানান। আমরা সাহায্য করব।', 'Questions, ideas or a problem? Tell us and we will help.') }}</p>
+  </div>
+</section>
+
+<section class="pg-sec">
+  <div class="cb-wrap pg-contact">
+
+    <div class="pg-contact-left">
+      <div class="pg-rows">
+        <a class="pg-row" href="tel:+8801835314263"><span class="pg-ic"><i class="fa-solid fa-phone" aria-hidden="true"></i></span><span><small>{{ t('ফোন করুন', 'Call us') }}</small><b>+880 1835-314263</b></span></a>
+        <a class="pg-row" href="mailto:{{ to }}"><span class="pg-ic"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span><span><small>{{ t('ইমেইল', 'Email') }}</small><b>{{ to }}</b></span></a>
+        <div class="pg-row"><span class="pg-ic"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span><span><small>{{ t('ঠিকানা', 'Location') }}</small><b>{{ t('ঢাকা, বাংলাদেশ', 'Dhaka, Bangladesh') }}</b></span></div>
+      </div>
+
+      <h2 class="pg-h2">{{ t('সাধারণ প্রশ্ন', 'Quick answers') }}</h2>
+      <div class="pg-faq">
+        <details><summary>{{ t('অ্যাকাউন্ট ছাড়া কি অর্ডার করা যায়?', 'Can I order without an account?') }}</summary>
+          <p>{{ t('হ্যাঁ। অর্ডারের পর আমাদের দল ফোন করে নিশ্চিত করবে।', 'Yes. After you order, our team will phone you to confirm.') }}</p></details>
+        <details><summary>{{ t('পাসওয়ার্ড ভুলে গেলে কী করব?', 'I forgot my password. What now?') }}</summary>
+          <p>{{ t('লগইন পাতায় "পাসওয়ার্ড ভুলে গেছেন?" চাপুন। ক্রেতা ইমেইলে লিংক পাবেন। কৃষক ফোনে কোড বা অ্যাডমিনের কাছ থেকে কোড নেবেন।', 'On the login page press "Forgot password?". Customers get an email link. Farmers use a code sent to their phone, or ask the admin for one.') }}</p></details>
+        <details><summary>{{ t('কৃষক হিসেবে কীভাবে যোগ দেব?', 'How do I join as a farmer?') }}</summary>
+          <p>{{ t('নতুন অ্যাকাউন্ট পাতায় "আমি কৃষক" বেছে নাম, মোবাইল নম্বর আর পাসওয়ার্ড দিন। বিনা খরচে।', 'On the sign-up page choose "I am a farmer" and enter your name, mobile number and a password. It is free.') }}</p></details>
+        <details><summary>{{ t('এআই-এর উত্তর কি সবসময় ঠিক?', 'Is the AI always right?') }}</summary>
+          <p>{{ t('না। উত্তর ভুল হতে পারে। কীটনাশক বা সার ব্যবহারের আগে স্থানীয় কৃষি অফিসে জিজ্ঞেস করুন।', 'No. Answers can be wrong. Ask your local agriculture office before using any pesticide or fertilizer.') }}</p></details>
+      </div>
+    </div>
+
+    <div class="pg-contact-right">
+      {% if sent %}
+      <div class="pg-done" role="status">
+        <span class="pg-ic pg-ic-lg"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>
+        <h2>{{ t('ধন্যবাদ! বার্তা পাঠানো হয়েছে।', 'Thank you! Your message was sent.') }}</h2>
+        <p>{{ t('আমরা যত তাড়াতাড়ি পারি আপনার সাথে যোগাযোগ করব।', 'We will get back to you as soon as we can.') }}</p>
+        <a class="cb-btn cb-btn-main pg-btn" href="/"><i class="fa-solid fa-house" aria-hidden="true"></i>{{ t('হোমে ফিরুন', 'Back to home') }}</a>
+      </div>
+      {% elif mail_off %}
+      <div class="pg-done" role="status">
+        <span class="pg-ic pg-ic-lg"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span>
+        <h2>{{ t('একটি ধাপ বাকি: ইমেইলটি পাঠান', 'One more step: send the email') }}</h2>
+        <p>{{ t('এই সার্ভার থেকে ইমেইল পাঠানো এখনো চালু নেই। নিচের বোতামে চাপুন, আপনার বার্তা সহ ইমেইল খুলবে।', 'Sending email from this server is not switched on yet. Press the button and your email app opens with your message ready.') }}</p>
+        <a class="cb-btn cb-btn-main pg-btn" href="{{ mailto }}"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>{{ t('ইমেইল খুলুন', 'Open email') }}</a>
+        <a class="cb-btn cb-btn-line pg-btn" href="tel:+8801835314263"><i class="fa-solid fa-phone" aria-hidden="true"></i>{{ t('অথবা ফোন করুন', 'Or call us') }}</a>
+      </div>
+      {% else %}
+      <form class="pg-form" method="post" action="/contact">
+        <h2>{{ t('আমাদের লিখুন', 'Send us a message') }}</h2>
+        {% if errors %}<div class="cb-errors" role="alert">{% for bn, en in errors %}<p>{{ t(bn, en) }}</p>{% endfor %}</div>{% endif %}
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="pg-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="pg-field"><label for="ctName">{{ t('আপনার নাম', 'Your name') }}</label>
+          <input id="ctName" name="name" type="text" maxlength="100" autocomplete="name" required value="{{ form.name or '' }}"></div>
+        <div class="pg-field"><label for="ctReach">{{ t('মোবাইল নম্বর বা ইমেইল', 'Mobile number or email') }}</label>
+          <input id="ctReach" name="reach" type="text" maxlength="120" autocomplete="tel" inputmode="text" required value="{{ form.reach or '' }}" aria-describedby="ctReachHint">
+          <p class="pg-hint" id="ctReachHint">{{ t('এখানেই আমরা উত্তর দেব।', 'This is where we will reply.') }}</p></div>
+        <div class="pg-field"><label for="ctMsg">{{ t('আপনার বার্তা', 'Your message') }}</label>
+          <textarea id="ctMsg" name="message" maxlength="1500" required rows="5" data-ph-bn="কীভাবে সাহায্য করতে পারি?" data-ph-en="How can we help?">{{ form.message or '' }}</textarea></div>
+        <button class="cb-btn cb-btn-main pg-btn pg-btn-block" type="submit"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>{{ t('বার্তা পাঠান', 'Send message') }}</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
