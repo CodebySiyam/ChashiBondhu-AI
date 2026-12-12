@@ -40,7 +40,10 @@
             <input class="cb-input" id="qty" name="qty" inputmode="decimal" value="{{ item.min_order|float|round(2) }}" data-min="{{ item.min_order }}" data-max="{{ item.quantity }}">
             <button type="button" class="cb-round soft" data-step="1" aria-label="+">+</button></div>
           <p class="cb-hint" data-qty-total data-price="{{ item.price_now }}"></p>
-          <button class="cb-btn cb-btn-main" type="submit"><i class="fa-solid fa-cart-plus"></i>{{ t('কার্টে যোগ করুন', 'Add to cart') }}</button>
+          <div class="cb-buy-row">
+            <button class="cb-btn cb-btn-main" type="submit" data-cart-mode="add"><i class="fa-solid fa-cart-plus"></i>{{ t('কার্টে যোগ করুন', 'Add to cart') }}</button>
+            <button class="cb-btn cb-btn-buy" type="submit" name="next" value="checkout" data-cart-mode="buy"><i class="fa-solid fa-bolt"></i>{{ t('এখনই কিনুন', 'Buy now') }}</button>
+          </div>
         </form>
         {% endif %}
         {% if can_buy %}

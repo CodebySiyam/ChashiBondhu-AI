@@ -398,7 +398,11 @@
 .cb-item-top { display: flex; gap: 12px; align-items: center; }
 .cb-item-top img, .cb-item-top .cb-thumb { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; flex: none;
   background: var(--cb-surface-2); display: grid; place-items: center; color: var(--cb-ink-2); font-size: 22px; }
-.cb-item-top div { flex: 1; min-width: 0; }
+.cb-item-top div:not(.cb-avatar) { flex: 1; min-width: 0; }
+.cb-item-top .cb-avatar { flex: none; width: 96px; height: 96px; aspect-ratio: 1 / 1; }
+.cb-item-top .cb-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; box-shadow: none; }
+.cb-set .cb-item-top { align-items: flex-start; gap: 18px; flex-wrap: wrap; }
+.cb-set .cb-item-top > form { min-width: 240px; }
 .cb-item-top b { display: block; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cb-item-top small { color: var(--cb-ink-2); font-size: 16px; }
 .cb-item-actions { display: flex; flex-wrap: wrap; gap: 8px; }

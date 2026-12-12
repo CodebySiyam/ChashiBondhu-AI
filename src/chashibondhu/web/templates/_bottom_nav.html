@@ -28,7 +28,7 @@
 {% endif %}
 <nav class="cb-bottom" aria-label="প্রধান মেনু / Main menu" style="--cb-bottom-n: {{ items|length + 1 }}">
   {% for href, icon, bn, en, on in items %}
-  <a href="{{ href }}"{% if on %} aria-current="page"{% endif %}><i class="fa-solid {{ icon }}" aria-hidden="true"></i><span>{{ t(bn, en) }}</span></a>
+  <a href="{{ href }}"{% if on %} aria-current="page"{% endif %}><i class="fa-solid {{ icon }}" aria-hidden="true"></i><span>{{ t(bn, en) }}</span>{% if href == '/cart' %}<b class="cb-cart-badge" data-cb-cart-count hidden></b>{% endif %}</a>
   {% endfor %}
   <button type="button" data-cb-burger aria-controls="cbDrawer" aria-expanded="false"><i class="fa-solid fa-bars" aria-hidden="true"></i><span>{{ t('মেনু', 'Menu') }}</span></button>
 </nav>

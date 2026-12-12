@@ -6,10 +6,10 @@
 <section class="cb-box cb-set">
   <h2>{{ t('প্রোফাইল ছবি', 'Profile photo') }}</h2>
   <div class="cb-item-top">
-    <div class="cb-avatar">{% if p.avatar_path %}<img src="{{ p.avatar_path }}" alt="">{% else %}<i class="fa-solid fa-user"></i>{% endif %}</div>
+    <div class="cb-avatar" id="avatarBox">{% if p.avatar_path %}<img src="{{ p.avatar_path }}" alt="">{% else %}<i class="fa-solid fa-user"></i>{% endif %}</div>
     <form class="cb-form" method="post" action="/farmer/settings/avatar" enctype="multipart/form-data" style="flex:1">
       <input type="hidden" name="csrf" value="{{ csrf }}">
-      <input class="cb-input" type="file" name="image" accept="image/*" aria-label="ছবি / Photo">
+      <input class="cb-input" id="avatarInput" type="file" name="image" accept="image/*" aria-label="ছবি / Photo">
       <div class="cb-item-actions">
         <button class="cb-mini main" type="submit"><i class="fa-solid fa-upload"></i>{{ t('ছবি সংরক্ষণ', 'Save photo') }}</button>
         {% if p.avatar_path %}<button class="cb-mini danger" type="submit" name="remove" value="1">{{ t('ছবি সরান', 'Remove photo') }}</button>{% endif %}
@@ -72,4 +72,8 @@
   </section>
 </div>
 {% endblock %}
-{% block scripts %}<script src="/static/upazila.js?v=1"></script><script src="/static/farmer.js?v=2"></script>{% endblock %}
+{% block scripts %}<script>
+(function(){var i=document.getElementById('avatarInput'),b=document.getElementById('avatarBox');if(!i||!b)return;
+i.addEventListener('change',function(){var f=i.files&&i.files[0];if(!f||f.type.indexOf('image/')!==0)return;
+var u=URL.createObjectURL(f),im=new Image();im.alt='';im.onload=function(){b.innerHTML='';b.appendChild(im)};im.src=u;});})();
+</script><script src="/static/upazila.js?v=1"></script><script src="/static/farmer.js?v=2"></script>{% endblock %}

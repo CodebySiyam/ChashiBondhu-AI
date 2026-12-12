@@ -14,16 +14,18 @@
 <link rel="preload" href="/static/fonts/noto-sans-bengali-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/fonts/fonts.css?v=1">
 <link rel="stylesheet" href="/static/icons/icons.css?v=1">
-<link rel="stylesheet" href="/static/cb.css?v=9">
-<link rel="stylesheet" href="/static/cb-ui.css?v=13">
+<link rel="stylesheet" href="/static/cb.css?v=10">
+<link rel="stylesheet" href="/static/cb-ui.css?v=14">
 <link rel="icon" type="image/png" href="/static/img/favicon.png">
 {% if user %}<meta name="csrf-token" content="{{ csrf }}"><meta name="cb-user" content="{{ user.id }}" data-role="{{ user.role }}">{% endif %}
 {% block head %}{% endblock %}
 </head>
-<body class="cb-page cb-has-bottom {% block body_class %}{% endblock %}">
+<body class="cb-page cb-has-bottom {% block body_class %}{% endblock %}" data-cart="{{ 1 if ((not user) or user.role == 'customer') else 0 }}" data-cart-n="{{ '' if (cart_count is not defined and user) else (cart_count if cart_count is defined else gcart_n) }}">
 {% set role = user.role if user else None %}
 {% set ai_ok = (not user) or role in ('farmer', 'admin') %}{# the farm assistant is for farmers + admins (server checks too) #}
-{% set gcart_n = ((request.session.get('gcart') or {})|length) if not user else 0 %}{# UI-4: guest cart in the session #}
+{% set gcart_n = ((request.session.get('gcart') or {})|length) if not user else 0 %}
+{% set cart_n = cart_count if cart_count is defined else (gcart_n if not user else none) %}{# customers: pass cart_count from the server to skip the JS lookup #}
+{% set cart_on = (role in ('customer', none)) %}{# UI-4: guest cart in the session #}
 {% from "_role_menus.html" import FARMER_MENU, CUSTOMER_MENU %}
 {% set role_menu = FARMER_MENU if role == 'farmer' else (CUSTOMER_MENU if role == 'customer' else []) %}{# same list as the desktop sidebar #}
 {% set role_hrefs = role_menu|map(attribute=1)|list %}
@@ -35,7 +37,7 @@
       <li><a href="/"{% if active == 'home' %} aria-current="page"{% endif %}>{{ t('হোম', 'Home') }}</a></li>
       <li><a href="/market"{% if active == 'market' %} aria-current="page"{% endif %}>{{ t('বাজার', 'Market') }}</a></li>
       <li><a href="/articles"{% if active == 'articles' %} aria-current="page"{% endif %}>{{ t('কৃষি খবর', 'News') }}</a></li>
-      {% if role == 'customer' or gcart_n %}<li><a href="/cart"{% if active == 'cart' %} aria-current="page"{% endif %}><i class="fa-solid fa-cart-shopping"></i>{{ t('কার্ট', 'Cart') }}{% if gcart_n %} ({{ num(gcart_n) }}){% endif %}</a></li>{% endif %}
+      {% if cart_on %}<li><a href="/cart"{% if active == 'cart' %} aria-current="page"{% endif %}><i class="fa-solid fa-cart-shopping"></i>{{ t('কার্ট', 'Cart') }}<span class="cb-cart-badge" data-cb-cart-count{% if not cart_n %} hidden{% endif %}>{{ num(cart_n) if cart_n else '' }}</span></a></li>{% endif %}
       {% if ai_ok %}<li><a class="cb-ai-link" href="/assistant"{% if active == 'ai' %} aria-current="page"{% endif %}><i class="fa-solid fa-wand-magic-sparkles"></i>{{ t('AI সহায়তা', 'AI help') }}</a></li>{% endif %}
       {% if role == 'farmer' %}
       <li><a href="/farmer"{% if active in ('dash','add','farm','listings','orders','earnings','prices','tips','complaints','profile','forecasts','drafts') %} aria-current="page"{% endif %}>{{ t('আমার খামার', 'My farm') }}</a></li>
@@ -93,7 +95,7 @@
   {% endif %}
   <a href="/"{% if active == 'home' %} aria-current="page"{% endif %}><i class="fa-solid fa-house" aria-hidden="true"></i>{{ t('হোম', 'Home') }}</a>
   {% if '/market' not in role_hrefs %}<a href="/market"{% if active == 'market' %} aria-current="page"{% endif %}><i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>{{ t('বাজার', 'Market') }}</a>{% endif %}
-  {% if gcart_n %}<a href="/cart"{% if active == 'cart' %} aria-current="page"{% endif %}><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>{{ t('কার্ট', 'Cart') }} ({{ num(gcart_n) }})</a>{% endif %}
+  {% if cart_on and '/cart' not in role_hrefs %}<a href="/cart"{% if active == 'cart' %} aria-current="page"{% endif %}><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>{{ t('কার্ট', 'Cart') }}<span class="cb-cart-badge" data-cb-cart-count{% if not cart_n %} hidden{% endif %}>{{ num(cart_n) if cart_n else '' }}</span></a>{% endif %}
   <a href="/articles"{% if active == 'articles' %} aria-current="page"{% endif %}><i class="fa-solid fa-newspaper" aria-hidden="true"></i>{{ t('কৃষি লেখা ও খবর', 'Articles & news') }}</a>
   {% if ai_ok %}
   {% if '/assistant' not in role_hrefs %}<a href="/assistant"{% if active == 'ai' %} aria-current="page"{% endif %}><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>{{ t('AI সহায়তা', 'AI help') }}</a>{% endif %}
@@ -134,6 +136,7 @@
 {% endif %}
 {% include "_bottom_nav.html" %}
 <script src="/static/cb.js?v=5"></script>
+<script src="/static/cart.js?v=1" defer></script>
 <script src="/static/cb-ui.js?v=3" defer></script>
 {% if role == 'farmer' %}<script src="/static/offline.js?v=1"></script>
 {% else %}<script>/* not a farmer session: remove saved farmer pages from this device (drafts stay, per account) */
