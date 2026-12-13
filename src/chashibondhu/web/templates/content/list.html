@@ -1,60 +1,39 @@
 {% extends "base.html" %}
 {% block title %}{{ 'কৃষি লেখা ও খবর — চাষীবন্ধু' }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/cb-news.css?v=2">{% endblock %}
 {% block content %}
-<link rel="stylesheet" href="/static/cb-articles.css?v=1">
-{% set ICON = {'article': 'fa-book-open', 'news': 'fa-newspaper', 'video': 'fa-circle-play'} %}
-<section class="al-head">
+{% set ns = namespace(kinds=[]) %}
+{% for p in rows %}{% if p.kind not in ns.kinds %}{% set ns.kinds = ns.kinds + [p.kind] %}{% endif %}{% endfor %}
+<section class="cb-newshero">
   <div class="cb-wrap">
-    <h1>{{ t('কৃষি লেখা ও খবর', 'Farming articles & news') }}</h1>
-    <p>{{ t('চাষের টিপস, ভিডিও আর খবর, সহজ ভাষায়।', 'Farming tips, videos and news, in simple words.') }}</p>
+    <h1><i class="fa-solid fa-newspaper" aria-hidden="true"></i>{{ t('কৃষি লেখা ও খবর', 'Farming articles & news') }}</h1>
+    <p>{{ t('চাষাবাদের টিপস, ভিডিও আর খবর — সহজ ভাষায়।', 'Farming tips, videos and news, in simple words.') }}</p>
   </div>
 </section>
-
-<div class="cb-wrap al-wrap">
+<div class="cb-wrap cb-news" data-news>
   {% if rows %}
-  <div class="al-chips" role="group" aria-label="{{ 'ধরন / Type' }}" data-al-chips hidden>
-    <button class="al-chip" type="button" data-kind="" aria-pressed="true"><i class="fa-solid fa-seedling" aria-hidden="true"></i>{{ t('সব', 'All') }} <small>{{ rows|length }}</small></button>
-    {% for k, v in kinds.items() %}{% set n = rows|selectattr('kind', 'equalto', k)|list|length %}{% if n %}
-    <button class="al-chip" type="button" data-kind="{{ k }}" aria-pressed="false"><i class="fa-solid {{ ICON[k] }}" aria-hidden="true"></i>{{ t(v[0], v[1]) }} <small>{{ n }}</small></button>
-    {% endif %}{% endfor %}
+  <div class="cb-newschips" role="group" aria-label="type">
+    <button type="button" data-kind="all" aria-pressed="true"><i class="fa-solid fa-seedling" aria-hidden="true"></i>{{ t('সব', 'All') }}<em>{{ num(rows|length) }}</em></button>
+    {% for k in ns.kinds %}<button type="button" data-kind="{{ k }}" aria-pressed="false"><i class="fa-solid {{ 'fa-circle-play' if k == 'video' else 'fa-book-open' }}" aria-hidden="true"></i>{{ t(kinds[k][0], kinds[k][1]) }}<em>{{ num(rows|selectattr('kind', 'equalto', k)|list|length) }}</em></button>{% endfor %}
   </div>
-
-  <div class="al-grid" data-al-grid>
-    {% for p in rows %}
-    <article class="al-card" data-kind="{{ p.kind }}">
-      <div class="al-top">
-        <span class="al-ic"><i class="fa-solid {{ ICON[p.kind] }}" aria-hidden="true"></i></span>
-        <span class="al-kind">{{ t(kinds[p.kind][0], kinds[p.kind][1]) }}</span>
-        <span class="al-date">{{ p.published_at.strftime('%Y-%m-%d') }}</span>
+  <div class="cb-newsgrid">
+    {% for p in rows %}{% set vid = (p.kind == 'video') %}
+    <a class="cb-ncard{{ ' is-video' if vid }}" href="/articles/{{ p.id }}" data-kind="{{ p.kind }}">
+      <div class="cb-ntop">
+        <span class="cb-nic"><i class="fa-solid {{ 'fa-circle-play' if vid else 'fa-book-open' }}" aria-hidden="true"></i></span>
+        <b>{{ t(kinds[p.kind][0], kinds[p.kind][1]) }}</b>
+        <time>{{ p.published_at.strftime('%Y-%m-%d') }}</time>
       </div>
-      <h2><a href="/articles/{{ p.id }}">{{ p.title }}</a></h2>
-      {% if p.summary %}<p class="al-sum">{{ p.summary }}</p>{% endif %}
-      <div class="al-foot">
-        {% if p.source_name %}<p class="al-src">{{ t('উৎস', 'Source') }}: {{ p.source_name }}</p>{% endif %}
-        <span class="al-read">{% if p.kind == 'video' %}{{ t('দেখুন', 'Watch') }}{% else %}{{ t('পড়ুন', 'Read') }}{% endif %}</span>
+      <div class="cb-nbd">
+        <h2>{{ p.title }}</h2>
+        {% if p.source_name %}<small>{{ t('উৎস', 'Source') }}: {{ p.source_name }}</small>{% endif %}
+        {% if p.summary %}<p>{{ p.summary }}</p>{% endif %}
+        <span class="cb-ngo">{{ t('ভিডিও দেখুন', 'Watch') if vid else t('পড়ুন', 'Read') }}</span>
       </div>
-    </article>
+    </a>
     {% endfor %}
   </div>
-  {% else %}
-  <div class="al-none"><i class="fa-solid fa-newspaper" aria-hidden="true"></i>{{ t('এখনো কিছু প্রকাশ হয়নি। শীঘ্রই নতুন লেখা আসছে।', 'Nothing published yet. New articles are coming soon.') }}</div>
-  {% endif %}
+  {% else %}<p class="cb-hint">{{ t('এখনো কিছু প্রকাশ হয়নি।', 'Nothing published yet.') }}</p>{% endif %}
 </div>
 {% endblock %}
-{% block scripts %}
-<script>
-/* type chips: show only that type */
-(function () {
-  var box = document.querySelector("[data-al-chips]"), grid = document.querySelector("[data-al-grid]");
-  if (!box || !grid) return;
-  box.hidden = false;
-  var cards = [].slice.call(grid.querySelectorAll(".al-card"));
-  box.addEventListener("click", function (e) {
-    var b = e.target.closest(".al-chip"); if (!b) return;
-    var kind = b.getAttribute("data-kind");
-    cards.forEach(function (c) { c.hidden = !!kind && c.getAttribute("data-kind") !== kind; });
-    [].forEach.call(box.querySelectorAll(".al-chip"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
-  });
-})();
-</script>
-{% endblock %}
+{% block scripts %}<script src="/static/news.js?v=2" defer></script>{% endblock %}

@@ -1,24 +1,24 @@
 {% extends "base.html" %}
 {% block title %}{{ post.title }} — চাষীবন্ধু{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/cb-news.css?v=2">{% endblock %}
 {% block content %}
-<link rel="stylesheet" href="/static/cb-articles.css?v=1">
-{% set ICON = {'article': 'fa-book-open', 'news': 'fa-newspaper', 'video': 'fa-circle-play'} %}
-<div class="cb-wrap ar-wrap">
-  <a class="ar-back" href="/articles"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>{{ t('সব লেখা', 'All articles') }}</a>
+{% set vid = (post.kind == 'video') %}
+<div class="cb-wrap cb-read">
+  <a class="cb-back" href="/articles"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>{{ t('সব লেখা', 'All articles') }}</a>
   <article>
-    <div class="ar-meta">
-      <span class="ar-badge"><i class="fa-solid {{ ICON[post.kind] }}" aria-hidden="true"></i>{{ t(kinds[post.kind][0], kinds[post.kind][1]) }}</span>
-      <span><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> {{ post.published_at.strftime('%Y-%m-%d') }}</span>
-    </div>
-    <h1 class="ar-title">{{ post.title }}</h1>
-    {% if post.summary %}<p class="ar-lead">{{ post.summary }}</p>{% endif %}
-    <div class="ar-text">{{ post.body }}</div>
-    {% if post.media_url %}<a class="ar-video" href="{{ post.media_url }}" target="_blank" rel="noopener noreferrer nofollow"><i class="fa-solid fa-circle-play" aria-hidden="true"></i>{{ t('ভিডিও দেখুন', 'Watch the video') }}</a>{% endif %}
-    {% if post.source_name %}<p class="ar-src">{{ t('উৎস', 'Source') }}: {% if post.source_url %}<a href="{{ post.source_url }}" target="_blank" rel="noopener noreferrer nofollow">{{ post.source_name }}</a>{% else %}<b>{{ post.source_name }}</b>{% endif %}</p>{% endif %}
+    <p class="cb-rmeta">
+      <span class="cb-rkind"><i class="fa-solid {{ 'fa-circle-play' if vid else 'fa-book-open' }}" aria-hidden="true"></i>{{ t(kinds[post.kind][0], kinds[post.kind][1]) }}</span>
+      <span class="cb-rdate"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i>{{ post.published_at.strftime('%Y-%m-%d') }}</span>
+    </p>
+    <h1>{{ post.title }}</h1>
+    {% if post.summary %}<p class="cb-rsum">{{ post.summary }}</p>{% endif %}
+    <div class="cb-rbody">{% for para in (post.body or '').split('\n') %}{% if para.strip() %}<p>{{ para.strip() }}</p>{% endif %}{% endfor %}</div>
+    {% if post.media_url %}<p><a class="cb-btn cb-btn-main cb-rwatch" href="{{ post.media_url }}" target="_blank" rel="noopener noreferrer nofollow"><i class="fa-solid fa-circle-play" aria-hidden="true"></i>{{ t('ভিডিও দেখুন', 'Watch the video') }}</a></p>{% endif %}
+    {% if post.source_name %}<p class="cb-rsrc">{{ t('উৎস', 'Source') }}: {% if post.source_url %}<a href="{{ post.source_url }}" target="_blank" rel="noopener noreferrer nofollow">{{ post.source_name }}</a>{% else %}<b>{{ post.source_name }}</b>{% endif %}</p>{% endif %}
   </article>
-  <div class="ar-more">
+  <div class="cb-rnext">
     <a class="cb-btn cb-btn-main" href="/articles"><i class="fa-solid fa-newspaper" aria-hidden="true"></i>{{ t('আরও লেখা পড়ুন', 'Read more articles') }}</a>
-    <a class="cb-btn cb-btn-line" href="/market"><i class="fa-solid fa-store" aria-hidden="true"></i>{{ t('বাজার দেখুন', 'Browse the market') }}</a>
+    <a class="cb-btn cb-btn-line" href="/market"><i class="fa-solid fa-store" aria-hidden="true"></i>{{ t('বাজারে যান', 'Browse the market') }}</a>
   </div>
 </div>
 {% endblock %}
