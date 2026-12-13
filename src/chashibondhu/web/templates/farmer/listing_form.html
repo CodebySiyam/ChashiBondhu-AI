@@ -18,13 +18,10 @@
       <p class="cb-hint">{{ t('"ফসল উঠবে" মানে এখনো মাঠে আছে — এটা আসল স্টক নয়, ক্রেতা আগে থেকে জানতে পারবেন।', '"Expected harvest" means it is still in the field — it is not real stock yet; buyers can plan ahead.') }}</p></div>
     <div class="cb-field"><label for="title">{{ t('পণ্যের নাম', 'Product name') }}</label>
       <input class="cb-input" id="title" name="title" maxlength="120" required value="{{ item.title or '' }}" data-ph-bn="যেমন: ডায়মন্ড আলু" data-ph-en="e.g. Diamond potato"></div>
-    <div class="cb-row2">
-      <div class="cb-field"><label for="category">{{ t('বিভাগ', 'Category') }}</label>
-        <select class="cb-select" id="category" name="category">{% for k in categories %}<option value="{{ k }}" {% if item.category == k %}selected{% endif %}>{{ L.CA[k][0] }} / {{ L.CA[k][1] }}</option>{% endfor %}</select></div>
-      <div class="cb-field"><label for="crop_id">{{ t('ফসল (তালিকা থেকে, ইচ্ছামতো)', 'Crop (from list, optional)') }}</label>
-        <select class="cb-select" id="crop_id" name="crop_id"><option value="">{{ '— অন্য / Other —' }}</option>
-          {% for c in crops %}<option value="{{ c.crop_id }}" {% if item.crop_id == c.crop_id %}selected{% endif %}>{{ c.name_bn }} / {{ c.name_en }}</option>{% endfor %}</select></div>
-    </div>
+    <div class="cb-field"><label for="category">{{ t('বিভাগ', 'Category') }}</label>
+      <select class="cb-select" id="category" name="category">{% for k in categories %}<option value="{{ k }}" {% if item.category == k %}selected{% endif %}>{{ L.CA[k][0] }} / {{ L.CA[k][1] }}</option>{% endfor %}</select></div>
+    {# the crop list is no longer shown; the saved crop (if any) is kept as it was #}
+    <input type="hidden" name="crop_id" value="{{ item.crop_id or '' }}">
     <div class="cb-row2">
       <div class="cb-field"><label for="price">{{ t('দাম (টাকা, প্রতি একক)', 'Price (taka, per unit)') }}</label>
         <input class="cb-input" id="price" name="price_per_unit" inputmode="decimal" required value="{{ item.price_per_unit or '' }}"></div>

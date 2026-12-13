@@ -1,15 +1,24 @@
 {% extends "base.html" %}
 {% block title %}{{ post.title }} — চাষীবন্ধু{% endblock %}
 {% block content %}
-<div class="cb-wrap" style="padding-top:20px;max-width:820px">
-  <a class="cb-hint" href="/articles"><i class="fa-solid fa-arrow-left"></i> {{ t('সব লেখা', 'All articles') }}</a>
+<link rel="stylesheet" href="/static/cb-articles.css?v=1">
+{% set ICON = {'article': 'fa-book-open', 'news': 'fa-newspaper', 'video': 'fa-circle-play'} %}
+<div class="cb-wrap ar-wrap">
+  <a class="ar-back" href="/articles"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>{{ t('সব লেখা', 'All articles') }}</a>
   <article>
-    <p class="cb-hint">{{ t(kinds[post.kind][0], kinds[post.kind][1]) }} · {{ post.published_at.strftime('%Y-%m-%d') }}</p>
-    <h1>{{ post.title }}</h1>
-    {% if post.summary %}<p class="cb-sub">{{ post.summary }}</p>{% endif %}
-    <div style="white-space:pre-line;line-height:1.7">{{ post.body }}</div>
-    {% if post.media_url %}<p><a class="cb-btn cb-btn-line" href="{{ post.media_url }}" target="_blank" rel="noopener noreferrer nofollow"><i class="fa-solid fa-circle-play"></i>{{ t('ভিডিও দেখুন', 'Watch the video') }}</a></p>{% endif %}
-    {% if post.source_name %}<p class="cb-hint">{{ t('উৎস', 'Source') }}: {% if post.source_url %}<a href="{{ post.source_url }}" target="_blank" rel="noopener noreferrer nofollow">{{ post.source_name }}</a>{% else %}{{ post.source_name }}{% endif %}</p>{% endif %}
+    <div class="ar-meta">
+      <span class="ar-badge"><i class="fa-solid {{ ICON[post.kind] }}" aria-hidden="true"></i>{{ t(kinds[post.kind][0], kinds[post.kind][1]) }}</span>
+      <span><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> {{ post.published_at.strftime('%Y-%m-%d') }}</span>
+    </div>
+    <h1 class="ar-title">{{ post.title }}</h1>
+    {% if post.summary %}<p class="ar-lead">{{ post.summary }}</p>{% endif %}
+    <div class="ar-text">{{ post.body }}</div>
+    {% if post.media_url %}<a class="ar-video" href="{{ post.media_url }}" target="_blank" rel="noopener noreferrer nofollow"><i class="fa-solid fa-circle-play" aria-hidden="true"></i>{{ t('ভিডিও দেখুন', 'Watch the video') }}</a>{% endif %}
+    {% if post.source_name %}<p class="ar-src">{{ t('উৎস', 'Source') }}: {% if post.source_url %}<a href="{{ post.source_url }}" target="_blank" rel="noopener noreferrer nofollow">{{ post.source_name }}</a>{% else %}<b>{{ post.source_name }}</b>{% endif %}</p>{% endif %}
   </article>
+  <div class="ar-more">
+    <a class="cb-btn cb-btn-main" href="/articles"><i class="fa-solid fa-newspaper" aria-hidden="true"></i>{{ t('আরও লেখা পড়ুন', 'Read more articles') }}</a>
+    <a class="cb-btn cb-btn-line" href="/market"><i class="fa-solid fa-store" aria-hidden="true"></i>{{ t('বাজার দেখুন', 'Browse the market') }}</a>
+  </div>
 </div>
 {% endblock %}

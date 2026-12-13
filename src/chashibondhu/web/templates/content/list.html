@@ -1,12 +1,60 @@
 {% extends "base.html" %}
 {% block title %}{{ 'কৃষি লেখা ও খবর — চাষীবন্ধু' }}{% endblock %}
 {% block content %}
-<div class="cb-wrap" style="padding-top:20px">
-  <h1>{{ t('কৃষি লেখা ও খবর', 'Farming articles & news') }}</h1>
-  {% if rows %}<ul class="cb-list">{% for p in rows %}
-    <li class="cb-row"><div><b><a href="/articles/{{ p.id }}">{{ p.title }}</a></b>
-      <small>{{ t(kinds[p.kind][0], kinds[p.kind][1]) }} · {{ p.published_at.strftime('%Y-%m-%d') }}{% if p.source_name %} · {{ t('উৎস', 'Source') }}: {{ p.source_name }}{% endif %}</small>
-      {% if p.summary %}<small>{{ p.summary }}</small>{% endif %}</div></li>{% endfor %}</ul>
-  {% else %}<p class="cb-hint">{{ t('এখনো কিছু প্রকাশ হয়নি।', 'Nothing published yet.') }}</p>{% endif %}
+<link rel="stylesheet" href="/static/cb-articles.css?v=1">
+{% set ICON = {'article': 'fa-book-open', 'news': 'fa-newspaper', 'video': 'fa-circle-play'} %}
+<section class="al-head">
+  <div class="cb-wrap">
+    <h1>{{ t('কৃষি লেখা ও খবর', 'Farming articles & news') }}</h1>
+    <p>{{ t('চাষের টিপস, ভিডিও আর খবর, সহজ ভাষায়।', 'Farming tips, videos and news, in simple words.') }}</p>
+  </div>
+</section>
+
+<div class="cb-wrap al-wrap">
+  {% if rows %}
+  <div class="al-chips" role="group" aria-label="{{ 'ধরন / Type' }}" data-al-chips hidden>
+    <button class="al-chip" type="button" data-kind="" aria-pressed="true"><i class="fa-solid fa-seedling" aria-hidden="true"></i>{{ t('সব', 'All') }} <small>{{ rows|length }}</small></button>
+    {% for k, v in kinds.items() %}{% set n = rows|selectattr('kind', 'equalto', k)|list|length %}{% if n %}
+    <button class="al-chip" type="button" data-kind="{{ k }}" aria-pressed="false"><i class="fa-solid {{ ICON[k] }}" aria-hidden="true"></i>{{ t(v[0], v[1]) }} <small>{{ n }}</small></button>
+    {% endif %}{% endfor %}
+  </div>
+
+  <div class="al-grid" data-al-grid>
+    {% for p in rows %}
+    <article class="al-card" data-kind="{{ p.kind }}">
+      <div class="al-top">
+        <span class="al-ic"><i class="fa-solid {{ ICON[p.kind] }}" aria-hidden="true"></i></span>
+        <span class="al-kind">{{ t(kinds[p.kind][0], kinds[p.kind][1]) }}</span>
+        <span class="al-date">{{ p.published_at.strftime('%Y-%m-%d') }}</span>
+      </div>
+      <h2><a href="/articles/{{ p.id }}">{{ p.title }}</a></h2>
+      {% if p.summary %}<p class="al-sum">{{ p.summary }}</p>{% endif %}
+      <div class="al-foot">
+        {% if p.source_name %}<p class="al-src">{{ t('উৎস', 'Source') }}: {{ p.source_name }}</p>{% endif %}
+        <span class="al-read">{% if p.kind == 'video' %}{{ t('দেখুন', 'Watch') }}{% else %}{{ t('পড়ুন', 'Read') }}{% endif %}</span>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="al-none"><i class="fa-solid fa-newspaper" aria-hidden="true"></i>{{ t('এখনো কিছু প্রকাশ হয়নি। শীঘ্রই নতুন লেখা আসছে।', 'Nothing published yet. New articles are coming soon.') }}</div>
+  {% endif %}
 </div>
+{% endblock %}
+{% block scripts %}
+<script>
+/* type chips: show only that type */
+(function () {
+  var box = document.querySelector("[data-al-chips]"), grid = document.querySelector("[data-al-grid]");
+  if (!box || !grid) return;
+  box.hidden = false;
+  var cards = [].slice.call(grid.querySelectorAll(".al-card"));
+  box.addEventListener("click", function (e) {
+    var b = e.target.closest(".al-chip"); if (!b) return;
+    var kind = b.getAttribute("data-kind");
+    cards.forEach(function (c) { c.hidden = !!kind && c.getAttribute("data-kind") !== kind; });
+    [].forEach.call(box.querySelectorAll(".al-chip"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+  });
+})();
+</script>
 {% endblock %}
