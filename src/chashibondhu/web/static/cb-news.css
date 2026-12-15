@@ -55,8 +55,53 @@
 .cb-rbody { font-size: 19px; line-height: 2; }
 .cb-rbody p { margin: 0 0 1em; }
 .cb-rwatch { min-height: 54px; padding: 0 24px; border-radius: 12px; font-size: 19px; }
+.cb-rsum, .cb-rbody { transition: font-size .15s; }
 .cb-rsrc { margin: 18px 0 0; padding: 14px 18px; border-radius: 14px; border: 1px solid var(--cb-line); background: var(--cb-surface-2); font-size: 17px; }
 .cb-rsrc a { color: var(--cb-paddy); font-weight: 700; text-decoration: underline; }
 .cb-rnext { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--cb-line); }
 .cb-rnext .cb-btn { min-height: 52px; border-radius: 12px; font-size: 18px; }
 @media (prefers-reduced-motion: reduce) { .cb-ncard, .cb-ngo::after { transition: none; } .cb-ncard:hover { transform: none; } }
+
+/* ---------- list: pagination ---------- */
+.cb-pinfo { margin: 18px 0 0; text-align: center; font-size: 16px; color: var(--cb-ink-2); }
+.cb-pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 12px 0 0; }
+.cb-pager[hidden] { display: none; }
+.cb-pager button { min-width: 46px; height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--cb-line); background: var(--cb-surface); color: var(--cb-ink);
+  font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; transition: background .15s, border-color .15s; font-variant-numeric: tabular-nums; }
+.cb-pager button:hover:not(:disabled) { border-color: var(--cb-action); background: var(--cb-soft); }
+.cb-pager button[aria-current="page"] { background: var(--cb-action); border-color: var(--cb-action); color: var(--cb-action-ink); }
+.cb-pager button:disabled { opacity: .4; cursor: not-allowed; }
+.cb-pager .gap { min-width: 24px; text-align: center; color: var(--cb-ink-2); }
+.cb-pager .nav { padding: 0 18px; }
+@media (max-width: 520px) { .cb-pager .nav span { display: none; } .cb-pager button { min-width: 42px; height: 44px; padding: 0 10px; } }
+
+/* ---------- article: reading tools, video ---------- */
+.cb-rtools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; }
+.cb-rtool { display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 20px; border-radius: 12px; border: 1px solid var(--cb-action); background: transparent; color: var(--cb-ink);
+  font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; transition: background .15s; }
+.cb-rtool:hover { background: var(--cb-soft); }
+.cb-rtool[hidden] { display: none; }
+.cb-rtool.main { background: var(--cb-action); color: var(--cb-action-ink); }
+.cb-rtool.main:hover { background: var(--cb-action-hover); }
+.cb-rtool.main.is-on { background: var(--cb-bad); border-color: var(--cb-bad); color: #fff; }
+.cb-rsize { display: inline-flex; gap: 8px; }
+.cb-rsize button { display: inline-flex; align-items: baseline; justify-content: center; gap: 1px; min-width: 56px; height: 50px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--cb-line);
+  background: var(--cb-surface); color: var(--cb-ink); font: inherit; font-weight: 700; cursor: pointer; transition: border-color .15s, background .15s; }
+.cb-rsize button:hover:not(:disabled) { border-color: var(--cb-action); background: var(--cb-soft); }
+.cb-rsize button:disabled { opacity: .4; cursor: not-allowed; }
+.cb-rsize .a-sm { font-size: 17px; align-self: center; } .cb-rsize .a-lg { font-size: 25px; align-self: center; } .cb-rsize small { font-size: 15px; align-self: center; margin-left: 2px; }
+.cb-listen-note { margin: -4px 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--cb-bad-bg); color: var(--cb-bad); font-size: 16px; line-height: 1.7; }
+:root[data-theme="dark"] .cb-listen-note { color: #FCA5A5; }
+.cb-listen-note[hidden] { display: none; }
+.cb-read[data-size="-1"] .cb-rbody, .cb-read[data-size="-1"] .cb-rsum { font-size: 16px; }
+.cb-read[data-size="1"] .cb-rbody, .cb-read[data-size="1"] .cb-rsum { font-size: 22px; }
+.cb-read[data-size="2"] .cb-rbody, .cb-read[data-size="2"] .cb-rsum { font-size: 26px; }
+.cb-rbody p.is-speaking, .cb-rsum.is-speaking, .cb-read h1.is-speaking { background: var(--cb-soft); border-radius: 10px; box-shadow: -8px 0 0 var(--cb-soft), 8px 0 0 var(--cb-soft); }
+.cb-vid { margin: 0 0 4px; }
+.cb-vid.is-player { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #000; margin: 6px 0 14px; }
+.cb-vid.is-player iframe, .cb-vid.is-player > button { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.cb-vid.is-player > button { cursor: pointer; padding: 0; background: #000 center / cover no-repeat; display: grid; place-items: center; color: #fff; }
+.cb-vid.is-player > button span { display: inline-flex; align-items: center; gap: 12px; padding: 14px 26px; border-radius: 999px; background: rgba(0, 0, 0, .68); font: inherit; font-size: 20px; font-weight: 700; }
+.cb-vid.is-player > button i { font-size: 32px; }
+.cb-vidlink { display: block; margin: -6px 0 14px; font-size: 16px; }
+.cb-vidlink a { color: var(--cb-paddy); font-weight: 700; text-decoration: underline; }

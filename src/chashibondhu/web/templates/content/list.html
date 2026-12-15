@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ 'কৃষি লেখা ও খবর — চাষীবন্ধু' }}{% endblock %}
-{% block head %}<link rel="stylesheet" href="/static/cb-news.css?v=2">{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/cb-news.css?v=3">{% endblock %}
 {% block content %}
 {% set ns = namespace(kinds=[]) %}
 {% for p in rows %}{% if p.kind not in ns.kinds %}{% set ns.kinds = ns.kinds + [p.kind] %}{% endif %}{% endfor %}
@@ -33,7 +33,9 @@
     </a>
     {% endfor %}
   </div>
+  <p class="cb-pinfo" data-pinfo aria-live="polite"></p>
+  <nav class="cb-pager" data-pager aria-label="pages" hidden></nav>
   {% else %}<p class="cb-hint">{{ t('এখনো কিছু প্রকাশ হয়নি।', 'Nothing published yet.') }}</p>{% endif %}
 </div>
 {% endblock %}
-{% block scripts %}<script src="/static/news.js?v=2" defer></script>{% endblock %}
+{% block scripts %}<script src="/static/news.js?v=3" defer></script>{% endblock %}
