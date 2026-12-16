@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="/static/icons/icons.css?v=1">
 <link rel="stylesheet" href="/static/cb.css?v=9">
 <link rel="stylesheet" href="/static/cb-ui.css?v=15">
+<link rel="stylesheet" href="/static/cb-tour.css?v=1">
 <link rel="icon" type="image/png" href="/static/img/favicon.png">
 {% if user %}<meta name="csrf-token" content="{{ csrf }}"><meta name="cb-user" content="{{ user.id }}" data-role="{{ user.role }}">{% endif %}
 {% block head %}{% endblock %}
@@ -43,6 +44,7 @@
       {% endif %}
     </ul>
     <div class="cb-tools">
+      {% if role != 'admin' %}<button class="cb-chip-btn cb-tour-btn" type="button" data-cb-tour-start aria-label="সাইট ঘুরে দেখুন / Take a tour"><i class="fa-solid fa-route" aria-hidden="true"></i><span class="cb-tour-txt">{{ t('ঘুরে দেখুন', 'Take a tour') }}</span></button>{% endif %}
       {% if role == 'farmer' %}<a class="cb-chip-btn cb-net" href="/farmer/drafts" data-cb-net hidden aria-live="polite"><i class="fa-solid fa-wifi"></i><span data-cb-net-text></span></a>{% endif %}
       <button class="cb-chip-btn" type="button" data-cb-lang aria-label="Language / ভাষা"><span class="lang-bn">English</span><span class="lang-en">বাংলা</span></button>
       <button class="cb-chip-btn" type="button" data-cb-theme aria-pressed="false" title="আলো / অন্ধকার — Light / dark"><i class="fa-solid fa-moon" data-cb-theme-icon aria-hidden="true"></i><span class="cb-sr">{{ t('রং বদলান: আলো বা অন্ধকার', 'Change colours: light or dark') }}</span></button>
@@ -97,6 +99,7 @@
   {% if gcart_n %}<a href="/cart"{% if active == 'cart' %} aria-current="page"{% endif %}><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>{{ t('কার্ট', 'Cart') }} ({{ num(gcart_n) }})</a>{% endif %}
   <a href="/articles"{% if active == 'articles' %} aria-current="page"{% endif %}><i class="fa-solid fa-newspaper" aria-hidden="true"></i>{{ t('কৃষি লেখা ও খবর', 'Articles & news') }}</a>
   <a href="/contact"{% if active == 'contact' %} aria-current="page"{% endif %}><i class="fa-solid fa-envelope" aria-hidden="true"></i>{{ t('যোগাযোগ', 'Contact') }}</a>
+  {% if role != 'admin' %}<a href="#" data-cb-tour-start><i class="fa-solid fa-route" aria-hidden="true"></i>{{ t('সাইট ঘুরে দেখুন', 'Take a tour') }}</a>{% endif %}
   {% if ai_ok %}
   {% if '/assistant' not in role_hrefs %}<a href="/assistant"{% if active == 'ai' %} aria-current="page"{% endif %}><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>{{ t('AI সহায়তা', 'AI help') }}</a>{% endif %}
   <a href="/assistant?photo=1"><i class="fa-solid fa-camera" aria-hidden="true"></i>{{ t('ছবি দিয়ে সমস্যা দেখুন', 'Check a problem by photo') }}</a>
@@ -138,7 +141,9 @@
         <li><a href="/">Home</a></li>
         <li><a href="/market">Market</a></li>
         <li><a href="/articles">Articles & news</a></li>
+        <li><a href="/#about">About us</a></li>
         <li><a href="/contact">Contact</a></li>
+        {% if role != 'admin' %}<li><a href="#" data-cb-tour-start>Take a tour</a></li>{% endif %}
         {% if ai_ok %}<li><a href="/assistant">AI help</a></li>
         {% endif %}
       </ul>
@@ -173,6 +178,9 @@
 {% include "_bottom_nav.html" %}
 <script src="/static/cb.js?v=5"></script>
 <script src="/static/cb-ui.js?v=2" defer></script>
+<script>window.CB_ROLE = "{{ role or 'guest' }}";</script>
+<script src="/static/cb-tour-data.js?v=1" defer></script>
+<script src="/static/cb-tour.js?v=1" defer></script>
 {% if role == 'farmer' %}<script src="/static/offline.js?v=1"></script>
 {% else %}<script>/* not a farmer session: remove saved farmer pages from this device (drafts stay, per account) */
 if (window.caches) { caches.keys().then(function (k) { k.forEach(function (n) { if (n.indexOf("cb-pages-") === 0) caches.delete(n); }); }); }
