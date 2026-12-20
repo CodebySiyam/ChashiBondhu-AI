@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="/static/icons/icons.css?v=1">
 <link rel="stylesheet" href="/static/cb.css?v=9">
 <link rel="stylesheet" href="/static/cb-ui.css?v=15">
-<link rel="stylesheet" href="/static/cb-tour.css?v=2">
+<link rel="stylesheet" href="/static/cb-tour.css?v=3">
 <link rel="icon" type="image/png" href="/static/img/favicon.png">
 {% if user %}<meta name="csrf-token" content="{{ csrf }}"><meta name="cb-user" content="{{ user.id }}" data-role="{{ user.role }}">{% endif %}
 {% block head %}{% endblock %}
@@ -140,6 +140,7 @@
         <li><a href="/">Home</a></li>
         <li><a href="/market">Market</a></li>
         <li><a href="/articles">Articles & news</a></li>
+        <li><a href="/#about">About us</a></li>
         <li><a href="/contact">Contact</a></li>
         {% if role != 'admin' %}<li><a href="#" data-cb-tour-start>Take a tour</a></li>{% endif %}
         {% if ai_ok %}<li><a href="/assistant">AI help</a></li>
@@ -173,12 +174,15 @@
   <span class="cb-fab-txt">Ask the assistant</span>
 </a>
 {% endif %}
+{% if role != 'admin' %}{# the always-visible tour button: written into the page itself, cb-tour.js only brings it to life #}
+<button class="tr-fab" type="button" data-cb-tour-start aria-label="সাইট ঘুরে দেখুন / Take a tour"><span class="tr-fab-ic"><i class="fa-solid fa-route" aria-hidden="true"></i></span><span class="tr-fab-txt">{{ t('ঘুরে দেখুন', 'Take a tour') }}</span></button>
+{% endif %}
 {% include "_bottom_nav.html" %}
 <script src="/static/cb.js?v=5"></script>
 <script src="/static/cb-ui.js?v=2" defer></script>
 <script>window.CB_ROLE = "{{ role or 'guest' }}";</script>
-<script src="/static/cb-tour-data.js?v=2" defer></script>
-<script src="/static/cb-tour.js?v=2" defer></script>
+<script src="/static/cb-tour-data.js?v=3" defer></script>
+<script src="/static/cb-tour.js?v=3" defer></script>
 {% if role == 'farmer' %}<script src="/static/offline.js?v=1"></script>
 {% else %}<script>/* not a farmer session: remove saved farmer pages from this device (drafts stay, per account) */
 if (window.caches) { caches.keys().then(function (k) { k.forEach(function (n) { if (n.indexOf("cb-pages-") === 0) caches.delete(n); }); }); }

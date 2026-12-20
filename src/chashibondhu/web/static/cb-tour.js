@@ -8,7 +8,7 @@
   "use strict";
   var TOURS = window.CB_TOURS || {}, PAGES = window.CB_PAGES || [];
   var ROLE = window.CB_ROLE || "guest";
-  var K_STATE = "cb_tour", K_DONE = "cb_tour_done", K_SEEN = "cb_tour_seen", K_PROMPT = "cb_tour_prompt_", K_AUTO = "cb_tour_auto", MAX_AGE = 60 * 60 * 1000;
+  var K_STATE = "cb_tour", K_DONE = "cb_tour_done", K_SEEN = "cb_tour_seen", K_PROMPT = "cb_tour_prompt_", K_AUTO = "cb_tour_auto", MAX_AGE = 15 * 60 * 1000;
   var root, el = {}, tourId = null, idx = 0, navFor = -1, target = null, opener = null, rafId = 0, fab = null, cur = null;
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var ME = ROLE === "farmer" || ROLE === "customer" ? ROLE : "guest";          /* which full tour belongs to this person */
@@ -220,7 +220,7 @@
   function begin(id, opts) {
     if (!TOURS[id]) return;
     if (opts && opts.auto !== undefined) store(K_AUTO, opts.auto ? "1" : "0");
-    store(K_SEEN, "1"); tourId = id; navFor = -1; stopSpeech(); show(0);
+    store(K_SEEN, "1"); paintFab(); tourId = id; navFor = -1; stopSpeech(); show(0);
   }
   function finish() { store(K_DONE + "_" + tourId, "1"); close(true); }
   function close(done) {
@@ -243,14 +243,50 @@
     var id = b.getAttribute("data-cb-tour"); if (id && TOURS[id]) begin(id); else start();
   });
 
-  /* ---------- the highlighted button that stays on the screen (like "Ask the assistant") */
+  /* ---------- the highlighted button that stays on the screen (like "Ask the assistant") ----------
+     It is written into the page by base.html, so it exists even if this script is late or an old copy is cached.
+     This code only brings it to life, puts it back if anything removes it, and keeps it out of the way of other buttons. */
   function makeFab() {
-    if (ROLE === "admin" || fab) return;
-    fab = document.createElement("button"); fab.type = "button"; fab.className = "tr-fab"; fab.setAttribute("data-cb-tour-start", "");
-    fab.innerHTML = '<span class="tr-fab-ic"><i class="fa-solid fa-route" aria-hidden="true"></i></span><span class="tr-fab-txt"></span>';
-    function words() { fab.querySelector(".tr-fab-txt").textContent = say("ঘুরে দেখুন", "Take a tour"); fab.setAttribute("aria-label", say("সাইট ঘুরে দেখুন। ধাপে ধাপে দেখানো হবে।", "Take a tour of the site, step by step")); }
-    words(); document.body.appendChild(fab);
-    new MutationObserver(words).observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang"] });
+    if (ROLE === "admin") return;
+    fab = document.querySelector(".tr-fab");
+    if (!fab) {                                                     /* page without the built-in button: create it */
+      fab = document.createElement("button"); fab.type = "button"; fab.className = "tr-fab"; fab.setAttribute("data-cb-tour-start", "");
+      fab.innerHTML = '<span class="tr-fab-ic"><i class="fa-solid fa-route" aria-hidden="true"></i></span><span class="tr-fab-txt"></span>';
+      fab.querySelector(".tr-fab-txt").setAttribute("data-made", "1");
+      document.body.appendChild(fab);
+    }
+    paintFab(); keepFab();
+  }
+  function paintFab() {
+    if (!fab) return;
+    var t = fab.querySelector(".tr-fab-txt[data-made]"); if (t) t.textContent = say("ঘুরে দেখুন", "Take a tour");
+    fab.setAttribute("aria-label", say("সাইট ঘুরে দেখুন। ধাপে ধাপে দেখানো হবে।", "Take a tour of the site, step by step"));
+    fab.classList.toggle("is-new", store(K_SEEN) !== "1");           /* never used a tour: it bounces to be noticed */
+    var ast = document.querySelector(".cb-fab");                     /* stack above the assistant button only where there is one */
+    fab.classList.toggle("is-low", !(ast && visible(ast)));
+  }
+  var kept = false;
+  function keepFab() {                                               /* "always there": put it back if anything removes or hides it */
+    if (kept) return; kept = true;
+    function ensure() {
+      if (ROLE === "admin") return;
+      if (!fab || !document.body.contains(fab)) { fab = null; makeFab(); return; }
+      if (fab.hidden) fab.hidden = false;
+      paintFab();
+    }
+    new MutationObserver(function () { if (fab && !document.body.contains(fab)) ensure(); }).observe(document.body, { childList: true });
+    window.addEventListener("pageshow", ensure); document.addEventListener("visibilitychange", ensure); window.addEventListener("resize", paintFab);
+    setInterval(ensure, 3000);
+    /* small while the page is scrolling down or a field is being typed in, full again when it rests: still on the screen, never gone */
+    var lastY = window.scrollY, idle = 0;
+    window.addEventListener("scroll", function () {
+      var y = window.scrollY; if (!fab) return;
+      if (y > lastY + 6 && y > 120) fab.classList.add("is-mini"); else if (y < lastY - 6 || y < 80) fab.classList.remove("is-mini");
+      lastY = y; clearTimeout(idle); idle = setTimeout(function () { if (fab) fab.classList.remove("is-mini"); }, 2200);
+    }, { passive: true });
+    document.addEventListener("focusin", function (e) { if (fab && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) fab.classList.add("is-mini"); });
+    document.addEventListener("focusout", function () { setTimeout(function () { if (fab && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "")) fab.classList.remove("is-mini"); }, 400); });
+    new MutationObserver(paintFab).observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang"] });
   }
 
   /* ---------- a gentle one-time invitation: first visit (not logged in), or the first time a farmer / customer is logged in */
@@ -281,8 +317,13 @@
   /* ---------- carry on after a page change; follow the language switch */
   function boot() {
     makeFab();
-    var s = loadState();
-    if (s && ROLE !== "admin") { tourId = s.id; navFor = s.nav; build(); show(s.i); } else invite();
+    var s = loadState(), resume = false;
+    if (s && ROLE !== "admin") {
+      var st = TOURS[s.id].steps[s.i], here0 = !st || !st.path || new RegExp(st.path).test(here());
+      resume = here0 || s.nav === s.i;                     /* the tour sent us here (or this page is its page). Otherwise it is old: forget it */
+      if (!resume) store(K_STATE, null);
+    }
+    if (resume) { tourId = s.id; navFor = s.nav; build(); show(s.i); } else invite();
     new MutationObserver(function () { if (root && cur && cur.step) paint(cur.step, cur.centered); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang"] });
   }
   window.cbTour = { start: start, begin: begin, close: close };
