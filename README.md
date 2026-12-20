@@ -2,7 +2,7 @@
 
 A climate-aware, demand-linked agricultural decision-support platform for farmers across Bangladesh (8 divisions, 64 districts, upazila-level locations).
 
-ChashiBondhu AI started as a direct marketplace that connects farmers, customers and vendors without middlemen. It now adds verified crop-suitability guidance, pre-harvest buyer matching, a dated and sourced price view, and Bangla farming assistants.
+Climate-aware agricultural platform for Bangladeshi farmers: verified crop-suitability guidance, pre-harvest buyer matching, direct marketplace without middlemen, and grounded Bangla farming assistants. Built with FastAPI, Supabase and NASA POWER data.
 
 > **Competition:** International AI Builders Congress. 
 >
