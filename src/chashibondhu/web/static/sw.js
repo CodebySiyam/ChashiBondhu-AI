@@ -4,10 +4,10 @@
    - order/earnings/complaint pages are NEVER saved (they hold customer or private data)
    - everything else: normal network; offline navigation shows a small offline page */
 "use strict";
-const SHELL = "cb-shell-v8";                     /* v8: tour button + current base.html files. A new name makes every phone drop the old saved copies */
+const SHELL = "cb-shell-v9";                     /* v9: responsive CSS; v8: tour button + current base.html files. A new name makes every phone drop the old saved copies */
 const META = "cb-meta";
 /* keep these in step with base.html (tests/test_ui1_design_system.py checks it) */
-const SHELL_URLS = ["/static/cb.css?v=9", "/static/cb-ui.css?v=15", "/static/cb-tour.css?v=3", "/static/fonts/fonts.css?v=1", "/static/icons/icons.css?v=1",
+const SHELL_URLS = ["/static/cb.css?v=9", "/static/cb-ui.css?v=16", "/static/cb-tour.css?v=3", "/static/fonts/fonts.css?v=1", "/static/icons/icons.css?v=1",
                     "/static/fonts/noto-sans-bengali-400.woff2", "/static/fonts/noto-sans-bengali-700.woff2",
                     "/static/icons/fa-solid.woff2", "/static/cb.js?v=5", "/static/cb-ui.js?v=2", "/static/cb-tour-data.js?v=3", "/static/cb-tour.js?v=3",
                     "/static/farmer.js?v=2", "/static/offline.js?v=1", "/static/upazila.js?v=1"];
