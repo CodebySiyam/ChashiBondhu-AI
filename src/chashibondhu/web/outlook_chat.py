@@ -142,7 +142,7 @@ def sentences(d: dict, name: dict, bn: bool, asks_next: bool) -> list[str]:
         head = (f"{name['name_bn']} জেলা, {when}-এর আনুমানিক হিসাব:" if model else
                 f"{when}-এর মডেল অনুমান এখনো নেই, তাই {name['name_bn']} জেলার আগের বছরগুলোর গড় দিচ্ছি:")
         out = [head, f"গড় তাপমাত্রা {_bn(d['t_mean'])}°C (সর্বোচ্চ {_bn(d['t_max'])}°C, সর্বনিম্ন {_bn(d['t_min'])}°C)।",
-               f"মোট বৃষ্টি {_bn(round(d['rain_mm']))} mm, আর্দ্রতা {_bn(round(d['rh']))}%।"]
+               f"মোট বৃষ্টি {_bn(int(d['rain_mm'] + 0.5))} mm, আর্দ্রতা {_bn(int(d['rh'] + 0.5))}%।"]
         if model:
             out.append(f"স্বাভাবিকের তুলনায় তাপমাত্রা: {_diff(d['t_mean'] - d['usual_t'], 0.5, '°C', True)}; "
                        f"বৃষ্টি: {_diff(d['rain_mm'] - d['usual_rain'], 5, ' mm', True)}।")
@@ -152,7 +152,7 @@ def sentences(d: dict, name: dict, bn: bool, asks_next: bool) -> list[str]:
     head = (f"Estimate for {name['name_en']} district, {when}:" if model else
             f"There is no model estimate for {when} yet, so here is the past average for {name['name_en']} district:")
     out = [head, f"Average temperature {d['t_mean']}°C (highest {d['t_max']}°C, lowest {d['t_min']}°C).",
-           f"Total rain {round(d['rain_mm'])} mm, humidity {round(d['rh'])}%."]
+           f"Total rain {int(d['rain_mm'] + 0.5)} mm, humidity {int(d['rh'] + 0.5)}%."]
     if model:
         out.append(f"Temperature: {_diff(d['t_mean'] - d['usual_t'], 0.5, '°C', False)}. "
                    f"Rain: {_diff(d['rain_mm'] - d['usual_rain'], 5, ' mm', False)}.")
