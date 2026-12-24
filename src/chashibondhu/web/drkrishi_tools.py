@@ -27,6 +27,9 @@ _RISK_PLACE = re.compile(r"এলাকা|জেলা|উপজেলা|ব�
 
 def intents(question: str, has_image: bool) -> list[str]:
     q = question or ""
+    from chashibondhu.web import outlook_chat
+    if not has_image and outlook_chat.wants(q):
+        return ["outlook"]
     out = []
     if has_image:
         out.append("image")

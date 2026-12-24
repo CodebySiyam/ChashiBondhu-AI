@@ -24,7 +24,7 @@ Farmers struggle to choose crops under changing climate and to find fair, reliab
 
 Connect **what a farmer can grow** with **what buyers want**.
 
-- **Verified, explainable advice.** Every suitability result shows the value, the requirement, the source and the data type. Climate figures are historical averages, never forecasts.
+- **Verified, explainable advice.** Every suitability result shows the value, the requirement, the source and the data type. Monthly estimates are labelled and are not daily weather forecasts.
 - **Honest AI.** Assistants answer only from retrieved, cited material. When data is missing the system says "unknown" instead of guessing, and it never prescribes doses, fertilizers or pesticides.
 - **Built for Bangladesh.** Bangla and English interface, Banglish search for places, local land units (bigha, kani, decimal) and offline drafts for weak connections.
 - **Interest is not an order.** Buyer matches are potential opportunities until the buyer confirms.

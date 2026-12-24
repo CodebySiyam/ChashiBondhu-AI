@@ -104,6 +104,10 @@ def answer(question: str, *, llm, intents: list[str], history: list[dict] | None
     s (checked sentences), done, error. catalogue = crop list + problem lists; book = Fosholi assistant."""
     q = " ".join((question or "").split())
     yield {"t": "start", "intents": intents}
+    if "outlook" in intents:
+        from chashibondhu.web.outlook_chat import events
+        yield from events(q, area)
+        return
     allowed = set(numbers_in(q))
     facts: list[str] = []
     task = ""

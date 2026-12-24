@@ -262,6 +262,7 @@
     var c = el("div", "aic-data");
     if (ev.kind === "weather") weatherCard(c, ev, this.sentences);
     else if (ev.kind === "climate") climateCard(c, ev.data);
+    else if (ev.kind === "outlook") outlookCard(c, ev.data);
     else {
       var n = ev.text ? [ev.text, ev.text] : (NOTES[ev.code] || ["", ""]);
       c = el("p", "aic-note"); c.appendChild(icon("fa-circle-info")); var s = el("span"); s.appendChild(tt(n[0], n[1])); c.appendChild(s);
@@ -423,6 +424,17 @@
   }
   var MON = [["জানুয়ারি", "January"], ["ফেব্রুয়ারি", "February"], ["মার্চ", "March"], ["এপ্রিল", "April"], ["মে", "May"], ["জুন", "June"],
     ["জুলাই", "July"], ["আগস্ট", "August"], ["সেপ্টেম্বর", "September"], ["অক্টোবর", "October"], ["নভেম্বর", "November"], ["ডিসেম্বর", "December"]];
+  function outlookCard(c, d) {
+    var m = MON[d.month - 1], model = d.source === "model", h = el("h5"); h.appendChild(icon("fa-calendar-days"));
+    h.appendChild(tt((model ? "মাসিক অনুমান · " : "আগের বছরের গড় · ") + d.area.bn + " · " + m[0],
+      (model ? "Monthly estimate · " : "Past average · ") + d.area.en + " · " + m[1])); c.appendChild(h);
+    var ul = el("ul");
+    function li(bn, en) { var x = el("li"); x.appendChild(tt(bn, en)); ul.appendChild(x); }
+    li("গড় তাপমাত্রা " + bnDigits(d.t_mean) + "°C", "Average temperature " + d.t_mean + "°C");
+    li("মোট বৃষ্টি " + bnDigits(Math.round(d.rain_mm)) + " mm", "Total rain " + Math.round(d.rain_mm) + " mm");
+    li("আর্দ্রতা " + bnDigits(Math.round(d.rh)) + "%", "Humidity " + Math.round(d.rh) + "%");
+    c.appendChild(ul); c.appendChild(el("p", "aic-tiny", "NASA POWER"));
+  }
   function climateCard(c, d) {
     var m = MON[d.month - 1], h = el("h5"); h.appendChild(icon("fa-clock-rotate-left"));
     h.appendChild(tt("জলবায়ু-ইতিহাস · " + d.area.bn + " · " + m[0] + " (পূর্বাভাস নয়)", "Climate history · " + d.area.en + " · " + m[1] + " (not a forecast)")); c.appendChild(h);

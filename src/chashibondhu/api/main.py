@@ -40,7 +40,7 @@ app = FastAPI(
     title="ChashiBondhu AI API",
     version=API_VERSION,
     description="Crop suitability (rules, cited), area lookup and land-unit parsing. "
-                "Climate inputs are historical averages, never forecasts.",
+                "Monthly estimates are labelled and are not daily weather forecasts.",
 )
 
 HISTORICAL_NOTE = ("Climate values are historical averages (reanalysis / satellite-gauge), "
