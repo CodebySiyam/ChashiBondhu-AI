@@ -43,7 +43,8 @@ MONTHS_BN = ["জানুয়ারি", "ফেব্রুয়ারি",
 MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
              "November", "December"]
 ALIASES = {"chittagong": "chattogram", "comilla": "cumilla", "barisal": "barishal", "bogra": "bogura",
-           "jessore": "jashore"}
+           "jessore": "jashore", "khagrachari": "khagrachhari", "maulvibazar": "moulvibazar",
+           "chapainawabganj": "chapai nawabganj", "nawabganj": "chapai nawabganj", "netrokona": "netrakona"}
 
 
 def wants(question: str) -> bool:
@@ -87,7 +88,7 @@ def district_in(question: str) -> str | None:
     """District code of a district named in the question (Bangla or English letters)."""
     q = _n(question)
     for alias, real in ALIASES.items():
-        q = q.replace(alias, real)
+        q = re.sub(rf"\b{alias}", real, q)
     found = []
     for r in _rows("district_outlook.csv"):
         point = geo_points.point(r["district_code"]) or {}
