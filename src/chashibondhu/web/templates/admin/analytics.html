@@ -11,16 +11,16 @@
   <a class="cb-mini" href="/admin-analytics/{{ report }}.csv?from={{ d_from }}&to={{ d_to }}"><i class="fa-solid fa-file-csv"></i>CSV</a>
 </form>
 <p class="cb-hint">{{ t('সর্বোচ্চ ১ বছরের তথ্য একসাথে।', 'Up to 1 year at a time.') }}{% if report in ('categories', 'districts') %} {{ t('এই রিপোর্টে "চালু" সংখ্যা আজকের অবস্থা।', 'In this report, "active" counts are as of today.') }}{% endif %}</p>
-<div style="overflow-x:auto"><table class="cb-table" style="width:100%;border-collapse:collapse">
+<div style="overflow-x:auto"><table class="cb-table" style="width:100%;border-collapse:collapse" data-paged="15" data-paged-search>
   <thead><tr>{% for h in headers %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead>
   <tbody>{% for r in rows %}<tr>{% for h in headers %}<td>{{ r[h] if r[h] is not none else '—' }}</td>{% endfor %}</tr>
   {% else %}<tr><td colspan="{{ headers|length }}" class="cb-hint">{{ t('এই সময়ে কোনো তথ্য নেই।', 'No data in this period.') }}</td></tr>{% endfor %}</tbody></table></div>
 {% if report == 'ai' %}
 <section class="cb-box" style="margin-top:16px"><h2>{{ t('যে AI উত্তর "কাজে লাগেনি" বলা হয়েছে', 'AI answers marked "not helpful"') }}</h2>
-  {% for x in ai_bad %}<div style="border-bottom:1px solid var(--cb-line, #ddd);padding:8px 0">
+  <div data-paged="5">{% for x in ai_bad %}<div style="border-bottom:1px solid var(--cb-line, #ddd);padding:8px 0">
     <p style="margin:0"><b>{{ t('প্রশ্ন', 'Question') }}:</b> {{ x.question or '—' }}</p>
     <p style="margin:4px 0;white-space:pre-line"><b>{{ t('উত্তর', 'Answer') }}:</b> {{ (x.answer or '')[:600] }}</p>
     <small class="cb-hint">{{ x.model or '—' }}{% if x.status %} · {{ x.status }}{% endif %} · {{ x.created_at.strftime('%Y-%m-%d') }}{% if x.comment %} · “{{ x.comment }}”{% endif %}</small></div>
-  {% else %}<p class="cb-hint">{{ t('কিছু নেই।', 'Nothing yet.') }}</p>{% endfor %}</section>
+  {% else %}<p class="cb-hint">{{ t('কিছু নেই।', 'Nothing yet.') }}</p>{% endfor %}</div></section>
 {% endif %}
 {% endblock %}

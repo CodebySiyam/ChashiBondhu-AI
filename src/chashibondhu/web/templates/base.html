@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="/static/fonts/fonts.css?v=1">
 <link rel="stylesheet" href="/static/icons/icons.css?v=1">
 <link rel="stylesheet" href="/static/cb.css?v=9">
-<link rel="stylesheet" href="/static/cb-ui.css?v=16">
+<link rel="stylesheet" href="/static/cb-ui.css?v=15">
 <link rel="stylesheet" href="/static/cb-tour.css?v=3">
 <link rel="icon" type="image/png" href="/static/img/favicon.png">
 {% if user %}<meta name="csrf-token" content="{{ csrf }}"><meta name="cb-user" content="{{ user.id }}" data-role="{{ user.role }}">{% endif %}
@@ -63,7 +63,7 @@
           {% if role == 'admin' %}
           <li><a href="/admin"><i class="fa-solid fa-user-shield"></i>{{ t('অ্যাডমিন প্যানেল', 'Admin panel') }}</a></li>
           {% endif %}
-          {% if role in ('customer', 'admin') %}
+          {% if role == 'customer' %}
           <li><a href="/requests"><i class="fa-solid fa-handshake"></i>{{ t('আমার চাহিদা (আগাম কেনা)', 'My buying requests') }}</a></li>
           {% endif %}
           <li><form class="cb-logout" method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit"><i class="fa-solid fa-right-from-bracket"></i>{{ t('লগআউট', 'Log out') }}</button></form></li>
@@ -98,7 +98,7 @@
   {% if gcart_n %}<a href="/cart"{% if active == 'cart' %} aria-current="page"{% endif %}><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>{{ t('কার্ট', 'Cart') }} ({{ num(gcart_n) }})</a>{% endif %}
   <a href="/articles"{% if active == 'articles' %} aria-current="page"{% endif %}><i class="fa-solid fa-newspaper" aria-hidden="true"></i>{{ t('কৃষি লেখা ও খবর', 'Articles & news') }}</a>
   <a href="/contact"{% if active == 'contact' %} aria-current="page"{% endif %}><i class="fa-solid fa-envelope" aria-hidden="true"></i>{{ t('যোগাযোগ', 'Contact') }}</a>
-  {% if role != 'admin' %}<a href="#" data-cb-tour-start><i class="fa-solid fa-route" aria-hidden="true"></i>{{ t('সাইট ঘুরে দেখুন', 'Take a tour') }}</a>{% endif %}
+  {% if role != 'admin' %}<a href="#" data-cb-tour-start><i class="fa-solid fa-circle-question" aria-hidden="true"></i>{{ t('দেখিয়ে দিন (সাহায্য)', 'Show me how (help)') }}</a>{% endif %}
   {% if ai_ok %}
   {% if '/assistant' not in role_hrefs %}<a href="/assistant"{% if active == 'ai' %} aria-current="page"{% endif %}><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>{{ t('AI সহায়তা', 'AI help') }}</a>{% endif %}
   <a href="/assistant?photo=1"><i class="fa-solid fa-camera" aria-hidden="true"></i>{{ t('ছবি দিয়ে সমস্যা দেখুন', 'Check a problem by photo') }}</a>
@@ -106,7 +106,6 @@
   {% if role == 'admin' %}
   <hr>
   <a href="/admin"{% if (active or '').startswith('admin') %} aria-current="page"{% endif %}><i class="fa-solid fa-user-shield" aria-hidden="true"></i>{{ t('অ্যাডমিন প্যানেল', 'Admin panel') }}</a>
-  <a href="/requests"{% if active == 'requests' %} aria-current="page"{% endif %}><i class="fa-solid fa-handshake" aria-hidden="true"></i>{{ t('আমার চাহিদা (আগাম কেনা)', 'My buying requests') }}</a>
   {% endif %}
   <hr>
   {% if user %}
@@ -141,7 +140,7 @@
         <li><a href="/market">Market</a></li>
         <li><a href="/articles">Articles & news</a></li>
         <li><a href="/contact">Contact</a></li>
-        {% if role != 'admin' %}<li><a href="#" data-cb-tour-start>Take a tour</a></li>{% endif %}
+        {% if role != 'admin' %}<li><a href="#" data-cb-tour-start>Show me how (help)</a></li>{% endif %}
         {% if ai_ok %}<li><a href="/assistant">AI help</a></li>
         {% endif %}
       </ul>
@@ -164,7 +163,7 @@
     </div>
   </div>
   <div class="cb-wrap">
-    <p class="cb-foot-note">© ChashiBondhu. Helping Farmers Grow Smarter, Sell Better and Earn More</p>
+    <p class="cb-foot-note">© ChashiBondhu. AI answers can be wrong. Ask your local agriculture office before using any pesticide or fertilizer.</p>
   </div>
 </footer>
 {% if active != 'ai' and ai_ok %}
@@ -173,8 +172,12 @@
   <span class="cb-fab-txt">Ask the assistant</span>
 </a>
 {% endif %}
-{% if role != 'admin' %}{# the always-visible tour button: written into the page itself, cb-tour.js only brings it to life #}
-<button class="tr-fab" type="button" data-cb-tour-start aria-label="সাইট ঘুরে দেখুন / Take a tour"><span class="tr-fab-ic"><i class="fa-solid fa-route" aria-hidden="true"></i></span><span class="tr-fab-txt">{{ t('ঘুরে দেখুন', 'Take a tour') }}</span></button>
+{# Help button on every page (like the assistant button): the guide for this person and this page. Text: cb-tour.js / cb-tour-data.js #}
+{% if role != 'admin' %}
+<button class="cb-tourfab" type="button" data-cb-tour-start aria-label="দেখিয়ে দিন / Show me how">
+  <span class="cb-tourfab-ic"><i class="fa-solid fa-circle-question" aria-hidden="true"></i></span>
+  <span class="cb-tourfab-txt">{{ t('দেখিয়ে দিন', 'Show me how') }}</span>
+</button>
 {% endif %}
 {% include "_bottom_nav.html" %}
 <script src="/static/cb.js?v=5"></script>

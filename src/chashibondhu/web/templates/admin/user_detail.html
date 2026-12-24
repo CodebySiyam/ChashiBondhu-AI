@@ -30,22 +30,22 @@
 
 {% if FARM %}
 <section class="cb-box"><h2>{{ t('পণ্য', 'Products') }} ({{ num(u.listings|length) }})</h2>
-  {% if u.listings %}<ul class="cb-list">{% for l in u.listings %}<li class="cb-row"><div><b>{{ l.title }}</b> <small class="cb-hint">#{{ l.id }}</small>
+  {% if u.listings %}<ul class="cb-list" data-paged="8">{% for l in u.listings %}<li class="cb-row"><div><b>{{ l.title }}</b> <small class="cb-hint">#{{ l.id }}</small>
     <small>৳{{ num(l.discount_price or l.price_per_unit) }} / {{ l.unit }} · {{ t('স্টক', 'Stock') }} {{ num(l.quantity) }} · {{ l.status }}{% if l.moderated_at %} · <span class="cb-bad-text">{{ t('অ্যাডমিন সরিয়েছেন', 'removed by admin') }}</span>{% endif %}</small></div>
     <a class="cb-mini" href="/admin-products?q={{ l.id }}">{{ t('মডারেশন', 'Moderate') }}</a></li>{% endfor %}</ul>
   {% else %}<p class="cb-hint">{{ t('কোনো পণ্য নেই।', 'No products.') }}</p>{% endif %}</section>
 <section class="cb-box"><h2>{{ t('অর্ডার আইটেম', 'Order items') }}</h2>
-  {% if u.order_items %}<ul class="cb-list">{% for i in u.order_items %}<li class="cb-row"><div><b>{{ i.title }}</b> · {{ num(i.quantity) }} {{ i.unit }} · ৳{{ num(i.line_total) }}
+  {% if u.order_items %}<ul class="cb-list" data-paged="8">{% for i in u.order_items %}<li class="cb-row"><div><b>{{ i.title }}</b> · {{ num(i.quantity) }} {{ i.unit }} · ৳{{ num(i.line_total) }}
     <small>{{ i.order_number }} · {{ i.order_status }} / {{ i.farmer_status }} · {{ i.created_at.strftime('%Y-%m-%d') }}</small></div></li>{% endfor %}</ul>
   {% else %}<p class="cb-hint">{{ t('কোনো অর্ডার নেই।', 'No orders.') }}</p>{% endif %}</section>
 {% else %}
 <section class="cb-box"><h2>{{ t('অর্ডার', 'Orders') }}</h2>
-  {% if u.orders %}<ul class="cb-list">{% for o in u.orders %}<li class="cb-row"><div><b>{{ o.order_number }}</b> · ৳{{ num(o.total) }}
+  {% if u.orders %}<ul class="cb-list" data-paged="8">{% for o in u.orders %}<li class="cb-row"><div><b>{{ o.order_number }}</b> · ৳{{ num(o.total) }}
     <small>{{ o.status }} · {{ o.payment_status }} · {{ o.created_at.strftime('%Y-%m-%d') }}</small></div></li>{% endfor %}</ul>
   {% else %}<p class="cb-hint">{{ t('কোনো অর্ডার নেই।', 'No orders.') }}</p>{% endif %}</section>
 {% endif %}
 
 <section class="cb-box"><h2>{{ t('অ্যাডমিন ইতিহাস', 'Admin history') }}</h2>
-  {% if u.history %}<ul class="cb-list">{% for a in u.history %}<li class="cb-row"><div><b>{{ a.action }}</b>{% if a.reason %} · {{ a.reason }}{% endif %}<small>{{ a.actor_name or '—' }} · {{ a.created_at.strftime('%Y-%m-%d %H:%M') }}</small></div></li>{% endfor %}</ul>
+  {% if u.history %}<ul class="cb-list" data-paged="8">{% for a in u.history %}<li class="cb-row"><div><b>{{ a.action }}</b>{% if a.reason %} · {{ a.reason }}{% endif %}<small>{{ a.actor_name or '—' }} · {{ a.created_at.strftime('%Y-%m-%d %H:%M') }}</small></div></li>{% endfor %}</ul>
   {% else %}<p class="cb-hint">{{ t('কিছু নেই।', 'Nothing yet.') }}</p>{% endif %}</section>
 {% endblock %}

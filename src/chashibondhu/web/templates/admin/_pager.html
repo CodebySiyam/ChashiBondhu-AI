@@ -1,7 +1,42 @@
-{% set pages = ((total + page_size - 1) // page_size) if total else 1 %}
-{% if pages > 1 %}{% set qs = request.query_params.items()|rejectattr(0, 'equalto', 'page')|list %}
-<nav class="cb-pager" aria-label="pages" style="display:flex;gap:8px;align-items:center;margin-top:12px">
-  {% if page > 1 %}<a class="cb-mini" href="?{% for k, v in qs %}{{ k|urlencode }}={{ v|urlencode }}&{% endfor %}page={{ page - 1 }}">← {{ t('আগের', 'Prev') }}</a>{% endif %}
-  <span class="cb-hint">{{ page }} / {{ pages }}</span>
-  {% if page < pages %}<a class="cb-mini" href="?{% for k, v in qs %}{{ k|urlencode }}={{ v|urlencode }}&{% endfor %}page={{ page + 1 }}">{{ t('পরের', 'Next') }} →</a>{% endif %}
-</nav>{% endif %}
+{# Page links for admin lists (the server already cuts the list; it gives total, page, page_size).
+   Shows: "Showing 26–50 of 312", [‹ Previous] 1 … 4 5 6 … 13 [Next ›] and, for long lists, a "go to page" box. Phones: Previous / "Page 5 / 13" / Next. #}
+{% set size = page_size or 25 %}
+{% set pages = ((total + size - 1) // size) if total else 1 %}
+{% set cur = page if (page and page >= 1) else 1 %}
+{% set cur = pages if cur > pages else cur %}
+{% set qs = request.query_params.items()|rejectattr(0, 'equalto', 'page')|list %}
+{% macro href(p, qs) %}?{% for k, v in qs %}{{ k|urlencode }}={{ v|urlencode }}&amp;{% endfor %}page={{ p }}{% endmacro %}
+{% if total %}
+<div class="cb-pgwrap">
+  {% set a = (cur - 1) * size + 1 %}{% set b = [cur * size, total]|min %}
+  <p class="cb-pginfo" aria-live="polite"><span class="lang-bn">মোট <b>{{ num(total) }}</b> টির মধ্যে <b>{{ num(a) }}–{{ num(b) }}</b> দেখানো হচ্ছে</span><span class="lang-en">Showing <b>{{ num(a) }}–{{ num(b) }}</b> of <b>{{ num(total) }}</b></span></p>
+  {% if pages > 1 %}
+  {% set items = [] %}
+  {% for p in range(1, pages + 1) %}{% if p == 1 or p == pages or (p - cur)|abs <= 1 or (cur <= 3 and p <= 4) or (cur >= pages - 2 and p >= pages - 3) %}{% set _ = items.append(p) %}{% endif %}{% endfor %}
+  {% set ns = namespace(last=0) %}
+  <nav class="cb-pager" aria-label="পৃষ্ঠা / Pages">
+    {% if cur > 1 %}<a class="cb-pg-btn" href="{{ href(cur - 1, qs) }}" rel="prev"><span class="cb-pg-arrow" aria-hidden="true">‹</span><span>{{ t('আগের', 'Previous') }}</span></a>
+    {% else %}<span class="cb-pg-btn" aria-disabled="true"><span class="cb-pg-arrow" aria-hidden="true">‹</span><span>{{ t('আগের', 'Previous') }}</span></span>{% endif %}
+    <ol class="cb-pg-nums">
+      {% for p in items %}
+      {% if p - ns.last > 1 %}<li class="cb-pg-gap" aria-hidden="true">…</li>{% endif %}
+      {% if p == cur %}<li><a class="cb-pg-num" href="{{ href(p, qs) }}" aria-current="page"><span class="cb-sr">{{ t('পৃষ্ঠা', 'Page') }} </span>{{ num(p) }}</a></li>
+      {% else %}<li><a class="cb-pg-num" href="{{ href(p, qs) }}"><span class="cb-sr">{{ t('পৃষ্ঠা', 'Page') }} </span>{{ num(p) }}</a></li>{% endif %}
+      {% set ns.last = p %}
+      {% endfor %}
+    </ol>
+    <span class="cb-pg-mini" aria-hidden="true">{{ t('পৃষ্ঠা', 'Page') }} {{ num(cur) }} / {{ num(pages) }}</span>
+    {% if cur < pages %}<a class="cb-pg-btn" href="{{ href(cur + 1, qs) }}" rel="next"><span>{{ t('পরের', 'Next') }}</span><span class="cb-pg-arrow" aria-hidden="true">›</span></a>
+    {% else %}<span class="cb-pg-btn" aria-disabled="true"><span>{{ t('পরের', 'Next') }}</span><span class="cb-pg-arrow" aria-hidden="true">›</span></span>{% endif %}
+  </nav>
+  {% if pages > 7 %}
+  <form class="cb-pg-jump" method="get">
+    {% for k, v in qs %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+    <label for="pgjump">{{ t('পৃষ্ঠায় যান', 'Go to page') }}</label>
+    <input class="cb-input" id="pgjump" type="number" name="page" min="1" max="{{ pages }}" inputmode="numeric" value="{{ cur }}">
+    <button class="cb-mini" type="submit">{{ t('যান', 'Go') }}</button>
+  </form>
+  {% endif %}
+  {% endif %}
+</div>
+{% endif %}

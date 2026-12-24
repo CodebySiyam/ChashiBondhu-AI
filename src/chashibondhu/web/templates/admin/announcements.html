@@ -4,8 +4,7 @@
 {% block title %}{{ 'ঘোষণা — অ্যাডমিন' }}{% endblock %}
 {% block page %}
 <h1>{{ t('ঘোষণা ও নোটিফিকেশন', 'Announcements & notifications') }}</h1>
-<p class="cb-hint">{{ t('প্রকাশিত ঘোষণা কৃষকের "টিপস" পাতায় দেখা যায় (কৃষক বা সবাই হলে)। চাইলে অ্যাপের ভেতরে নোটিফিকেশন পাঠাতে পারেন — প্রতি ঘোষণায় একবারই যায়।', 'Published announcements appear on the farmers\' "Tips" page (for farmers or everyone). You can also send an in-app notification — it goes out only once per announcement.') }}</p>
-<p class="cb-hint"><i class="fa-solid fa-envelope"></i> {{ t('ইমেইল', 'Email') }}: {{ t('বাল্ক ইমেইল এখনো চালু নয়', 'bulk email is not set up') }} · <i class="fa-solid fa-comment-sms"></i> SMS: {{ t('কোনো SMS গেটওয়ে নেই', 'no SMS gateway') }}{% if email_ok %} ({{ t('রিসেট ইমেইল চালু আছে', 'password-reset email is on') }}){% endif %}</p>
+<p class="cb-hint">{{ t('প্রকাশিত ঘোষণা কৃষকের "টিপস" পাতায় দেখা যায় (কৃষক বা সবাই হলে)। চাইলে অ্যাপের ভেতরে নোটিফিকেশন পাঠাতে পারেন — প্রতি ঘোষণায় একবারই যায়।', 'Published announcements appear on the farmers\' "Tips" page (for farmers or everyone). You can also send an in-app notification — it goes out only once per announcement.') }}</p><br>
 
 <details class="cb-add" open><summary><i class="fa-solid fa-plus"></i>{{ t('নতুন ঘোষণা', 'New announcement') }}</summary>
   <form class="cb-form" method="post" action="/admin-announcements/new"><input type="hidden" name="csrf" value="{{ csrf }}">
@@ -18,7 +17,7 @@
     <button class="cb-btn cb-btn-main" type="submit"><i class="fa-solid fa-bullhorn"></i>{{ t('সংরক্ষণ', 'Save') }}</button>
   </form></details>
 
-<ul class="cb-list" style="margin-top:14px">{% for a in rows %}
+<ul class="cb-list" style="margin-top:14px" data-paged="10" data-paged-search>{% for a in rows %}
   <li class="cb-row cb-row-wrap"><div><b>{{ a.title }}</b> <small class="cb-hint">#{{ a.id }}</small>
     <small>{{ t(ST[a.status][0], ST[a.status][1]) if a.status in ST else a.status }} · {{ t(AUD[a.audience][0], AUD[a.audience][1]) }} · {{ a.creator or '—' }} · {{ a.created_at.strftime('%Y-%m-%d') }}
       · {% if a.notified_at %}{{ t('অ্যাপে পাঠানো', 'In-app sent') }}: {{ num(a.notified_count or 0) }} ({{ a.notified_at.strftime('%Y-%m-%d') }}){% else %}{{ t('নোটিফিকেশন পাঠানো হয়নি', 'No notification sent') }}{% endif %}</small>

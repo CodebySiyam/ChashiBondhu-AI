@@ -165,3 +165,21 @@ kbd.cb-kbd, .cb-adm-find kbd { font: inherit; font-size: 12px; font-weight: 700;
 @keyframes cbShake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .cb-adm-login * { animation: none !important; transition: none !important; }  }
 @media (max-width: 979px) { .cb-adm-jump .cb-kbd { display: none; } }
+
+/* ===================== lists in pages: numbered pager under every admin list (2026-12) ===================== */
+.is-pg-off { display: none !important; }
+.cb-pgwrap { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 18px 0 6px; }
+.cb-pgwrap .cb-pager { margin: 0; gap: 6px; }
+.cb-pginfo { margin: 0; font-size: 15px; color: var(--cb-ink-2); text-align: center; }
+.cb-pginfo b { color: var(--cb-ink); }
+.cb-pgwrap .cb-pg-btn, .cb-pgwrap .cb-pg-num { min-height: 44px; font-size: 16px; font: inherit; font-weight: 700; cursor: pointer; }
+.cb-pgwrap .cb-pg-btn { padding: 0 14px; } .cb-pgwrap .cb-pg-num { min-width: 44px; }
+.cb-pgwrap button.cb-pg-btn:not([disabled]):hover, .cb-pgwrap button.cb-pg-num:not([aria-current]):hover { border-color: var(--cb-action); background: var(--cb-soft); color: var(--cb-ink); }
+.cb-pgwrap button[disabled] { cursor: not-allowed; }
+.cb-pg-jump { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; font-size: 15px; color: var(--cb-ink-2); }
+.cb-pg-jump .cb-input { width: 84px; min-height: 44px; padding: 0 10px; text-align: center; }
+.cb-pg-jump .cb-mini { min-height: 44px; }
+.cb-pgsearch { position: relative; margin: 10px 0; max-width: 380px; }
+.cb-pgsearch i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--cb-ink-2); pointer-events: none; }
+.cb-pgsearch .cb-input { width: 100%; padding-left: 40px; min-height: 46px; box-sizing: border-box; }
+@media (max-width: 599px) { .cb-pgwrap .cb-pager { gap: 8px; } }

@@ -3,6 +3,7 @@
 {% block page %}
 <h1>{{ t('স্টাফ ও অনুমতি', 'Staff & permissions') }}</h1>
 <p class="cb-hint">{{ t('নতুন স্টাফ কোনো অনুমতি নিজে থেকে পান না — যা টিক দেবেন শুধু সেটাই। হিসাব, অডিট লগ ও স্টাফ অনুমতি সাবধানে দিন। শুধু সুপার অ্যাডমিন অন্যকে সুপার অ্যাডমিন বা স্টাফ-ম্যানেজার করতে পারেন।', 'New staff get no permission by default — only what you tick. Give finance, audit log and staff permissions carefully. Only a Super Admin can make someone Super Admin or staff manager.') }}</p>
+<div data-paged="5" data-paged-search>
 {% for s in rows %}
 <section class="cb-box" style="margin-bottom:14px">
   <div class="cb-head-row" style="margin:0 0 6px"><h2 style="margin:0">{{ s.full_name }} <small class="cb-hint">#{{ s.id }} · {{ s.phone }}</small></h2>
@@ -23,6 +24,7 @@
   {% endif %}
 </section>
 {% endfor %}
+</div>
 
 <details class="cb-add"><summary><i class="fa-solid fa-plus"></i>{{ t('নতুন স্টাফ', 'New staff member') }}</summary>
   <form class="cb-form" method="post" action="/admin-staff/new" autocomplete="off">

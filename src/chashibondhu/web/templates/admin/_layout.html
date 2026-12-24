@@ -1,6 +1,6 @@
 {# Admin shell: grouped sidebar (search, badges, collapsible), top bar with "Jump to…" palette (Ctrl+K). Child pages fill `page`. #}
 {% extends "base.html" %}
-{% block head %}<link rel="stylesheet" href="/static/cb-admin.css?v=1">{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/cb-admin.css?v=2">{% endblock %}
 {% block content %}
 {% set GROUPS = [
   ('overview', 'ওভারভিউ', 'Overview', [
@@ -71,4 +71,4 @@
   <div class="cb-pal-foot"><span><kbd class="cb-kbd">↑</kbd> <kbd class="cb-kbd">↓</kbd> {{ t('বাছুন', 'choose') }}</span><span><kbd class="cb-kbd">Enter</kbd> {{ t('খুলুন', 'open') }}</span><span><kbd class="cb-kbd">/</kbd> {{ t('যেকোনো সময় খুলুন', 'opens this anywhere') }}</span></div>
 </dialog>
 {% endblock %}
-{% block scripts %}<script src="/static/farmer.js?v=2"></script><script src="/static/admin.js?v=1" defer></script>{% endblock %}
+{% block scripts %}<script src="/static/farmer.js?v=2"></script><script src="/static/admin.js?v=2" defer></script>{% endblock %}

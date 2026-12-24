@@ -101,6 +101,9 @@
       el.textContent = num(v > 99 ? "99+" : v); el.hidden = v === 0;
     });
   };
+  var lastBadges = null, paintKeep = paint;
+  paint = function (b) { lastBadges = b; paintKeep(b); };
+  document.addEventListener("cb:lang", function () { if (lastBadges) paintKeep(lastBadges); });
   var readBadges = function (doc) {
     var s = $("[data-adm-badges]", doc);
     return s ? { orders: +s.dataset.orders || 0, complaints: +s.dataset.complaints || 0, products: +s.dataset.products || 0 } : null;
@@ -120,18 +123,82 @@
     }
   }
 
-  /* ---------- count-up numbers ---------- */
+  /* ---------- count-up numbers ----------
+     The server prints each number twice (a Bangla-digit span and an English-digit span, the language switch shows one).
+     So we keep the ORIGINAL HTML and put it back at the end. (Putting back textContent glued "২১" and "21" together.) */
   $$("[data-count]").forEach(function (el) {
-    var target = parseFloat(el.getAttribute("data-count")), final = el.textContent;
+    var target = parseFloat(el.getAttribute("data-count")), finalHtml = el.innerHTML;
     if (reduce || isNaN(target) || target <= 0) return;
     var start = null, dur = 700;
     var step = function (ts) {
       if (start === null) start = ts;
       var p = Math.min((ts - start) / dur, 1), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = p < 1 ? num(Math.round(target * e)) : final;
-      if (p < 1) requestAnimationFrame(step);
+      if (p < 1) { el.textContent = num(Math.round(target * e)); requestAnimationFrame(step); }
+      else el.innerHTML = finalHtml;
     };
     el.textContent = num(0); requestAnimationFrame(step);
+  });
+
+  /* ---------- paged lists: any table / list with data-paged="N" is cut into pages of N rows ----------
+     (the long lists the server does not cut itself: report tables, staff, announcements, a person's history ...)
+     data-paged-search adds a small search box that filters the rows first. Pages: Previous 1 2 … 9 Next, "Showing 1–15 of 120". */
+  var L = function (bn, en) { return lang() === "bn" ? bn : en; };
+  $$("[data-paged]").forEach(function (box) {
+    var size = parseInt(box.getAttribute("data-paged"), 10) || 10, isTable = box.tagName === "TABLE";
+    var holder = isTable ? ($("tbody", box) || box) : box;
+    var rows = $$(":scope > *", holder).filter(function (r) { return !r.hasAttribute("data-paged-skip"); });
+    if (rows.length <= size) return;                                   /* a short list needs no pages */
+    var texts = rows.map(function (r) { return r.textContent.toLowerCase(); });
+    var anchor = isTable && box.parentElement && box.parentElement.style.overflowX ? box.parentElement : box;
+    var q = "", page = 1, searchable = box.hasAttribute("data-paged-search");
+    var bar = document.createElement("div"); bar.className = "cb-pgwrap";
+    anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+    var search = null, input = null, sinfo = null;
+    if (searchable) {
+      search = document.createElement("div"); search.className = "cb-pgsearch";
+      search.innerHTML = '<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input class="cb-input" type="search" autocomplete="off">';
+      input = $("input", search); anchor.parentNode.insertBefore(search, anchor);
+      input.addEventListener("input", function () { q = input.value.trim().toLowerCase(); page = 1; draw(); });
+    }
+    function items(cur, pages) {                                       /* 1 … 4 5 6 … 13 */
+      var out = [], last = 0;
+      for (var p = 1; p <= pages; p++) {
+        if (p === 1 || p === pages || Math.abs(p - cur) <= 1 || (cur <= 3 && p <= 4) || (cur >= pages - 2 && p >= pages - 3)) {
+          if (p - last > 1) out.push(0); out.push(p); last = p;
+        }
+      }
+      return out;
+    }
+    function draw(keepScroll) {
+      var hit = []; rows.forEach(function (r, i) { if (!q || texts[i].indexOf(q) > -1) hit.push(r); });
+      var pages = Math.max(1, Math.ceil(hit.length / size)); page = Math.min(Math.max(page, 1), pages);
+      var from = (page - 1) * size, to = from + size;
+      rows.forEach(function (r) { r.classList.add("is-pg-off"); });
+      hit.slice(from, to).forEach(function (r) { r.classList.remove("is-pg-off"); });
+      if (input) input.placeholder = L("এই তালিকায় খুঁজুন…", "Search this list…");
+      var h = '<p class="cb-pginfo" aria-live="polite">' + (hit.length
+        ? L("মোট <b>" + num(hit.length) + "</b> টির মধ্যে <b>" + num(from + 1) + "–" + num(Math.min(to, hit.length)) + "</b> দেখানো হচ্ছে",
+            "Showing <b>" + num(from + 1) + "–" + num(Math.min(to, hit.length)) + "</b> of <b>" + num(hit.length) + "</b>")
+        : L("কিছু পাওয়া যায়নি।", "Nothing found.")) + "</p>";
+      if (pages > 1) {
+        h += '<nav class="cb-pager" aria-label="' + L("পৃষ্ঠা", "Pages") + '">' +
+          '<button type="button" class="cb-pg-btn" data-pg="' + (page - 1) + '"' + (page === 1 ? ' aria-disabled="true" disabled' : "") + '><span class="cb-pg-arrow" aria-hidden="true">‹</span><span>' + L("আগের", "Previous") + "</span></button>" +
+          '<ol class="cb-pg-nums">' + items(page, pages).map(function (p) {
+            return p === 0 ? '<li class="cb-pg-gap" aria-hidden="true">…</li>'
+              : '<li><button type="button" class="cb-pg-num" data-pg="' + p + '"' + (p === page ? ' aria-current="page"' : "") + ">" + num(p) + "</button></li>";
+          }).join("") + "</ol>" +
+          '<span class="cb-pg-mini" aria-hidden="true">' + L("পৃষ্ঠা", "Page") + " " + num(page) + " / " + num(pages) + "</span>" +
+          '<button type="button" class="cb-pg-btn" data-pg="' + (page + 1) + '"' + (page === pages ? ' aria-disabled="true" disabled' : "") + "><span>" + L("পরের", "Next") + '</span><span class="cb-pg-arrow" aria-hidden="true">›</span></button></nav>';
+      }
+      bar.innerHTML = h;
+      if (keepScroll) { var top = (search || anchor).getBoundingClientRect().top; if (top < 70) window.scrollBy({ top: top - 90, behavior: reduce ? "auto" : "smooth" }); }
+    }
+    bar.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-pg]"); if (!b || b.disabled) return;
+      page = parseInt(b.getAttribute("data-pg"), 10) || 1; draw(true);
+    });
+    document.addEventListener("cb:lang", function () { draw(); });
+    draw();
   });
 
   /* ---------- chart tabs (no JS = all charts shown) ---------- */

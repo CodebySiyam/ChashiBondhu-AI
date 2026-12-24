@@ -23,7 +23,7 @@
      <a class="cb-mini" href="/admin-finance/export/ledger.csv"><i class="fa-solid fa-file-csv"></i>{{ t('কৃষকের হিসাব CSV', 'Farmer ledger CSV') }}</a></p>
 </section>
 <section class="cb-box"><h2>{{ t('কৃষকের আয়', 'Farmer earnings') }}</h2>
-  <div style="overflow-x:auto"><table class="cb-table" style="width:100%;border-collapse:collapse">
+  <div style="overflow-x:auto"><table class="cb-table" style="width:100%;border-collapse:collapse" data-paged="10" data-paged-search>
     <thead><tr><th scope="col">{{ t('কৃষক', 'Farmer') }}</th><th scope="col">{{ t('হিসাবে জমা', 'Ledger balance') }}</th><th scope="col">{{ t('অপেক্ষমাণ', 'Pending') }}</th><th scope="col"></th></tr></thead>
     <tbody>{% for f in farmers %}<tr><td><a href="/admin/farmers/{{ f.id }}">{{ f.full_name }}</a> <small class="cb-hint">{{ f.phone }}</small></td><td>৳{{ num(f.balance) }}</td><td>৳{{ num(f.pending) }}</td>
       <td><a class="cb-mini" href="/admin-finance?farmer={{ f.id }}#ledger">{{ t('হিসাব', 'Ledger') }}</a></td></tr>
