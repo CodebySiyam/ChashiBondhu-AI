@@ -298,7 +298,7 @@
     if (ev.fallback) { this.main.appendChild(el("p", null, ev.fallback)); this.sentences.push(ev.fallback); }
     if (ev.note) { var n = el("p", "aic-note"); n.appendChild(icon("fa-circle-info")); n.appendChild(el("span", null, ev.note)); this.bubble.appendChild(n); }
     if (ev.safety) { var s = el("p", "aic-safe"); s.appendChild(icon("fa-triangle-exclamation")); s.appendChild(el("span", null, ev.safety)); this.body.appendChild(s); }
-    if (A === "fosholi") { var ft = answerFooter(ev.sources, ev.support, ev.general); if (ft) this.bubble.appendChild(ft); }
+    if (A === "fosholi" || ev.handbook) { var ft = answerFooter(ev.sources, ev.support, ev.general); if (ft) this.bubble.appendChild(ft); }
     else {
       if (ev.sources && ev.sources.length) sourcesTo(this.bubble, ev.sources);
       if (ev.support && !this.body.querySelector(".aic-help")) this.body.appendChild(supportCard());

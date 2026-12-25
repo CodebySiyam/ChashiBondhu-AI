@@ -117,9 +117,11 @@
 </nav>
 
 <main class="cb-main" id="main" tabindex="-1">
-  {% if flashes %}
+  {# full-screen pages set errors_only_flash: no welcome / success banner there, errors still show #}
+  {% set shown = flashes | rejectattr('0', 'equalto', 'ok') | list if errors_only_flash else flashes %}
+  {% if shown %}
   <div class="cb-wrap cb-flashes">
-    {% for kind, bn, en in flashes %}
+    {% for kind, bn, en in shown %}
     <div class="cb-flash {{ kind }}" role="{{ 'alert' if kind == 'bad' else 'status' }}"><i class="fa-solid {{ 'fa-circle-check' if kind == 'ok' else 'fa-circle-exclamation' }}"></i>{{ t(bn, en) }}</div>
     {% endfor %}
   </div>

@@ -1,5 +1,6 @@
 {# Shared chat page for Fosholi (ফসলি) and Dr. Krishi (ড. কৃষি). Everything per assistant is in A below. #}
 {% extends "base.html" %}
+{% set errors_only_flash = true %}{# Fosholi + Dr. Krishi keep the whole screen for the chat #}
 {% if assistant == 'drkrishi' %}
 {% set A = {
   'name': 'ড. কৃষি', 'name_en': 'Dr. Krishi', 'icon': 'fa-user-doctor', 'ask': '/app/drkrishi/ask', 'new': '/app/drkrishi/new',
@@ -138,4 +139,4 @@
   </section>
 </div>
 {% endblock %}
-{% block scripts %}<script src="/static/ai_chat.js?v=5" defer></script>{% endblock %}
+{% block scripts %}<script src="/static/ai_chat.js?v=6" defer></script>{% endblock %}

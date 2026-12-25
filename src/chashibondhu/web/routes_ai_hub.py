@@ -213,6 +213,11 @@ async def fosholi_ask(request: Request):
     except Exception:  # noqa: BLE001
         history = []
 
+    return _handbook_stream(assistant, q, context, history, conv)
+
+
+def _handbook_stream(assistant, q: str, context: str, history: list, conv: int | None) -> StreamingResponse:
+    """Stream a handbook (Fosholi) answer and save it in conversation conv."""
     def events():
         from chashibondhu.assistant.fosholi import ask_stream
         lines = []
@@ -225,6 +230,7 @@ async def fosholi_ask(request: Request):
                     ev.pop("result", None)          # internal: never sent to the browser
                     ev["message_id"] = _save(conv, q, ev, lines)
                     ev["conv_id"] = conv
+                    ev["handbook"] = True       # the page shows the book sources
                 yield json.dumps(ev, ensure_ascii=False, default=str) + "\n"
         except Exception:  # noqa: BLE001 - never leave the browser waiting
             log.exception("fosholi stream failed")
@@ -322,6 +328,7 @@ def _districts() -> list[dict]:
 
 @router.get("/assistant/drkrishi")
 def drkrishi_page(request: Request, q: str = "", c: str = ""):
+    _warm_up()                                   # the handbook answers here too
     user = require_any_role(request, AI_ROLES)
     try:
         home = repo_ai2.user_area(int(user["id"]))
@@ -388,6 +395,15 @@ async def drkrishi_ask(request: Request):
         history = repo_ai2.messages(conv, int(user["id"]), "drkrishi", limit=8) if conv else []
     except Exception:  # noqa: BLE001
         history = []
+
+    from chashibondhu.web.router import use_handbook
+    if use_handbook(q, found, history):
+        try:
+            handbook = ra.load_assistant()
+        except Exception:  # noqa: BLE001 - index or key missing
+            log.exception("handbook not available")
+            return ra._err(503, "ai_down")
+        return _handbook_stream(handbook, q, farmer_context(user), history[-4:], conv)
 
     def events():
         from chashibondhu.assistant.drkrishi import answer
