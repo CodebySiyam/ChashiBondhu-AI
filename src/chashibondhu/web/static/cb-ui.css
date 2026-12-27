@@ -690,3 +690,23 @@ img, video, svg, canvas { max-width: 100%; }
 /* the highlighted page icon in the phone bottom bar: narrower pill on very small phones */
 @media (max-width: 380px) { .cb-bottom [aria-current="page"] i { padding: 4px 10px; } }
 @media (max-width: 300px) { .cb-kpis, .cb-kpis.six { grid-template-columns: 1fr; } }          /* very narrow: one number card per row */
+
+/* 3. Desktop top bar: the logo is never cut. A wider bar, and a tighter one below 1400px (net + account = icon only). */
+@media (min-width: 980px) {
+  .cb-nav-in { max-width: 1360px; }
+  .cb-nav .cb-logo { flex: none; overflow: visible; }
+}
+@media (min-width: 980px) and (max-width: 1399px) {
+  .cb-nav-in { gap: 8px; padding: 0 12px; }
+  .cb-nav .cb-links a { padding: 0 8px; font-size: 16px; gap: 6px; }
+  .cb-nav .cb-chip-btn { padding: 0 9px; }
+  .cb-nav .cb-net span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .cb-nav .cb-net { padding: 0; width: 44px; justify-content: center; }
+  .cb-nav .cb-menu > summary { font-size: 0; }
+  .cb-nav .cb-menu > summary i { font-size: 20px; }
+}
+@media (min-width: 980px) and (max-width: 1099px) {
+  .cb-nav .cb-links a { padding: 0 5px; font-size: 15px; }
+  .cb-nav .cb-links a i { display: none; }
+  .cb-nav .cb-logo { font-size: 17px; gap: 6px; }
+}

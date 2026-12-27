@@ -2,7 +2,7 @@
 
 A climate-aware, demand-linked agricultural decision-support platform for farmers across Bangladesh (8 divisions, 64 districts, upazila-level locations).
 
-Climate-aware agricultural platform for Bangladeshi farmers: verified crop-suitability guidance, pre-harvest buyer matching, direct marketplace without middlemen, and grounded Bangla farming assistants. Built with FastAPI, Supabase and NASA POWER data.
+Climate-aware agricultural platform for Bangladeshi farmers: verified crop-suitability guidance, pre-harvest buyer matching, direct marketplace without middlemen, and a grounded Bangla farming assistant. Built with FastAPI, Supabase and NASA POWER data.
 
 > **Competition:** International AI Builders Congress. 
 >
@@ -54,13 +54,22 @@ Connect **what a farmer can grow** with **what buyers want**.
 ### AI assistants
 | Assistant | What it does | Safeguards |
 |---|---|---|
-| **Fosholi** | Answers from a BARI handbook index using hybrid retrieval (BM25 plus dense embeddings with rank fusion). Streams sentence by sentence. | A sentence is shown only if it cites a real passage and every number appears in the retrieved text. |
-| **Dr. Krishi** | Chooses tools per question: photo diagnosis, live weather (Open-Meteo), climate history, seasonal risk, general advice. | Blocks invented numbers and product names. Points farmers to Fosholi or the local agriculture office for doses and treatments. |
+| **Dr. Krishi** (the one farm assistant) | One chat for photo diagnosis, handbook answers, live weather (Open-Meteo), climate history, monthly estimates, seasonal risk and general advice. Understands Bangla, English and Banglish. | A rule-based router picks the source for each question. Doses and product names come only from the handbook. |
+| **Handbook engine** (Fosholi, inside Dr. Krishi) | Answers from a BARI handbook index using hybrid retrieval (BM25 plus dense embeddings with rank fusion). Older Fosholi chats appear in the same history. | A sentence is shown only if it cites a real passage and every number appears in the retrieved text. |
 | **Photo diagnosis** | A vision model picks from a closed list of known problems. Code rules set the status. | No treatment, doses or products. EXIF and GPS data are removed from photos. |
 | **Shop assistant** | Picks and explains products from database results. | Never orders anything, and falls back to a plain sorted list if the AI is unavailable. |
 | **Guest AI demo** (home page) | A visitor without an account can ask Fosholi 3 text questions. | Counted on the server (signed session + database), only real answers count, per-IP and site-wide daily caps, no photos, nothing saved. |
 
 LLM calls go through a provider chain (Groq by default, Gemini or Gemma as automatic fallback), and the model that answered is recorded.
+
+### Monthly climate estimates
+
+Dr. Krishi answers "this month" and "next month" questions for all 64 districts.
+
+- Data lives in `data/reference/district_outlook.csv` and `district_usual.csv`; the models are trained in a separate climate project.
+- Where no estimate exists, the past average is shown and labelled as such.
+- For most measures the estimate is about as accurate as a plain historical average; humidity improves the most.
+- Update the two CSV files every month, after the previous month's NASA POWER data is complete.
 
 ### Admin panel
 Users, staff permissions, moderation, orders, finance with CSV export, complaints, announcements, articles, harvest oversight, sync monitor, analytics and an audit log.
@@ -99,7 +108,7 @@ Status levels: Proposed, In development, Implemented, Tested, Deployed, Validate
 | Marketplace and farmer tools | Implemented | |
 | Pre-harvest matching | Implemented | |
 | Price view | Implemented, needs data | No ingestion script for DAM or WFP prices yet |
-| Fosholi, Dr. Krishi, photo and shop assistants | Implemented | Fosholi needs a locally built handbook index |
+| Dr. Krishi (with handbook and photo diagnosis) and shop assistants | Implemented | Fosholi needs a locally built handbook index |
 | Admin panel | Implemented | |
 | Deployment | Deployed (free tier) | Render web service plus Supabase database |
 | Trained ML models (XGBoost / CatBoost + SHAP) | Proposed | `models/` is empty |
@@ -311,9 +320,9 @@ python scripts/build_rag_index.py
 ## Responsible AI
 
 - **Grounded:** assistant sentences must cite retrieved passages, and numbers must appear in the sources.
-- **No prescriptions:** no doses, mixing rates, fertilizer or pesticide names from the broad assistant.
+- **No prescriptions:** no doses, mixing rates, fertilizer or pesticide names from the general AI answer; these come only from the handbook.
 - **Honest uncertainty:** the engine returns "unknown" or "insufficient verified knowledge" instead of guessing. Disease risk is stated as seasonal possibility, not a diagnosis.
-- **No forecasts from history:** climate values are labelled as historical.
+- **Clear labels:** past climate is shown as historical; monthly estimates are marked as estimates, not daily forecasts.
 - **Privacy:** photos have EXIF and GPS removed, and secrets and reset tokens are not logged.
 - **Human control:** matches are interest only, the shop assistant never orders, and draft knowledge never reaches users.
 

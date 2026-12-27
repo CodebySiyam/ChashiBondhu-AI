@@ -1,5 +1,6 @@
 {# Shared chat page for Fosholi (ফসলি) and Dr. Krishi (ড. কৃষি). Everything per assistant is in A below. #}
 {% extends "base.html" %}
+{% set errors_only_flash = true %}{# chat fills the screen: no "welcome" banner, errors still show #}
 {% if assistant == 'drkrishi' %}
 {% set A = {
   'name': 'ড. কৃষি', 'name_en': 'Dr. Krishi', 'icon': 'fa-user-doctor', 'ask': '/app/drkrishi/ask', 'new': '/app/drkrishi/new',
@@ -100,10 +101,6 @@
 
     <div class="aic-scroll" data-ai-scroll>
       <div class="aic-welcome" data-ai-welcome hidden>
-        <span class="aic-av aic-av-xl" aria-hidden="true"><i class="fa-solid {{ A.icon }}"></i></span>
-        <h2>{{ t(A.hello, A.hello_en) }}</h2>
-        <p class="aic-lead">{{ t(A.intro, A.intro_en) }}</p>
-        <p class="aic-muted">{{ t(A.desc, A.desc_en) }}</p>
         <div class="aic-cards">
           {% for c in A.cards %}
           <button class="aic-card aic-t-{{ c.tone }}" type="button" data-act="{{ c.act }}" data-q="{{ c.q or '' }}" data-fill="{{ c.fill or '' }}">
