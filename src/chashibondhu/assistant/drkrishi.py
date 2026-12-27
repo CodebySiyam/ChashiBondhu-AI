@@ -21,10 +21,10 @@ from chashibondhu.assistant.guard import numbers_in, split_sentences
 from chashibondhu.assistant.llm.gemini import LLMError, RateLimited
 from chashibondhu.assistant.llm.streaming import stream_text
 
-SAFETY_BN = "ওষুধ বা সার দেওয়ার আগে স্থানীয় কৃষি অফিসে নিশ্চিত হোন। মাত্রা জানতে ফসলি-তে (হাতবই) জিজ্ঞেস করুন।"
+SAFETY_BN = "ওষুধ বা সার দেওয়ার আগে স্থানীয় কৃষি অফিসে নিশ্চিত হোন। হাতবইয়ের মাত্রা জানতে সার বা ওষুধের কথা লিখে আবার জিজ্ঞেস করুন।"
 NO_LOCAL_DATA_BN = ("আপনার এলাকার রোগ-পোকার সর্বশেষ মাঠ-রিপোর্ট এখনো চাষীবন্ধুতে যুক্ত নেই, তাই নিশ্চিত করে বলা যাচ্ছে না। "
                     "নিচে শুধু এই মৌসুমের সাধারণ ঝুঁকি বলা হলো — সর্বশেষ খবরের জন্য উপজেলা কৃষি অফিসে যোগাযোগ করুন।")
-REMOVED_ALL_BN = ("এই প্রশ্নের নির্দিষ্ট মাত্রা বা ওষুধের নাম আমি বলি না। হাতবই থেকে উত্তর পেতে ফসলি-তে জিজ্ঞেস করুন, "
+REMOVED_ALL_BN = ("এই প্রশ্নের নির্দিষ্ট মাত্রা বা ওষুধের নাম আমি বলি না। হাতবই থেকে উত্তর পেতে ফসলের নাম ও “সার” বা “ওষুধ” লিখে জিজ্ঞেস করুন, "
                   "অথবা উপজেলা কৃষি অফিসে যোগাযোগ করুন।")
 
 BASE_RULES = """You are Dr. Krishi (ড. কৃষি), a friendly farming advisor in the ChashiBondhu app for farmers in Bangladesh.

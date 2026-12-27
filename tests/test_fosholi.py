@@ -222,12 +222,12 @@ def test_hub_and_access(client):
     assert client.get("/assistant", follow_redirects=False).status_code == 403          # customers: shopping helper
     client.cookies.clear()
     login(client, "+8801711111111", "secret1", "farmer")
-    hub = client.get("/assistant").text
-    assert "ফসলি" in hub and "ড. কৃষি" in hub and "/assistant/fosholi" in hub
-    assert client.get("/assistant?photo=1", follow_redirects=False).headers["location"] == "/assistant/drkrishi"
-    assert client.get("/assistant?q=alu", follow_redirects=False).headers["location"] == "/assistant/fosholi?q=alu"
+    for old, new in (("/assistant", "/assistant/drkrishi"), ("/assistant?photo=1", "/assistant/drkrishi"),
+                     ("/assistant?q=alu", "/assistant/drkrishi?q=alu"),
+                     ("/assistant/fosholi?c=5", "/assistant/drkrishi?c=5")):
+        assert client.get(old, follow_redirects=False).headers["location"] == new
     page = client.get("/assistant/fosholi").text
-    assert 'data-assistant="fosholi"' in page and "ai_chat.js" in page
+    assert 'data-assistant="drkrishi"' in page and "ai_chat.js" in page
     assert "বই থেকে উত্তর খুঁজছে" not in page and "Searching the handbook" not in page
 
 

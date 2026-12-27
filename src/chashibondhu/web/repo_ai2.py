@@ -9,30 +9,35 @@ ASSISTANTS = ("fosholi", "drkrishi")
 TITLE_MAX = 80
 
 
+def _kinds(assistant: str) -> list[str]:
+    """Dr. Krishi is the one assistant now, so it also opens the older Fosholi chats."""
+    return ["drkrishi", "fosholi"] if assistant == "drkrishi" else [assistant]
+
+
 def new_conversation(user_id: int, assistant: str) -> int:
     return int(fetch_one("INSERT INTO ai_conversations (user_id, assistant) VALUES (%s, %s) RETURNING id",
                          (user_id, assistant))["id"])
 
 
 def owns(conv_id: int, user_id: int, assistant: str) -> bool:
-    return fetch_one("SELECT 1 AS x FROM ai_conversations WHERE id = %s AND user_id = %s AND assistant = %s "
-                     "AND hidden_at IS NULL", (conv_id, user_id, assistant)) is not None
+    return fetch_one("SELECT 1 AS x FROM ai_conversations WHERE id = %s AND user_id = %s AND assistant = ANY(%s) "
+                     "AND hidden_at IS NULL", (conv_id, user_id, _kinds(assistant))) is not None
 
 
 def messages(conv_id: int, user_id: int, assistant: str, limit: int = 40) -> list[dict]:
     """Messages of the user's own conversation of THIS assistant (oldest first)."""
     return fetch_all("SELECT m.id, m.role, m.kind, m.content, m.sources, m.status, m.payload, m.created_at "
                      "FROM ai_messages m JOIN ai_conversations c ON c.id = m.conversation_id "
-                     "WHERE c.id = %s AND c.user_id = %s AND c.assistant = %s AND c.hidden_at IS NULL "
-                     "ORDER BY m.id DESC LIMIT %s", (conv_id, user_id, assistant, limit))[::-1]
+                     "WHERE c.id = %s AND c.user_id = %s AND c.assistant = ANY(%s) AND c.hidden_at IS NULL "
+                     "ORDER BY m.id DESC LIMIT %s", (conv_id, user_id, _kinds(assistant), limit))[::-1]
 
 
 def conversations(user_id: int, assistant: str, q: str = "", limit: int = 80) -> list[dict]:
     """Sidebar list: newest first; only chats that have a first question (title). q searches titles."""
     q = " ".join((q or "").split())[:80]
-    sql = ("SELECT id, title, updated_at FROM ai_conversations WHERE user_id = %s AND assistant = %s "
+    sql = ("SELECT id, title, updated_at FROM ai_conversations WHERE user_id = %s AND assistant = ANY(%s) "
            "AND hidden_at IS NULL AND title IS NOT NULL")
-    args: list = [user_id, assistant]
+    args: list = [user_id, _kinds(assistant)]
     if q:
         sql += " AND title ILIKE %s"
         args.append("%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%")
@@ -43,14 +48,14 @@ def rename(conv_id: int, user_id: int, assistant: str, title: str) -> bool:
     title = " ".join((title or "").split())[:TITLE_MAX]
     if not title:
         return False
-    r = fetch_one("UPDATE ai_conversations SET title = %s WHERE id = %s AND user_id = %s AND assistant = %s "
-                  "AND hidden_at IS NULL RETURNING id", (title, conv_id, user_id, assistant))
+    r = fetch_one("UPDATE ai_conversations SET title = %s WHERE id = %s AND user_id = %s AND assistant = ANY(%s) "
+                  "AND hidden_at IS NULL RETURNING id", (title, conv_id, user_id, _kinds(assistant)))
     return r is not None
 
 
 def hide(conv_id: int, user_id: int, assistant: str) -> bool:
-    r = fetch_one("UPDATE ai_conversations SET hidden_at = now() WHERE id = %s AND user_id = %s AND assistant = %s "
-                  "AND hidden_at IS NULL RETURNING id", (conv_id, user_id, assistant))
+    r = fetch_one("UPDATE ai_conversations SET hidden_at = now() WHERE id = %s AND user_id = %s AND assistant = ANY(%s) "
+                  "AND hidden_at IS NULL RETURNING id", (conv_id, user_id, _kinds(assistant)))
     return r is not None
 
 

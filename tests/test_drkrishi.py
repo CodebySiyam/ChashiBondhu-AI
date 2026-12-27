@@ -133,8 +133,8 @@ def test_weather_without_area_or_service():
 
 def test_general_dose_question_is_refused_safely():
     ev = run("ধানে কত কেজি ইউরিয়া দেব প্রতি বিঘায়?", llm=FakeLLM("প্রতি বিঘায় ১০ কেজি দিন।\nইউরিয়া দুই ভাগে দিন।\n"))
-    assert said(ev) == [] or "ফসলি" in said(ev)[0]
-    assert "ফসলি" in " ".join(said(ev)) and ev[-1]["safety"]
+    assert said(ev) == [] or "হাতবই" in said(ev)[0]
+    assert "হাতবই" in " ".join(said(ev)) and ev[-1]["safety"]
 
 
 def test_risk_says_no_live_reports():
@@ -282,3 +282,19 @@ def test_no_t_inside_option_tags():
     for p in (ROOT / "src" / "chashibondhu" / "web" / "templates").rglob("*.html"):
         for opt in re.findall(r"<option[^>]*>(.*?)</option>", p.read_text(encoding="utf-8"), re.S):
             assert "t(" not in opt, f"{p.name}: t() inside <option>"
+
+
+def test_handbook_question_uses_fosholi(client, monkeypatch):
+    from chashibondhu.assistant import fosholi
+    from chashibondhu.web import routes_ai
+
+    def fake_stream(assistant, q, context="", history=None):
+        yield {"t": "start"}
+        yield {"t": "s", "part": "main", "blk": "p", "new": True, "text": "বই থেকে উত্তর", "cites": []}
+        yield {"t": "done", "status": "verified", "answer": "বই থেকে উত্তর", "sources": [], "safety": ""}
+
+    monkeypatch.setattr(routes_ai, "load_assistant", lambda: object())
+    monkeypatch.setattr(fosholi, "ask_stream", fake_stream)
+    r = client.post("/app/drkrishi/ask", data={"question": "আলুতে কী সার দেব?"}, headers={"X-CSRF-Token": client.tok})
+    ev = [json.loads(x) for x in r.text.strip().split("\n")]
+    assert ev[1]["text"] == "বই থেকে উত্তর" and ev[-1]["handbook"] and ev[-1]["conv_id"] == 900

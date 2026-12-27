@@ -298,7 +298,7 @@
     if (ev.fallback) { this.main.appendChild(el("p", null, ev.fallback)); this.sentences.push(ev.fallback); }
     if (ev.note) { var n = el("p", "aic-note"); n.appendChild(icon("fa-circle-info")); n.appendChild(el("span", null, ev.note)); this.bubble.appendChild(n); }
     if (ev.safety) { var s = el("p", "aic-safe"); s.appendChild(icon("fa-triangle-exclamation")); s.appendChild(el("span", null, ev.safety)); this.body.appendChild(s); }
-    if (A === "fosholi") { var ft = answerFooter(ev.sources, ev.support, ev.general); if (ft) this.bubble.appendChild(ft); }
+    if (A === "fosholi" || ev.handbook) { var ft = answerFooter(ev.sources, ev.support, ev.general); if (ft) this.bubble.appendChild(ft); }
     else {
       if (ev.sources && ev.sources.length) sourcesTo(this.bubble, ev.sources);
       if (ev.support && !this.body.querySelector(".aic-help")) this.body.appendChild(supportCard());
@@ -583,8 +583,8 @@
       var wt = el("p", "aic-mini-note"); wt.appendChild(tt("হাতবই থেকে চিকিৎসা খোঁজা হচ্ছে...", "Looking up the treatment in the handbook..."));
       var wcol = el("div"); wcol.style.flex = "1"; wcol.appendChild(wt); wcol.appendChild(sk); w4.appendChild(wcol); c4.appendChild(w4);
       var l4 = el("ul", "aic-treat-list"); c4.appendChild(l4);
-      var more = el("a", "aic-chip aic-more"); more.href = "/assistant/fosholi?q=" + encodeURIComponent(p.diagnosis.search_bn || (p.crop.bn + " " + p.diagnosis.bn + " দমন"));
-      more.appendChild(icon("fa-book")); more.appendChild(document.createTextNode(" ")); more.appendChild(tt("ফসলি-তে বিস্তারিত দেখুন", "See details in Fosholi"));
+      var more = el("a", "aic-chip aic-more"); more.href = "/assistant/drkrishi?q=" + encodeURIComponent("রোগ দমন: " + (p.diagnosis.search_bn || (p.crop.bn + " " + p.diagnosis.bn + " দমন")));
+      more.appendChild(icon("fa-book")); more.appendChild(document.createTextNode(" ")); more.appendChild(tt("হাতবইয়ে বিস্তারিত দেখুন", "See details in the handbook"));
       c4.appendChild(more); wrap.appendChild(c4); tb = { card: c4, list: l4, wait: w4 };
     }
     // 5. prevention
