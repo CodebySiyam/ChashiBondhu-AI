@@ -583,8 +583,8 @@
       var wt = el("p", "aic-mini-note"); wt.appendChild(tt("হাতবই থেকে চিকিৎসা খোঁজা হচ্ছে...", "Looking up the treatment in the handbook..."));
       var wcol = el("div"); wcol.style.flex = "1"; wcol.appendChild(wt); wcol.appendChild(sk); w4.appendChild(wcol); c4.appendChild(w4);
       var l4 = el("ul", "aic-treat-list"); c4.appendChild(l4);
-      var more = el("a", "aic-chip aic-more"); more.href = "/assistant/fosholi?q=" + encodeURIComponent(p.diagnosis.search_bn || (p.crop.bn + " " + p.diagnosis.bn + " দমন"));
-      more.appendChild(icon("fa-book")); more.appendChild(document.createTextNode(" ")); more.appendChild(tt("ফসলি-তে বিস্তারিত দেখুন", "See details in Fosholi"));
+      var more = el("a", "aic-chip aic-more"); more.href = "/assistant/drkrishi?q=" + encodeURIComponent("রোগ দমন: " + (p.diagnosis.search_bn || (p.crop.bn + " " + p.diagnosis.bn + " দমন")));
+      more.appendChild(icon("fa-book")); more.appendChild(document.createTextNode(" ")); more.appendChild(tt("হাতবইয়ে বিস্তারিত দেখুন", "See details in the handbook"));
       c4.appendChild(more); wrap.appendChild(c4); tb = { card: c4, list: l4, wait: w4 };
     }
     // 5. prevention

@@ -1,6 +1,5 @@
 {# Shared chat page for Fosholi (ফসলি) and Dr. Krishi (ড. কৃষি). Everything per assistant is in A below. #}
 {% extends "base.html" %}
-{% set errors_only_flash = true %}{# Fosholi + Dr. Krishi keep the whole screen for the chat #}
 {% if assistant == 'drkrishi' %}
 {% set A = {
   'name': 'ড. কৃষি', 'name_en': 'Dr. Krishi', 'icon': 'fa-user-doctor', 'ask': '/app/drkrishi/ask', 'new': '/app/drkrishi/new',
@@ -79,7 +78,6 @@
       <button class="aic-ico" type="button" data-ai-side-toggle aria-label="{{ 'চ্যাটের তালিকা / Chat list' }}" aria-controls="aiSide"><i class="fa-solid fa-bars-staggered"></i></button>
       <span class="aic-av aic-av-lg" aria-hidden="true"><i class="fa-solid {{ A.icon }}"></i></span>
       <div class="aic-title"><h1>{{ A.name }}</h1><p>{{ t(A.sub, A.sub_en) }}</p></div>
-      <a class="aic-switch" href="/assistant"><i class="fa-solid fa-arrow-right-arrow-left"></i><span>{{ t('সহায়ক বদলান', 'Switch') }}</span></a>
     </header>
     {% if A.images %}
     <div class="aic-area">
@@ -139,4 +137,4 @@
   </section>
 </div>
 {% endblock %}
-{% block scripts %}<script src="/static/ai_chat.js?v=6" defer></script>{% endblock %}
+{% block scripts %}<script src="/static/ai_chat.js?v=7" defer></script>{% endblock %}

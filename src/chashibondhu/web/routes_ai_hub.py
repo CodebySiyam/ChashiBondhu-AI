@@ -54,21 +54,23 @@ def conversation(request: Request, user: dict, assistant: str, create: bool) -> 
     return conv
 
 
+def _to_drkrishi(q: str = "", c: str = "") -> RedirectResponse:
+    """One assistant: old links keep their question or chat number."""
+    from urllib.parse import urlencode
+    query = urlencode({k: v for k, v in (("q", q.strip()[:500]), ("c", c)) if v})
+    return RedirectResponse("/assistant/drkrishi" + (f"?{query}" if query else ""), status_code=303)
+
+
 @router.get("/assistant")
-def hub(request: Request, q: str = "", photo: str = ""):
+def hub(request: Request, q: str = ""):
     require_any_role(request, AI_ROLES)
-    if photo == "1":
-        return RedirectResponse("/assistant/drkrishi", status_code=303)
-    if q.strip():
-        from urllib.parse import quote
-        return RedirectResponse(f"/assistant/fosholi?q={quote(q[:500])}", status_code=303)
-    return render(request, "ai/hub.html", {"active": "ai"})
+    return _to_drkrishi(q)
 
 
 @router.get("/assistant/fosholi")
 def fosholi_page(request: Request, q: str = "", c: str = ""):
-    _warm_up()
-    return _chat_page(request, "fosholi", q, c)
+    require_any_role(request, AI_ROLES)
+    return _to_drkrishi(q, c)
 
 
 def _open(request: Request, user: dict, assistant: str, c: str) -> int | None:
